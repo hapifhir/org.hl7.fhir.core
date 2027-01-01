@@ -1573,7 +1573,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
     // if the server doesn't know the system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
-    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+    boolean toServer = options.isUseServer() && !isNoTerminologyServer();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
@@ -1844,7 +1844,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vsc.getOpContext().note("Validate " + code.toString() + " @ " + path + " against " + (vs == null ? "null" : vs.getVersionedUrl()));
         }
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         vsc.setExternalSource((CanonicalResource) options.getExternalSource());
         if (!ValueSetUtilities.isServerSide(code.getSystem())) {
           res = vsc.validateCode(path, code.copy());
@@ -1878,7 +1878,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -1889,7 +1889,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
     if (!options.isUseServer()) {
@@ -2146,7 +2146,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       try {
         ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         res = vsc.validateCode("CodeableConcept", code);
         if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
@@ -2176,7 +2176,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2186,7 +2186,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
 

@@ -70,7 +70,7 @@ jobs:
             options: '--batch-mode --settings $(Agent.TempDirectory)/settings.xml -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -DskipTests -DdeployToMavenCentral -P CHECKSTYLE -Djacoco.skip=true'
           ${{ else }}:
             options: '--batch-mode -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -DskipTests -P CHECKSTYLE -Djacoco.skip=true'
-          mavenOptions: '-Xmx1G'
+          mavenOptions: '-Xmx2G'
           javaHomeOption: 'JDKVersion'
           jdkVersionOption: '1.17'
           jdkArchitectureOption: 'x64'

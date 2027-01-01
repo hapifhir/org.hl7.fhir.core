@@ -21,7 +21,7 @@ v: {
   "system" : "http://www.ama-assn.org/go/cpt",
   "version" : "2027-1",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Validate \"[http://www.ama-assn.org/go/cpt#77061 (\"undefined\")]\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Check \"http://www.ama-assn.org/go/cpt#77061\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: CodeSystem found: http://www.ama-assn.org/go/cpt|2027-1 for http://www.ama-assn.org/go/cpt|2027-1\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: check code in (http://www.ama-assn.org/go/cpt) at CodeableConcept.coding[0]\n2ms http://www.ama-assn.org/go/cpt/vs|2027-1: Code \"77061\" found in http://www.ama-assn.org/go/cpt|2027-1",
+  "diagnostics" : "0ms tx-op\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Validate \"[http://www.ama-assn.org/go/cpt#77061 (\"undefined\")]\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: Check \"http://www.ama-assn.org/go/cpt#77061\"\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: CodeSystem found: http://www.ama-assn.org/go/cpt|2027-1 for http://www.ama-assn.org/go/cpt|2027-1\n1ms http://www.ama-assn.org/go/cpt/vs|2027-1: check code in (http://www.ama-assn.org/go/cpt) at CodeableConcept.coding[0]\n3ms http://www.ama-assn.org/go/cpt/vs|2027-1: Code \"77061\" found in http://www.ama-assn.org/go/cpt|2027-1",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }

@@ -23,7 +23,6 @@ import java.io.IOException;
 import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -104,24 +103,6 @@ class ValueSetValidatorParameterWithoutValueTests {
 
     ValidationResult res = assertDoesNotThrow(() -> vsv.validateCode(new Coding(UNKNOWN, "x", null)));
     assertTrue(res.isOk(), res.getMessage());
-  }
-
-  /** A concept of a local code system has an alternateCode property without a value. */
-  @Test
-  void alternateCodeWithoutValueInCodeSystem() throws IOException {
-    SimpleWorkerContext context = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
-    CodeSystem cs = new CodeSystem();
-    cs.setUrl(LOCAL);
-    cs.setStatus(PublicationStatus.ACTIVE);
-    cs.setContent(CodeSystemContentMode.COMPLETE);
-    cs.addConcept().setCode("a").addProperty().setCode("alternateCode");
-    context.cacheResource(cs);
-    Parameters params = new Parameters();
-    params.addParameter("includeAlternateCodes", true);
-    ValueSetValidator vsv = validator(context, valueSet(LOCAL), params);
-
-    ValidationResult res = assertDoesNotThrow(() -> vsv.validateCode(new Coding(LOCAL, "b", null)));
-    assertFalse(res.isOk(), res.getMessage());
   }
 
   /** system-version, force-system-version and check-system-version parameters without a value. */

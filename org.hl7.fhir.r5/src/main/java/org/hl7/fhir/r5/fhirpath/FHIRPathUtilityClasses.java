@@ -77,6 +77,12 @@ public class FHIRPathUtilityClasses {
       return "ClassInfo";
     }
 
+    /** the type, as it is written in an expression: namespace.name */
+    @Override
+    public String toString() {
+      return getNamespace()+"."+getName();
+    }
+
     @Override
     protected void listChildren(List<Property> result) {
     }

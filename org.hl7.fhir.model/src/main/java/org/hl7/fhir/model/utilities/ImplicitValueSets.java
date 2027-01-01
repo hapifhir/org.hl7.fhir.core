@@ -35,6 +35,9 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+
 
 public class ImplicitValueSets {
 
@@ -124,7 +127,7 @@ public class ImplicitValueSets {
       return forced;
     }
     int q = url.indexOf("?");
-    int pipe = q < 0 ? -1 : url.indexOf("|", q);
+    int pipe = versionSeparator(url);
     if (pipe >= 0 && pipe < url.length() - 1) {
       version = url.substring(pipe+1);
     }
@@ -136,6 +139,22 @@ public class ImplicitValueSets {
     }
     String dated = fixedVersion("system-version", version);
     return dated != null ? dated : version;
+  }
+
+  /**
+   * Where the |version after the url starts, or -1. An expression constraint can have | in it (around a term), so
+   * there the version is only what follows the last |, and only if it is a version of SNOMED CT
+   */
+  private int versionSeparator(String url) {
+    int q = url.indexOf("?");
+    if (q < 0) {
+      return -1;
+    }
+    if (url.startsWith("fhir_vs=ecl/", q + 1)) {
+      int pipe = url.lastIndexOf("|");
+      return pipe > q && url.startsWith(SCT+"/", pipe + 1) ? pipe : -1;
+    }
+    return url.indexOf("|", q);
   }
 
   /**
@@ -165,7 +184,7 @@ public class ImplicitValueSets {
       return null;
     }
     version = versionForSCTValueSet(url, version);
-    int pipe = url.indexOf("|", q);
+    int pipe = versionSeparator(url);
     if (pipe >= 0) {
       url = url.substring(0, pipe);
     }
@@ -219,8 +238,35 @@ public class ImplicitValueSets {
       vs.getCompose().addInclude().setSystem(SCT).setVersion(version).addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.IN).setValue(srt);
       vs.setWebPath("https://browser.ihtsdotools.org/?perspective=full&conceptId1="+srt);
       return vs;
+    } else if (query.startsWith("fhir_vs=ecl/")) {
+      String ecl = decodeEcl(query.substring(12));
+      if (Utilities.noString(ecl)) {
+        return null;
+      }
+      ValueSet vs = new ValueSet();
+      vs.setUrl(url);
+      vs.setVersion(version);
+      vs.setName("SCTValueSetForECL");
+      vs.setTitle("SCT ValueSet for ECL "+ecl);
+      vs.setDescription("SNOMED CT Concepts that match the expression constraint "+ecl);
+      vs.setCopyright("This value set includes content from SNOMED CT, which is copyright © 2002+ International Health Terminology Standards Development Organisation (SNOMED International), and distributed by agreement between SNOMED International and HL7. Implementer use of SNOMED CT is not covered by this agreement");
+      vs.setStatus(PublicationStatus.ACTIVE);
+      vs.getCompose().addInclude().setSystem(SCT).setVersion(version).addFilter().setProperty("constraint").setOp(Enumerations.FilterOperator.EQUAL).setValue(ecl);
+      return vs;
     } else {
       return null;
+    }
+  }
+
+  /**
+   * The expression constraint in the url, which may or may not be escaped. A + is not a space here, and text
+   * that isn't validly escaped is used as it is
+   */
+  private String decodeEcl(String ecl) {
+    try {
+      return URLDecoder.decode(ecl.replace("+", "%2B"), StandardCharsets.UTF_8).trim();
+    } catch (IllegalArgumentException e) {
+      return ecl.trim();
     }
   }
 

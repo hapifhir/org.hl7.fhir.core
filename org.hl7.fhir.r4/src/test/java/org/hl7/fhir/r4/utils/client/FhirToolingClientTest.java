@@ -28,6 +28,8 @@ public class FhirToolingClientTest {
   HTTPHeader agentHeader = new HTTPHeader("User-Agent", "fhir/test-cases");
 
   private Client mockClient;
+  /** the pauses the client asked for before trying a metadata fetch again */
+  private final List<Long> retryPauses = new ArrayList<>();
   private FHIRToolingClient toolingClient;
 
   @Captor
@@ -70,7 +72,13 @@ public class FhirToolingClientTest {
       .when(mockClient.executeBundleRequest(Mockito.any(HTTPRequest.class), Mockito.anyString(),
         ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyLong()))
       .thenReturn(generateBundle());
-    toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases");
+    retryPauses.clear();
+    toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases") {
+      @Override
+      protected void pauseBeforeRetry(long millis) {
+        retryPauses.add(millis); // recorded, not waited
+      }
+    };
     toolingClient.setClient(mockClient);
   }
 
@@ -152,6 +160,36 @@ public class FhirToolingClientTest {
 
     Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
     checkHeaders(argumentCaptorValue);
+  }
+
+  /** a name that doesn't resolve (or a refused connection) is usually momentary: the metadata fetch is tried again */
+  @Test
+  void metadataIsFetchedAgainWhenTheServerCantBeFound() throws IOException {
+    Mockito.when(mockClient.<org.hl7.fhir.r4.model.Resource>issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
+        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
+      .thenThrow(new java.net.UnknownHostException("tx.fhir.org: No address associated with hostname"))
+      .thenThrow(new java.net.ConnectException("Connection refused"))
+      .thenReturn(new ResourceRequest<>(new org.hl7.fhir.r4.model.CapabilityStatement(), 200, "location"));
+    org.junit.jupiter.api.Assertions.assertNotNull(toolingClient.getCapabilitiesStatementQuick());
+    org.junit.jupiter.api.Assertions.assertEquals(Arrays.asList(2000L, 5000L), retryPauses);
+  }
+
+  /** a server that stays unfindable fails after the retries; any other failure isn't tried again at all */
+  @Test
+  void metadataFetchGivesUpOrDoesntRetry() throws IOException {
+    Mockito.when(mockClient.<org.hl7.fhir.r4.model.Resource>issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
+        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
+      .thenThrow(new java.net.UnknownHostException("tx.fhir.org"));
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class, () -> toolingClient.getCapabilitiesStatementQuick());
+    assertTrue(e.getMessage().startsWith("Error fetching the server's capability statement: tx.fhir.org"), e.getMessage());
+    org.junit.jupiter.api.Assertions.assertEquals(Arrays.asList(2000L, 5000L, 10000L), retryPauses);
+
+    retryPauses.clear();
+    Mockito.when(mockClient.<org.hl7.fhir.r4.model.Resource>issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
+        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
+      .thenThrow(new java.net.SocketTimeoutException("timeout"));
+    org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class, () -> toolingClient.getCapabilitiesStatementQuick());
+    assertTrue(retryPauses.isEmpty());
   }
 
   @Test

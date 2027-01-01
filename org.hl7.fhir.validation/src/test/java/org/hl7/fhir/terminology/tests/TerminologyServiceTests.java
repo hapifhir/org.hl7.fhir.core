@@ -56,8 +56,24 @@ private static TxTestData testData;
   public static Iterable<Object[]> data() throws IOException {
     Set<String> omissions = new HashSet<>();
     omissions.add("search");
-    testData = TxTestData.loadTestDataFromPackage("hl7.fhir.uv.tx-ecosystem#dev", omissions);
-    return testData.getTestData();
+    // -Dtx.tests.folder=<the tests folder of a tx-ecosystem IG checkout> runs the tests from there instead of
+    // from the built package, so that a test can be tried before the IG is built. -Dtx.tests.suite=<name> runs
+    // just that suite
+    String folder = System.getProperty("tx.tests.folder");
+    if (Utilities.noString(folder)) {
+      testData = TxTestData.loadTestDataFromPackage("hl7.fhir.uv.tx-ecosystem#dev", omissions);
+      return testData.getTestData();
+    }
+    testData = TxTestData.loadTestDataFromFolder(ManagedFileAccess.file(folder), "test-cases.json");
+    String suite = System.getProperty("tx.tests.suite");
+    List<Object[]> list = new ArrayList<>();
+    for (Object[] row : testData.getTestData()) {
+      String sn = ((TxTestSetup) row[1]).getSuite().asString("name");
+      if (!omissions.contains(sn) && (Utilities.noString(suite) || suite.equals(sn))) {
+        list.add(row);
+      }
+    }
+    return list;
   }
 
   private static final Object LOG_LOCK = new Object();

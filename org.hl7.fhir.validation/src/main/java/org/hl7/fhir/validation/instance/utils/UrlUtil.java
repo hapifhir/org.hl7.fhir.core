@@ -18,10 +18,14 @@ public class UrlUtil {
     }
 
     if (value.startsWith("data:")) {
-      String[] p = value.substring(5).split("\\,");
+      // the first comma ends the media type. What follows is the data: in base64 it has no comma, but otherwise it
+      // can have them (an SVG image written out, for instance)
+      String rest = value.substring(5);
+      int comma = rest.indexOf(',');
+      String[] p = comma < 0 || comma == rest.length() - 1 ? new String[] { rest } : new String[] { rest.substring(0, comma), rest.substring(comma + 1) };
       if (p.length < 2) {
         return context.formatMessage(I18nConstants.XHTML_URL_DATA_NO_DATA, value);        
-      } else if (p.length > 2) {
+      } else if (p[0].endsWith(";base64") && p[1].contains(",")) {
         return context.formatMessage(I18nConstants.XHTML_URL_DATA_DATA_INVALID_COMMA, value);                
       } else if (p[0].endsWith(";base64") && !Base64Util.isValidBase64(p[1])) {
         return context.formatMessage(I18nConstants.XHTML_URL_DATA_DATA_INVALID, value);                        

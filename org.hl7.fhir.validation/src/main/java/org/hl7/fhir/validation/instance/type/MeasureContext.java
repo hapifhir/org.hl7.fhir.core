@@ -41,7 +41,8 @@ public class MeasureContext {
   public void seeLibrary(Library l) {
     libs.add(l);    
     for (Attachment att : l.getContentList()) {
-      if ("application/elm+xml".equals(att.getContentType())) {
+      // (ELM given by url only is not fetched: the library is treated as having no compiled version)
+      if ("application/elm+xml".equals(att.getContentType()) && att.hasData()) {
         try {
           elm.put(l, XMLUtil.parseToDom(att.getData(), true));
         } catch (Exception e) {

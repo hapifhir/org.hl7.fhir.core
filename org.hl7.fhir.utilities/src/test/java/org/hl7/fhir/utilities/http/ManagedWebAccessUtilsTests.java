@@ -268,4 +268,12 @@ class ManagedWebAccessUtilsTests {
         .doesNotThrowAnyException();
     }
   }
+
+  @org.junit.jupiter.api.Test
+  void forLogLeavesOutUserNameAndPassword() {
+    org.junit.jupiter.api.Assertions.assertEquals("https://tx.example.org/r4/metadata", ManagedWebAccessUtils.forLog(java.net.URI.create("https://user:secret@tx.example.org/r4/metadata")));
+    org.junit.jupiter.api.Assertions.assertEquals("https://tx.example.org/r4/metadata", ManagedWebAccessUtils.forLog(java.net.URI.create("https://user@tx.example.org/r4/metadata")));
+    org.junit.jupiter.api.Assertions.assertEquals("https://tx.example.org/r4/metadata?x=a@b", ManagedWebAccessUtils.forLog(java.net.URI.create("https://tx.example.org/r4/metadata?x=a@b")));
+    org.junit.jupiter.api.Assertions.assertNull(ManagedWebAccessUtils.forLog(null));
+  }
 }

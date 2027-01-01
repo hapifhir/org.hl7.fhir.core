@@ -18,8 +18,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:efa09e13-f5dd-4170-ae88-21339888d559",
-    "timestamp" : "2026-12-27T11:16:17.802Z",
+    "identifier" : "urn:uuid:02a5abf8-e854-44c2-89af-7f051252ee5c",
+    "timestamp" : "2026-12-31T21:57:59.283Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -77,8 +77,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:387475d9-bd0d-45af-bb27-8648b226fe1b",
-    "timestamp" : "2026-12-27T11:16:18.067Z",
+    "identifier" : "urn:uuid:2b409ff3-c29b-404f-8b9c-a7fa4014e0c1",
+    "timestamp" : "2026-12-31T21:57:59.544Z",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -140,8 +140,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:36e24962-347f-4c99-873a-f9f9ac1e462f",
-    "timestamp" : "2026-12-27T13:16:19+02:00",
+    "identifier" : "urn:uuid:d966dfd9-8d3f-4dd1-ac0f-c8f90f010e14",
+    "timestamp" : "2026-12-31T23:58:01+02:00",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -195,8 +195,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:1eb742c0-f028-4180-b1a8-51d1fcb0b616",
-    "timestamp" : "2026-12-27T13:16:20+02:00",
+    "identifier" : "urn:uuid:bdd8a2e3-60b3-4b9c-943b-bcd00b1c2283",
+    "timestamp" : "2026-12-31T23:58:02+02:00",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -264,8 +264,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:36f921c9-7f20-4d3b-b23d-1e728fe2bdf2",
-    "timestamp" : "2026-12-27T11:16:20.659Z",
+    "identifier" : "urn:uuid:430320a8-098a-4f54-aa70-e0c9005d2916",
+    "timestamp" : "2026-12-31T21:58:02.551Z",
     "total" : 21,
     "offset" : 0,
     "parameter" : [{
@@ -419,8 +419,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:e8ad8c17-7183-4e1e-9c85-de7b3b20fde7",
-    "timestamp" : "2026-12-27T13:16:20+02:00",
+    "identifier" : "urn:uuid:de4d19be-5169-4716-9142-42e7ae552091",
+    "timestamp" : "2026-12-31T23:58:02+02:00",
     "total" : 19,
     "offset" : 0,
     "parameter" : [{
@@ -581,8 +581,8 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:c8316a59-602d-4ec5-a15a-ada209029420",
-    "timestamp" : "2026-12-27T13:16:22+02:00",
+    "identifier" : "urn:uuid:19ea8330-97c5-4be9-a972-1900bb26d054",
+    "timestamp" : "2026-12-31T23:58:04+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
@@ -783,7 +783,7 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#38341003 (\"Hypertensive disorder\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#38341003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"38341003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#38341003 (\"Hypertensive disorder\")]\"\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#38341003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"38341003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -823,7 +823,7 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#44054006 (\"Diabetes mellitus type 2\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#44054006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"44054006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#44054006 (\"Diabetes mellitus type 2\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#44054006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"44054006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -843,7 +843,7 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#195967001 (\"Asthma\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#195967001\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"195967001\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#195967001 (\"Asthma\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#195967001\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"195967001\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -949,7 +949,7 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#230690007 (\"Cerebrovascular accident\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#230690007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"230690007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#230690007 (\"Cerebrovascular accident\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#230690007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"230690007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }

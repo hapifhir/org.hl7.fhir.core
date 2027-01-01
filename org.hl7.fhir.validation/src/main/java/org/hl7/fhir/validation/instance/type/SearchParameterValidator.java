@@ -78,7 +78,7 @@ public class SearchParameterValidator extends BaseValidator {
           if (!isForThisVersion(b)) {
             continue;
           }
-          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp.hasBase(b.primitiveValue()) || sp.hasBase("Resource"), I18nConstants.SEARCHPARAMETER_BASE_WRONG, master, b.primitiveValue()) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp.hasBase(b.primitiveValue()) || sp.hasBase("Resource") || (sp.hasBase("DomainResource") && isDomainResource(b.primitiveValue())), I18nConstants.SEARCHPARAMETER_BASE_WRONG, master, b.primitiveValue()) && ok;
         }
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), !cs.hasChild("type", false) || sp.getType() == null || sp.getType().toCode().equals(cs.getNamedChildValue("type", false)), I18nConstants.SEARCHPARAMETER_TYPE_WRONG, sp.getType() == null ? null : sp.getType().toCode(), cs.getNamedChildValue("type", false)) && ok;
         if (sp.getExpression() != null && cs.hasChild("expression", false) && !sp.getExpression().equals(cs.getNamedChildValue("expression", false))) {
@@ -124,6 +124,19 @@ public class SearchParameterValidator extends BaseValidator {
       ok = rule(frame, errors, "2023-06-19", IssueType.INVALID, stack, false, I18nConstants.ED_SEARCH_EXPRESSION_ERROR, expression, e.getMessage()) && ok;
     }   
     return ok;
+  }
+
+  /** whether the resource type is based on DomainResource (so that a parameter for DomainResource is one for it) */
+  private boolean isDomainResource(String type) {
+    org.hl7.fhir.model.core.StructureDefinition sd = type == null ? null : context.fetchTypeDefinition(type);
+    int guard = 0;
+    while (sd != null && guard++ < 10) {
+      if ("DomainResource".equals(sd.getType())) {
+        return true;
+      }
+      sd = sd.hasBaseDefinition() ? context.fetchTypeDefinition(sd.getBaseDefinitionNoVersion().substring(sd.getBaseDefinitionNoVersion().lastIndexOf("/") + 1)) : null;
+    }
+    return false;
   }
 
   private String canonicalise(ValidationFrame frame, String path, List<String> bases) {

@@ -457,7 +457,8 @@ public class LanguageUtils {
     } else if (srcLang == null) {
       return dstLang.equals("en") || dstLang.startsWith("en-");
     } else {
-      return dstLang.startsWith(srcLang) || "*".equals(srcLang);
+      // the language itself, or a more specific form of it (fi-FI is a form of fi; fil is another language)
+      return dstLang.equals(srcLang) || dstLang.startsWith(srcLang+"-") || "*".equals(srcLang);
     }
   }
 

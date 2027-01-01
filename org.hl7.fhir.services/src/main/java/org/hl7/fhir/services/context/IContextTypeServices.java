@@ -69,6 +69,20 @@ public interface IContextTypeServices {
   public List<String> getCanonicalResourceNames();
 
   /**
+   * @param type the name of a type
+   * @return whether resources of the type are metadata resources: the type says that it implements MetadataResource
+   *   (directly, or through what it is based on or implements). For versions of FHIR before R5, where no definition
+   *   says so, the known list (VersionUtilities.getMetadataResourceNames) counts too
+   */
+  public boolean isMetadataResource(String type);
+
+  /**
+   * @return the names of the concrete resource types that are metadata resources (see isMetadataResource), sorted
+   *   alphabetically (don't change it)
+   */
+  public List<String> getMetadataResourceNames();
+
+  /**
    * @return the names of the concrete resource types that the context has definitions for: the resources that
    *   aren't abstract, sorted alphabetically (don't change it)
    */

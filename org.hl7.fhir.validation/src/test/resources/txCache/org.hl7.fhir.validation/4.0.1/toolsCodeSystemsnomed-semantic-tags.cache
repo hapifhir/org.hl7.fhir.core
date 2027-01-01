@@ -1,0 +1,496 @@
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags"
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  },
+  {
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}, "definitions": "-8123227678306211652"}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/tools/ValueSet/snomed-semantic-tags",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:e6e92397-9a20-48ef-8e43-385905e15357",
+    "timestamp" : "2026-12-31T22:09:51.547Z",
+    "total" : 85,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags"
+    }],
+    "contains" : [{
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "OWL metadata concept",
+      "display" : "OWL metadata concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "aandoening",
+      "display" : "aandoening"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "administration method",
+      "display" : "administration method"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "afwijkende morfologie",
+      "display" : "afwijkende morfologie"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "assessment scale",
+      "display" : "assessment scale"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "attribute",
+      "display" : "attribute"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "attribuut",
+      "display" : "attribuut"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "basic dose form",
+      "display" : "basic dose form"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "beoordelingsschaal",
+      "display" : "beoordelingsschaal"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "beroep",
+      "display" : "beroep"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "bevinding",
+      "display" : "bevinding"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "body structure",
+      "display" : "body structure"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "calculation",
+      "display" : "calculation"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "cel",
+      "display" : "cel"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "cell",
+      "display" : "cell"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "cell structure",
+      "display" : "cell structure"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "celstructuur",
+      "display" : "celstructuur"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "clinical drug",
+      "display" : "clinical drug"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "core metadata concept",
+      "display" : "core metadata concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "disorder",
+      "display" : "disorder"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "disposition",
+      "display" : "disposition"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "dose form",
+      "display" : "dose form"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "eigenschap",
+      "display" : "eigenschap"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "environment",
+      "display" : "environment"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "event",
+      "display" : "event"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "farmaceutisch product",
+      "display" : "farmaceutisch product"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "farmaceutisch product en vorm",
+      "display" : "farmaceutisch product en vorm"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "finding",
+      "display" : "finding"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "foundation metadata concept",
+      "display" : "foundation metadata concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "fysiek object",
+      "display" : "fysiek object"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "fysische kracht",
+      "display" : "fysische kracht"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "gebeurtenis",
+      "display" : "gebeurtenis"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "gegevensobject",
+      "display" : "gegevensobject"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "geographic location",
+      "display" : "geographic location"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "gradering",
+      "display" : "gradering"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "intended site",
+      "display" : "intended site"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "kwalificatiewaarde",
+      "display" : "kwalificatiewaarde"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "lichaamsstructuur",
+      "display" : "lichaamsstructuur"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "link assertion",
+      "display" : "link assertion"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "medicinal product",
+      "display" : "medicinal product"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "medicinal product form",
+      "display" : "medicinal product form"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "metadata",
+      "display" : "metadata"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "monster",
+      "display" : "monster"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "morphologic abnormality",
+      "display" : "morphologic abnormality"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "namespace concept",
+      "display" : "namespace concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "navigational concept",
+      "display" : "navigational concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "observable entity",
+      "display" : "observable entity"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "occupation",
+      "display" : "occupation"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "omgeving",
+      "display" : "omgeving"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "organism",
+      "display" : "organism"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "organisme",
+      "display" : "organisme"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "packaged clinical drug",
+      "display" : "packaged clinical drug"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "person",
+      "display" : "person"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "persoon",
+      "display" : "persoon"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "physical force",
+      "display" : "physical force"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "physical object",
+      "display" : "physical object"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "procedure",
+      "display" : "procedure"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "product",
+      "display" : "product"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "qualifier value",
+      "display" : "qualifier value"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "racial group",
+      "display" : "racial group"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "ras",
+      "display" : "ras"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "real clinical drug",
+      "display" : "real clinical drug"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "real packaged clinical drug",
+      "display" : "real packaged clinical drug"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "record artifact",
+      "display" : "record artifact"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "regime/therapie",
+      "display" : "regime/therapie"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "regime/therapy",
+      "display" : "regime/therapy"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "release characteristic",
+      "display" : "release characteristic"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "religie/filosofie",
+      "display" : "religie/filosofie"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "religion/philosophy",
+      "display" : "religion/philosophy"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "role",
+      "display" : "role"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "situatie",
+      "display" : "situatie"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "situation",
+      "display" : "situation"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "sociaal concept",
+      "display" : "sociaal concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "social concept",
+      "display" : "social concept"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "specimen",
+      "display" : "specimen"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "staging scale",
+      "display" : "staging scale"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "state of matter",
+      "display" : "state of matter"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "substance",
+      "display" : "substance"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "substantie",
+      "display" : "substantie"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "supplier",
+      "display" : "supplier"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "transformation",
+      "display" : "transformation"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "tumor staging",
+      "display" : "tumor staging"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "unit of presentation",
+      "display" : "unit of presentation"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "verrichting",
+      "display" : "verrichting"
+    },
+    {
+      "system" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+      "code" : "waarneembare entiteit",
+      "display" : "waarneembare entiteit"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------

@@ -858,6 +858,7 @@ public class ValueSetValidator extends BaseValidator {
         pok = warning(frame, errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY, property, system, CommaSeparatedStringBuilder.join(",", knownNames));
       }
       if (pok) {
+        csChecker.checkFilterProperty(frame, stack, property);
         PropertyValidationRules rules = csChecker.rulesForFilter(property, EnumSet.noneOf(PropertyOperation.class));
         if (rules != null) {
           if (!rules.getOps().isEmpty()) {
@@ -1600,10 +1601,13 @@ public class ValueSetValidator extends BaseValidator {
                                                     Set<String> versionedSystems, Set<String> unversionedSystems, Map<String, Set<String>> properties, Set<String> keys, AtomicInteger count,
                                                     List<VSCodingValidationRequest> displayChecks) {
     boolean ok = true;
-    count.getAndAdd(1);
     String system = contains.getNamedChildValue("system");
     String version = contains.getNamedChildValue("version");
     String code = contains.getNamedChildValue("code");
+    if (code != null) {
+      // an entry with no code is a group, not a concept: expansion.total doesn't count it
+      count.getAndAdd(1);
+    }
     if (system != null) {
       if (version == null) {
         unversionedSystems.add(system);

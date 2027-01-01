@@ -265,6 +265,24 @@ public class ValidatorSession {
     return bundleResolutions;
   }
 
+  /**
+   * the semantic tags of SNOMED CT that a terminology server has given (SnomedCTChecker), by edition ("" for all
+   * editions). They are fetched once in a session, and kept when the session is closed: they are not about the
+   * resources that were validated. An empty set: the server has none to give
+   */
+  private final Map<String, Set<String>> sctSemanticTags = new ConcurrentHashMap<>();
+
+  /**
+   * The semantic tags of SNOMED CT for an edition ("" for all editions), fetched with the supplier the first
+   * time they are asked for in this session. Never null
+   */
+  public Set<String> getSctSemanticTags(String edition, java.util.function.Supplier<Set<String>> fetch) {
+    return sctSemanticTags.computeIfAbsent(edition == null ? "" : edition, k -> {
+      Set<String> tags = fetch.get();
+      return tags == null ? Collections.emptySet() : tags;
+    });
+  }
+
   private final Map<Element, FragmentIndex> fragmentIndexes = Collections.synchronizedMap(new IdentityHashMap<>());
 
   /**

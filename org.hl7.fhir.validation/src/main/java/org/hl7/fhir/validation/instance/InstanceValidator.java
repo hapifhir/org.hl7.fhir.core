@@ -91,6 +91,7 @@ import org.hl7.fhir.utilities.HL7WorkGroups.HL7WorkGroup;
 import org.hl7.fhir.utilities.Utilities.DecimalStatus;
 import org.hl7.fhir.utilities.VersionUtilities.VersionURLInfo;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.fhirpath.FHIRPathDates;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResultException;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -165,7 +166,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR dateTime format, safe")
   private static final Pattern DATETIME_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00))?)?)?)?");
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed-width, non-overlapping; FHIR time format, safe")
-  private static final Pattern TIME_FORMAT = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)");
+  private static final Pattern TIME_FORMAT = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?");
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR date format, safe")
   private static final Pattern DATE_FORMAT = Pattern.compile("([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?");
   @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored, non-overlapping alternation; FHIR instant format, safe")
@@ -1178,6 +1179,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           CodeSystem cs = context.fetchCodeSystem(system, VersionResolutionRules.defaultRule());
           if (cs == null) {
             hint(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path+".system", done, I18nConstants.UNKNOWN_CODESYSTEM, system);
+          } else if (version != null && context.fetchCodeSystem(system, VersionResolutionRules.defaultRule(), version, null) == null) {
+            // the code system is known, but not in the version the coding names: that is why it can't be used, and
+            // the check of the code has said so
           } else {
             if (hint(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path,
                 cs.getContent() != CodeSystemContentMode.NOTPRESENT, I18nConstants.TERMINOLOGY_TX_SYSTEM_NOT_USABLE, system, cs.getSourcePackage() == null ? "non-package source" : cs.getSourcePackage().getVID())) {
@@ -1357,7 +1361,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
+            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
               String vsRef = ab.getValueSet();
               ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
@@ -1382,10 +1386,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             recordCodeTextCombo(valContext.getFrame(), stack, theElementCntext.getBase().getPath(), c, cc.getText());
           }
         }
-        if (cc.hasCoding()) {
+        // (with more than one coding, the binding may only have looked at the one it accepted: the others are still checked here)
+        boolean baseExtension = isBaseExtension(profile) && cc.getCodingList().size() == 1;
+        if (cc.hasCoding() && !(baseExtension && valContext.getFrame().getElementsCheckedByBinding().contains(element))) {
           long t = System.nanoTime();
+          int count = errors.size();
           ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, null, cc, null);
           bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, null, null));
+          if (baseExtension) {
+            trackUnboundCodeMessages(valContext.getFrame(), errors, count, element);
+          }
           valContext.getFrame().getTimeTracker().tx(t, "vc " + cc.toString());
         }
         // after the server check: TranslationValidator doesn't repeat what the server has already said
@@ -1408,13 +1418,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
-  private boolean isInScope(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, ElementDefinitionBindingAdditionalComponent ab, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
+  private boolean isInScope(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, ElementDefinitionBindingAdditionalComponent ab, StructureDefinition profile, NodeStack stack, CommaSeparatedStringBuilder b) {
     if (ab.getUsageList().isEmpty()) {
       return true;
     }
     boolean ok = true;
     for (UsageContext usage : ab.getUsageList()) {
-      if (!isInScope(frame, usage, profile, resource, b)) {
+      if (!isInScope(frame, usage, profile, stack, b)) {
         ok = false;
       }
     }
@@ -1427,7 +1437,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return ok;
   }
 
-  private boolean isInScope(ValidationFrame frame, UsageContext usage, StructureDefinition profile, Element resource, CommaSeparatedStringBuilder b) {
+  private boolean isInScope(ValidationFrame frame, UsageContext usage, StructureDefinition profile, NodeStack stack, CommaSeparatedStringBuilder b) {
     if (isKnownUsage(frame, usage)) {
       // the caller declared this use context - see ValidatorSettings.usageContexts and the -usage parameter
       b.append(context.formatMessage(I18nConstants.BINDING_ADDITIONAL_USAGE, displayCoding(usage.getCode()), display(usage.getValue())));
@@ -1435,10 +1445,19 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     if (usage.getCode().hasSystem() && (usage.getCode().getSystem().equals(profile.getUrl()) || usage.getCode().getSystem().equals(profile.getVersionedUrl()))) {
       // if it's not a defined usage from external sources, it might match something in the data content
-      List<Element> items = findDataValue(resource, usage.getCode().getCode());
-      if (usage.getValue() != null && matchesUsage(items, usage.getValue())) {
-        b.append(context.formatMessage(I18nConstants.BINDING_ADDITIONAL_USAGE, displayCoding(usage.getCode()), display(usage.getValue())));
-        return true;
+      // the path is a path in a resource: the one the element is in, or one that contains it (a resource in a
+      // Bundle, or a contained resource). Each of them is looked at, from the inside out, with paths counted from
+      // that resource and not from the root of what is being validated
+      for (NodeStack s = stack; s != null; s = s.getParent()) {
+        Element resource = s.getElement();
+        if (resource == null || !resource.isResource()) {
+          continue;
+        }
+        List<Element> items = findDataValue(resource, usage.getCode().getCode());
+        if (usage.getValue() != null && matchesUsage(items, usage.getValue())) {
+          b.append(context.formatMessage(I18nConstants.BINDING_ADDITIONAL_USAGE, displayCoding(usage.getCode()), display(usage.getValue())));
+          return true;
+        }
       }
     }
     return false;
@@ -1520,17 +1539,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     String system = item.getNamedChildValue("system");
     String version = item.getNamedChildValue("version");
     String code = item.getNamedChildValue("code");
+    // any of the codings of the usage context can be the one
     for (Coding c : value.getCodingList()) {
       if (system == null || !system.equals(c.getSystem())) {
-        return false;
+        continue;
       }
       if (code == null || !code.equals(c.getCode())) {
-        return false;
+        continue;
       }
-      if (c.hasVersion()) {
-        if (version == null || !version.equals(c.getVersion())) {
-          return false;
-        }
+      if (c.hasVersion() && (version == null || !version.equals(c.getVersion()))) {
+        continue;
       }
       return true;
     }
@@ -1549,22 +1567,48 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private List<Element> findDataValue(Element resource, String code) {
     List<Element> items = new ArrayList<Element>();
     if (resource != null) {
-      findDataValues(items, resource, code);
+      findDataValues(items, resource, resource, code);
     }
     return items;
   }
 
-  private void findDataValues(List<Element> items, Element element, String path) {
-    if (element.getPath() == null || path == null) {
+  /** the path of an element counted from the resource it is in (Observation.category[0]), whatever that resource is in */
+  private String pathInResource(Element resource, Element element) {
+    String rp = resource.getPath();
+    String ep = element.getPath();
+    if (rp == null || ep == null || !ep.startsWith(rp)) {
+      return null;
+    }
+    return resource.fhirType() + ep.substring(rp.length());
+  }
+
+  private void findDataValues(List<Element> items, Element resource, Element element, String path) {
+    String ep = pathInResource(resource, element);
+    if (ep == null || path == null) {
       return;
     }
-    if (pathMatches(element.getPath(), path)) {
+    if (pathMatches(ep, path)) {
       items.add(element);
-    } else if (element.hasChildren() && path.startsWith(element.getPath())) {
+    } else if (element.hasChildren() && pathIsUnder(ep, path)) {
       for (Element child : element.getChildList()) {
-        findDataValues(items, child, path);
+        findDataValues(items, resource, child, path);
       }
     }    
+  }
+
+  /** whether the path spec leads through the element with this path: each segment of the path matches, as far as it goes */
+  private boolean pathIsUnder(String actualPath, String pathSpec) {
+    String[] ap = Utilities.simpleSplit(actualPath, ".");
+    String[] ps = Utilities.simpleSplit(pathSpec, ".");
+    if (ap.length >= ps.length) {
+      return false;
+    }
+    for (int i = 0; i < ap.length; i++) {
+      if (!pathSegmentMatches(ap[i], ps[i])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private boolean pathMatches(String actualPath, String pathSpec) {
@@ -1602,6 +1646,68 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
+  /**
+   * An additional binding with any = true applies to the repeats of the element together: one of them has to conform
+   * to it, not each of them. So it is checked once, when the first repeat is validated, against all the repeats, and
+   * the other repeats are not checked against it.
+   *
+   * @return true if the binding is such a binding and has been dealt with here (for this repeat, there is nothing
+   *    more to do); false if it is an ordinary binding, to be applied to this element on its own
+   */
+  private boolean handledAsAnyBinding(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, NodeStack stack,
+      StructureDefinition profile, ElementDefinitionBindingAdditionalComponent ab, String usageNote) {
+    if (!ab.hasAny() || !ab.getAny() || stack.getParent() == null || stack.getParent().getElement() == null) {
+      return false;
+    }
+    List<Element> repeats = stack.getParent().getElement().getChildrenByName(element.getName());
+    if (repeats.size() < 2) {
+      return false; // one repeat: it has to conform, as for any binding
+    }
+    if (repeats.get(0) != element) {
+      return true; // done with the first repeat
+    }
+    ValidationFrame frame = valContext.getFrame();
+    BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
+    ValueSet valueset = resolveBindingReference(frame, profile, ab.getValueSet(), ab.getValueSetElement(), profile.getUrl(), profile);
+    if (valueset == null || frame.getSettings().isNoTerminologyChecks()) {
+      return false; // reported (or not checked) as for any binding
+    }
+    for (Element repeat : repeats) {
+      ValidationResult vr;
+      try {
+        if ("CodeableConcept".equals(repeat.fhirType())) {
+          vr = checkCodeOnServer(frame, stack, valueset, ObjectConverter.readAsCodeableConcept(repeat), profile);
+        } else if ("Coding".equals(repeat.fhirType())) {
+          vr = checkCodeOnServer(frame, stack, valueset, ObjectConverter.readAsCoding(repeat), profile);
+        } else if (repeat.isPrimitive() && repeat.primitiveValue() != null) {
+          vr = checkCodeOnServer(frame, stack, valueset, repeat.primitiveValue(), frame.getTxOptions());
+        } else {
+          return false; // not something that is checked this way
+        }
+      } catch (Exception e) {
+        return false; // it couldn't be checked: leave it to the ordinary check of each repeat, which reports why
+      }
+      if (vr == null || vr.isOk()) {
+        return true; // one of them conforms (or there is no answer)
+      }
+      if (vr.isNoService() || vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure())) {
+        return true; // whether this one conforms isn't known, so it can't be said that none does
+      }
+    }
+    String name = path.contains("[") && path.endsWith("]") ? path.substring(0, path.lastIndexOf("[")) : path;
+    String ref = describeReference(ab.getValueSet(), valueset, BindingContext.ADDITIONAL, usageNote);
+    if (strength == BindingStrength.REQUIRED) {
+      rule(frame, errors, "2026-12-31", IssueType.CODEINVALID, element.line(), element.col(), name, false, I18nConstants.TERMINOLOGY_TX_ANY_NONE_REQUIRED, repeats.size(), name, ref);
+    } else if (strength == BindingStrength.EXTENSIBLE) {
+      if (!frame.getSettings().isNoExtensibleWarnings()) {
+        warning(frame, errors, "2026-12-31", IssueType.CODEINVALID, element.line(), element.col(), name, false, I18nConstants.TERMINOLOGY_TX_ANY_NONE_EXTENSIBLE, repeats.size(), name, ref);
+      }
+    } else {
+      hint(frame, errors, "2026-12-31", IssueType.CODEINVALID, element.line(), element.col(), name, false, I18nConstants.TERMINOLOGY_TX_ANY_NONE_PREFERRED, repeats.size(), name, ref);
+    }
+    return true;
+  }
+
   private boolean isTestableBinding(ElementDefinitionBindingAdditionalComponent ab) {
     return ab.hasValueSet() && convertPurposeToStrength(ab.getPurpose()) != null;
   }
@@ -1632,6 +1738,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
         // Check whether the codes are appropriate for the type of binding we have
         boolean bindingsOk = true;
+        // an example binding is not checked, but a maximum value set on it is a required binding all the same
+        if (strength == BindingStrength.EXAMPLE && maxVS != null) {
+          bh.see(checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+        }
         if (strength != BindingStrength.EXAMPLE) {
           if (strength == BindingStrength.REQUIRED) {
             removeTrackedMessagesForLocation(valContext.getFrame(), errors, element, path);
@@ -1650,6 +1760,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           } else {
             checked.set(true);
             ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, cc, profile);
+            noteCheckedByBinding(valContext.getFrame(), element, vr, strength);
             bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, vsRef.primitiveValue(), strength));
             if (!vr.isOk()) {
               bindingsOk = false;
@@ -1668,6 +1779,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                   else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
                     txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_2_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
                 } else if (strength == BindingStrength.PREFERRED) {
+                  // the maximum value set is a required binding on top of this one, whatever its strength
+                  if (maxVS != null) {
+                    bh.see(checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+                  }
                   if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
                     txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_3_CC, describeReference(vsRef.primitiveValue()), vr.getErrorClass().toString());
                   }
@@ -1683,6 +1798,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                   if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
                     txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_2_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
                 } else if (strength == BindingStrength.PREFERRED) {
+                  // the maximum value set is a required binding on top of this one, whatever its strength
+                  if (maxVS != null) {
+                    bh.see(checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+                  }
                   if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
                     txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_3_CC, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), ccSummary(cc));
                   }
@@ -1772,7 +1891,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean noErrorsFound = true;
     for (OperationOutcomeIssueComponent issue : validationResult.getIssues()) {
       if (!isIgnoredTxIssueType(frame, issue, ignoreCantInfer)) {
-        OperationOutcomeIssueComponent issueWithCalculatedSeverity = getTxIssueWithCalculatedSeverity(frame, issue, bindingStrength);
+        OperationOutcomeIssueComponent issueWithCalculatedSeverity = getTxIssueWithCalculatedSeverity(frame, issue, bindingStrength, vsurl, validationResult.getUnknownSystems());
         var validationMessage = buildValidationMessage(validationResult.getTxLink(), validationResult.getDiagnostics(), element.line(), element.col(), path, issueWithCalculatedSeverity);
         if (!isSuppressedValidationMessage(validationMessage.getLocation(), validationMessage.getMessageId()) && !hasMessage(errors, validationMessage)) {
           noteContext(frame, validationMessage);
@@ -1832,11 +1951,57 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * @param bindingStrength the binding strength of the code/codeable concept
    * @return the new issue component with appropriate severity
    */
-  private OperationOutcomeIssueComponent getTxIssueWithCalculatedSeverity(ValidationFrame frame, OperationOutcomeIssueComponent issueComponent, BindingStrength bindingStrength) {
+  /**
+   * Whether a not-found issue is about a code system of HL7: one that the terminology service should know, so that
+   * not finding it is an error for a required binding. Only the code system counts. The message may name the value
+   * set too, and the value sets of HL7 include code systems that aren't HL7's (ISO 4217 for currencies, say).
+   *
+   * @param text the message of the issue
+   * @param vsurl the value set of the binding, if there is one
+   * @param unknownSystems the code systems (with or without a version) that the terminology service said it doesn't know
+   */
+  private boolean namesHL7CodeSystem(String text, String vsurl, Set<String> unknownSystems) {
+    if (text == null) {
+      return false;
+    }
+    // the code systems that are not known, if the message names one of them
+    boolean named = false;
+    if (unknownSystems != null) {
+      for (String us : unknownSystems) {
+        String system = us.contains("|") ? us.substring(0, us.indexOf("|")) : us;
+        if (!system.isEmpty() && text.contains(system)) {
+          named = true;
+          if (isHL7Url(system)) {
+            return true;
+          }
+        }
+      }
+    }
+    if (named) {
+      return false;
+    }
+    // otherwise, what the message names, other than the value set
+    if (vsurl != null) {
+      String vs = vsurl.contains("|") ? vsurl.substring(0, vsurl.indexOf("|")) : vsurl;
+      if (!vs.isEmpty()) {
+        text = text.replace(vs, "");
+      }
+    }
+    return isHL7Url(text);
+  }
+
+  private boolean isHL7Url(String text) {
+    return text.contains("http://hl7.org/fhir") || text.contains("http://terminology.hl7.org");
+  }
+
+  private OperationOutcomeIssueComponent getTxIssueWithCalculatedSeverity(ValidationFrame frame, OperationOutcomeIssueComponent issueComponent, BindingStrength bindingStrength, String vsurl, Set<String> unknownSystems) {
     OperationOutcomeIssueComponent newIssueComponent = issueComponent.copy(Base.COPY_NOTHING);
     if (newIssueComponent.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "not-found")) {
-      String text = issueComponent.getDetails().getText();
-      boolean isHL7 = text == null ? false : text.contains("http://hl7.org/fhir") || text.contains("http://terminology.hl7.org");
+      // a code system that is known, but has no codes here, is not one that should have been found: whose it is
+      // doesn't matter
+      String issueId = issueComponent.getExtensionString(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
+      boolean isHL7 = !I18nConstants.UNKNOWN_CODESYSTEM_NO_CONTENT.equals(issueId) && !I18nConstants.UNKNOWN_CODESYSTEM_NEEDS_SERVER.equals(issueId)
+        && namesHL7CodeSystem(issueComponent.getDetails().getText(), vsurl, unknownSystems);
       org.hl7.fhir.model.core.OperationOutcome.IssueSeverity notFoundLevel = null;
       String notFoundNote = null;
       if (bindingStrength == null) {
@@ -1925,7 +2090,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
+            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
               String vsRef = ab.getValueSet();
               ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
@@ -1971,7 +2136,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               }
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
+                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
                   String vsRef = ab.getValueSet();
                   ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
@@ -2007,6 +2172,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       try {
         long t = System.nanoTime();
         ValidationResult vr = null;
+        // an example binding is not checked, but a maximum value set on it is a required binding all the same
+        if (strength == BindingStrength.EXAMPLE && vsMax != null) {
+          ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+        }
         if (strength != BindingStrength.EXAMPLE) {
           vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, c, profile);
         }
@@ -2017,30 +2186,38 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         valContext.getFrame().getTimeTracker().tx(t, "vc "+system+"#"+code+" '"+display+"'");
         if (vr != null && !vr.isOk()) {
           if (vr.isNoService())
-            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, system+"#"+code);
+            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, codeSummary(system, code));
           else if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure()) {
             if (strength == BindingStrength.REQUIRED)
-              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), system+"#"+code);
+              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), vr.getMessage(), codeSummary(system, code));
             else if (strength == BindingStrength.EXTENSIBLE) {
               if (vsMax != null)
                 checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
               else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
                 txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
             } else if (strength == BindingStrength.PREFERRED) {
+              // the maximum value set is a required binding on top of this one, whatever its strength
+              if (vsMax != null) {
+                ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+              }
               if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
                 txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote));
               }
             }
           } else if (strength == BindingStrength.REQUIRED)
-            ok= txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_4, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code) && ok;
+            ok= txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_4, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), codeSummary(system, code)) && ok;
           else if (strength == BindingStrength.EXTENSIBLE) {
             if (vsMax != null)
               ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
             else
-              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
+              txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), codeSummary(system, code));
           } else if (strength == BindingStrength.PREFERRED) {
+            // the maximum value set is a required binding on top of this one, whatever its strength
+            if (vsMax != null) {
+              ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+            }
             if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
-              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), system+"#"+code);
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), (vr.getMessage() != null ? " (error message = " + vr.getMessage() + ")" : ""), codeSummary(system, code));
             }
           }
         } else if (vr != null && vr.getMessage() != null){
@@ -2190,7 +2367,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         frame.getTimeTracker().tx(t, "vc "+c.getSystem()+"#"+c.getCode()+" '"+c.getDisplay()+"'");
         if (!vr.isOk()) {
           if (vr.getErrorClass() != null && vr.getErrorClass().isInfrastructure())
-            txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage(), c.getSystem()+"#"+c.getCode());
+            txWarning(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_9, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), vr.getMessage(), codeSummary(c.getSystem(), c.getCode()));
           else
             ok = txRule(frame, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_10, describeReference(maxVSUrl, valueset, BindingContext.MAXVS, null), c.getSystem(), c.getCode()) && ok;
         }
@@ -2235,9 +2412,21 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private String ccSummary(CodeableConcept cc) {
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
-    for (Coding c : cc.getCodingList())
-      b.append(c.getSystem() + "#" + c.getCode());
+    for (Coding c : cc.getCodingList()) {
+      b.append(codeSummary(c.getSystem(), c.getCode()));
+    }
     return b.toString();
+  }
+
+  /** system#code for a message; a code with no system is shown as the code, saying that it has none (not as null#code) */
+  private String codeSummary(String system, String code) {
+    if (!Utilities.noString(system)) {
+      return system + "#" + (code == null ? "" : code);
+    } else if (!Utilities.noString(code)) {
+      return "'" + code + "' (no system)";
+    } else {
+      return "(no system or code)";
+    }
   }
 
   private boolean checkCoding(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Coding fixed, String fixedSource, boolean pattern, String context) {
@@ -2255,6 +2444,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       String code = element.getNamedChildValue("code", false);
       String system = element.getNamedChildValue("system", false);
       if (code != null && system == null) {
+        // a code with no system has no defined meaning. It can't be a code from a value set, so under a required
+        // binding it is an error
+        ElementDefinitionBindingComponent b = theElementCntext != null && theElementCntext.hasBinding() ? theElementCntext.getBinding() : null;
+        if (!inCodeableConcept && b != null && b.getStrength() == BindingStrength.REQUIRED && b.hasValueSet()) {
+          rule(valContext.getFrame(), errors, "2026-12-31", IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE_REQUIRED, describeReference(b.getValueSet()));
+          return false;
+        }
         warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_NO_CODE); 
       }
       String version = element.getNamedChildValue("version", false);
@@ -2293,7 +2489,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
+                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
                   String vsRef = ab.getValueSet();
                   ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
@@ -2315,12 +2511,56 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (!checked.ok()) {
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, theSystem == null || isCodeSystemReferenceValid(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE) && ok;
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(theSystem), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, theSystem) && ok;
-        if (ok) {
+        boolean baseExtension = isBaseExtension(profile);
+        if (ok && !(baseExtension && valContext.getFrame().getElementsCheckedByBinding().contains(element))) {
+          int count = errors.size();
           ok = checkCode(valContext.getFrame(), errors, element, path, theCode, theSystem, theVersion, theDisplay, checkDisplay, stack);
+          if (baseExtension) {
+            trackUnboundCodeMessages(valContext.getFrame(), errors, count, element);
+          }
         }
       }
     }
     return ok;
+  }
+
+  /**
+   * Remember what a check of a code with no binding said about an element, so that it can be withdrawn if a
+   * binding checks the element later (see {@link #noteCheckedByBinding})
+   */
+  private void trackUnboundCodeMessages(ValidationFrame frame, List<ValidationMessage> errors, int from, Element element) {
+    for (int i = from; i < errors.size(); i++) {
+      frame.getUnboundCodeMessages().add(new TrackedLocationRelatedMessage(element, errors.get(i)));
+    }
+  }
+
+  /** whether the definition is the base definition of Extension, where the value has no binding */
+  private boolean isBaseExtension(StructureDefinition profile) {
+    return profile != null && "http://hl7.org/fhir/StructureDefinition/Extension".equals(profile.getUrl());
+  }
+
+  /**
+   * A binding has checked the code(s) of an element. The value of an extension is validated against the definition
+   * of the extension, and also against the base definition of Extension, which has no binding. That check is against
+   * the code system alone, in its latest version, where the value set of the binding may name another version, with
+   * other displays, or supplements. So once a binding has accepted the code, or the binding is required, what the
+   * check against the base definition of Extension said is withdrawn, and it isn't made if it hasn't been yet.
+   * This is only for the value of an extension: for other elements a definition with no usable binding (an example
+   * binding in the base resource, say) is where the codings a binding doesn't look at are checked
+   */
+  private void noteCheckedByBinding(ValidationFrame frame, Element element, ValidationResult vr, BindingStrength strength) {
+    if (vr == null || !(vr.isOk() || strength == BindingStrength.REQUIRED)) {
+      return;
+    }
+    frame.getElementsCheckedByBinding().add(element);
+    List<TrackedLocationRelatedMessage> messages = new ArrayList<>();
+    for (TrackedLocationRelatedMessage m : frame.getUnboundCodeMessages()) {
+      if (m.getLocation() == element) {
+        messages.add(m);
+        frame.getMessagesToRemove().add(m.getVmsg());
+      }
+    }
+    frame.getUnboundCodeMessages().removeAll(messages);
   }
 
   private Element getResource(NodeStack stack) {
@@ -2347,9 +2587,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       BindingContext bc = base ? BindingContext.BASE : BindingContext.ADDITIONAL;
       long t = System.nanoTime();
       ValidationResult vr = null;
+      // an example binding is not checked, but a maximum value set on it is a required binding all the same
+      if (strength == BindingStrength.EXAMPLE && vsMax != null) {
+        ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+      }
       if (strength != BindingStrength.EXAMPLE) {
         checked.set(true);
         vr = checkCodeOnServer(valContext.getFrame(), stack, valueset, c, profile);
+        noteCheckedByBinding(valContext.getFrame(), element, vr, strength);
       }
       ok = calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, strength == BindingStrength.EXTENSIBLE, vsRef.primitiveValue(), strength) && ok;
 
@@ -2360,7 +2605,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
       if (vr != null && !vr.isOk()) {
         if (vr.isNoService())
-          txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, theSystem+"#"+theCode);
+          txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_NOSERVER, codeSummary(theSystem, theCode));
         else if (vr.getErrorClass() != null && !vr.getErrorClass().isInfrastructure()) {
           if (strength == BindingStrength.REQUIRED) {
             if (vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || vr.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED_VERSION) {
@@ -2389,23 +2634,31 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             if (vsMax != null)
               checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack);
             else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings())
-              txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
+              txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), codeSummary(theSystem, theCode));
           } else if (strength == BindingStrength.PREFERRED) {
+            // the maximum value set is a required binding on top of this one, whatever its strength
+            if (vsMax != null) {
+              ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+            }
             if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
-              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), theSystem+"#"+theCode);
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_CONFIRM_6, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), codeSummary(theSystem, theCode));
             }
           }
         } else if (strength == BindingStrength.REQUIRED)
-          ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_12, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode) && ok;
+          ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_12, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), codeSummary(theSystem, theCode)) && ok;
         else if (strength == BindingStrength.EXTENSIBLE) {
           if (vsMax != null)
             ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
           else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings()) {
-            txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_13, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), c.getSystem()+"#"+c.getCode());
+            txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_13, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), codeSummary(c.getSystem(), c.getCode()));
           }
         } else if (strength == BindingStrength.PREFERRED) {
+          // the maximum value set is a required binding on top of this one, whatever its strength
+          if (vsMax != null) {
+            ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+          }
           if (!isBaseBinding(profile, definition) || valContext.getFrame().getSettings().isForPublication()) {
-            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_14, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), theSystem+"#"+theCode);
+            txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_14, describeReference(vsRef.primitiveValue(), valueset, bc, usageNote), getErrorMessage(vr.getMessage()), codeSummary(theSystem, theCode));
           }
         }
       } else if (vr != null && vr.getMessage() != null) {
@@ -2503,6 +2756,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (ex == null && !errored.ok()) {
       String replacement = SpecialExtensions.getReplacement(u);
       if (extensionUrl != null && !isAbsolute(url)) {
+        if (!extensionUrl.equals(profile.getUrl()) && !isAbsolute(extensionUrl) && "Extension".equals(profile.getType()) && profile.getDerivation() == TypeDerivationRule.CONSTRAINT && subExtensionsAreDefined(profile, def)) {
+          // a sub-extension of a sub-extension: it has to be one that the definition has at that place
+          ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasNestedExtensionSlice(profile, def, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
+        }
         if (extensionUrl.equals(profile.getUrl())) {
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", hasExtensionSlice(profile, url), I18nConstants.EXTENSION_EXT_SUBEXTENSION_INVALID, url, profile.getVersionedUrl()) && ok;
         }
@@ -2535,6 +2792,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (!rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", "Extension".equals(ex.getType()), I18nConstants.EXTENSION_EXT_NOT_EXTENSION, ex.getVersionedUrl(), ex.getType())) {
         return false;
       }
+      // the definition says how many times the extension can be on an element
+      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", !exceedsExtensionMax(container, element, url, ex),
+          I18nConstants.EXTENSION_EXT_MAX_EXCEEDED, ex.getVersionedUrl(), ex.getSnapshot().getElementFirstRep().getMax()) && ok;
       // check internal definitions are coherent
       if (isModifier) {
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", def.getIsModifier() == isModifier, I18nConstants.EXTENSION_EXT_MODIFIER_MISMATCHY) && ok;
@@ -2598,6 +2858,67 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     return sd2;
+  }
+
+  /** the id of the element that the sub-extensions at the place of the definition are slices of (...extension) */
+  private String subExtensionSlicer(ElementDefinition def) {
+    if (def == null || !def.hasId() || !def.getId().contains(".extension")) {
+      return null;
+    }
+    String id = def.getId();
+    return id.substring(0, id.lastIndexOf(".extension")) + ".extension";
+  }
+
+  /** whether the snapshot of the extension definition goes into the place where the element is (so that its slices can be looked for) */
+  private boolean subExtensionsAreDefined(StructureDefinition profile, ElementDefinition def) {
+    String slicer = subExtensionSlicer(def);
+    if (slicer == null || !slicer.startsWith("Extension.extension")) {
+      return false;
+    }
+    for (ElementDefinition ed : profile.getSnapshot().getElementList()) {
+      if (slicer.equals(ed.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** whether the extension definition has a sub-extension with this url at the place where the element is */
+  private boolean hasNestedExtensionSlice(StructureDefinition profile, ElementDefinition def, String url) {
+    String prefix = subExtensionSlicer(def) + ":";
+    for (ElementDefinition ed : profile.getSnapshot().getElementList()) {
+      String id = ed.getId();
+      if (id != null && id.startsWith(prefix) && id.endsWith(".url") && !id.substring(prefix.length(), id.length() - 4).contains(".")
+          && ed.hasFixed() && url.equals(ed.getFixed().primitiveValue())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The cardinality of the root element of the definition of an extension says how often the extension can be on
+   * one element. This is whether the element is one too many: there are max or more of them before it
+   */
+  private boolean exceedsExtensionMax(Element container, Element element, String url, StructureDefinition ex) {
+    if (container == null || !ex.getSnapshot().hasElement()) {
+      return false;
+    }
+    String max = ex.getSnapshot().getElementFirstRep().getMax();
+    if (max == null || "*".equals(max) || !Utilities.isInteger(max)) {
+      return false;
+    }
+    int limit = Integer.parseInt(max);
+    int before = 0;
+    for (Element e : container.getChildren(element.getName())) {
+      if (e == element) {
+        break;
+      }
+      if (url.equals(e.getNamedChildValue("url", false))) {
+        before++;
+      }
+    }
+    return before >= limit;
   }
 
   private boolean hasExtensionSlice(StructureDefinition profile, String sliceName) {
@@ -2727,7 +3048,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               ok = true;
             } else if (en.equals("Resource") && container.isResource()) {
               ok = true;
-            } else if (en.equals("CanonicalResource") && containsAny(VersionUtilities.getExtendedCanonicalResourceNames(applicableVersion), plist)) {
+            } else if (en.equals("CanonicalResource") && anyIsCanonicalResource(plist)) {
+              ok = true;
+            } else if (en.equals("MetadataResource") && anyIsMetadataResource(plist)) {
               ok = true;
             } else if (hasElementName(plist, en) && pu == null) {
               ok = true;
@@ -2736,6 +3059,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
           if (!ok) {
             if (checkConformsToProfile(valContext, errors, resource, container, stack, extensionUrl, ctxt.getExpression(), pu, definition)) {
+              // the context is an element id in the profile, which can have slice names and [x] in it: the paths
+              // have neither, so look at which elements of the profile this element was matched with
+              if (pu != null && wasMatchedWith(container, pu, en)) {
+                ok = true;
+              }
               for (String p : plist) {
                 if (ok) {
                   break;
@@ -2857,9 +3185,29 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
-  private boolean containsAny(Set<String> set, List<String> list) {
-    for (String p : list) {
-      if (set.contains(p)) {
+  /** whether validating against the profile matched the element with the element definition that has the id */
+  private boolean wasMatchedWith(Element element, String profileUrl, String elementId) {
+    for (ValidationInformation vi : element.getValidationInfo()) {
+      if (vi.getStructure() != null && vi.getDefinition() != null && elementId.equals(vi.getDefinition().getId())
+          && (profileUrl.equals(vi.getStructure().getUrl()) || profileUrl.equals(vi.getStructure().getVersionedUrl()))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean anyIsCanonicalResource(List<String> paths) {
+    for (String p : paths) {
+      if (!p.contains(".") && context.typeServices().isCanonicalResource(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean anyIsMetadataResource(List<String> paths) {
+    for (String p : paths) {
+      if (!p.contains(".") && context.typeServices().isMetadataResource(p)) {
         return true;
       }
     }
@@ -2898,7 +3246,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       // special case: recursive elements. If elementName refers to an element and that element is the tail of a recursion, and all the following names are the same as the name of the recursion, then this is valid
       // e.g.
-      if (!mismatch) {
+      // (the path has to be at least as long as the context: otherwise every element above it matches too)
+      if (!mismatch && pathParts.length >= elementNameParts.length) {
         ProfileUtilities.ElementDefinitionResolution defn = profileUtilities.findElementForPath(elementNameParts[0], elementName);
         if (defn != null && defn.getElement().hasContentReference()) {
           boolean isRecursing = true;
@@ -3086,7 +3435,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private boolean checkIdentifier(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, ElementDefinition context) {
     boolean ok = true;
     String system = element.getNamedChildValue("system", false);
-    ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isIdentifierSystemReferenceValid(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_SYSTEM) && ok;
+    ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, system == null || isIdentifierSystemReferenceValid(system), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_SYSTEM, system) && ok;
     if ("urn:ietf:rfc:3986".equals(system)) {
       String value = element.getNamedChildValue("value", false);
       ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, value == null || isAbsolute(value), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_VALUE, value) && ok; 
@@ -3365,7 +3714,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       else if (elementValue.length() == 0)
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_NOTEMPTY) && ok;
       else if (Utilities.isAllWhitespace(elementValue)) {
-        if (e.getFormat() == FhirFormat.XML || e.getFormat() == FhirFormat.TURTLE) {
+        if (!Utilities.existsInList(type, "string", "markdown") || isElementId(context)) {
+          // only a string or a markdown can be just white space (and that is not recommended): for every other
+          // type, white space is not a value
+          ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_INVALID, type) && ok;
+        } else if (e.getFormat() == FhirFormat.XML || e.getFormat() == FhirFormat.TURTLE) {
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_XML);
         } else {
           hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, e.line(), e.col(), path, e.hasChildren(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_WS_OTHER);
@@ -3466,10 +3819,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         int spec = specE == null ? 0 : specE.intValue();
         ok = rule(valContext.getFrame(), errors, "2024-11-02", IssueType.INVALID, e.line(), e.col(), path, length >= spec, I18nConstants.PRIMITIVE_TOO_SHORT, length, spec) && ok;
       }
+      // the id of an element (not of a resource: that has its own rules) can be any string with no spaces in it
+      if (isElementId(context)) {
+        ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, e.line(), e.col(), path, !containsWhitespace(elementValue), I18nConstants.ELEMENT_ID_WHITESPACE, elementValue) && ok;
+      }
+      // maxLength applies to a value of any primitive type
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
       String regex = context.getExtensionString(ExtensionDefinitions.EXT_REGEX);
       // there's a messy history here - this extension snhould only be on the element definition itself, but for historical reasons 
-      //( see task 13328) it might also be found on one the types
-      if (regex != null) {
+      //( see task 13328) it might also be found on one the types: that one is used if the element has none
+      if (regex == null) {
         for (TypeRefComponent tr : context.getTypeList()) {
           if (tr.hasExtension(ExtensionDefinitions.EXT_REGEX)) {
             regex = tr.getExtensionString(ExtensionDefinitions.EXT_REGEX);
@@ -3511,8 +3870,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.equals(Utilities.trimWS(url).replace(" ", ""))
             // work around an old invalid example in a core package
             || "http://www.acme.com/identifiers/patient or urn:ietf:rfc:3986 if the Identifier.value itself is a full uri".equals(url), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_URI_WS, url) && ok;
-        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || url.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
-        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
 
         if (type.equals("oid")) {
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, url.startsWith("urn:oid:"), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_OID_START) && ok;
@@ -3556,7 +3913,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           ok = validateReference(valContext, errors, path, type, context, e, parentNode == null ? null : parentNode.getElement(), url, e, profile) && ok;
         }
       }
-      if (type.equals(ID) && !"Resource.id".equals(context.getBase().getPath())) {
+      // (the id of a resource has its own check, and the id of an element its own rule: any string with no spaces)
+      if (type.equals(ID) && !"Resource.id".equals(context.getBase().getPath()) && !isElementId(context)) {
         // work around an old issue with ElementDefinition.id
         if (!context.getPath().equals("ElementDefinition.id")) {
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, FormatUtilities.isValidId(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ID_VALID, elementValue) && ok;
@@ -3568,7 +3926,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, Utilities.trimProhibitedWS(elementValue).equals(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_WS, prepWSPresentation(elementValue));
           }
           if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, elementValue.length() <= 1048576, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_STRING_LENGTH)) {
-            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
           } else {
             ok = false;
           }
@@ -3585,10 +3942,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (dok) {
           dok = checkMinMaxValueDateTime(valContext.getFrame(), errors, path, context, e, node) && dok;
         }
-        dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
         if (dok) {
           try {
-            new DateTimeType(elementValue);
+            // (the date is checked here, by the calendar of ISO 8601, and not by parsing it into the model, whose
+            // calendar is not that one for dates before 1582)
+            dok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, e.line(), e.col(), path, isCalendarDate(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_NOT_IN_CALENDAR, elementValue) && dok;
             if (isCoreDefinition(profile) || ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES) == null || ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid")) {
               warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
@@ -3625,10 +3983,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (dok) {
           dok = checkMinMaxValueDate(valContext.getFrame(), errors, path, context, e, node) && dok;
         }
-        dok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && dok;
         if (dok) {
           try {
-            DateType dt = new DateType(elementValue);
+            dok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, e.line(), e.col(), path, isCalendarDate(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_NOT_IN_CALENDAR, elementValue) && dok;
             if (isCoreDefinition(profile) || (ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES) != null && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid"))) {
               warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
@@ -3646,11 +4003,21 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (checked != null) {
             bok = checked;
           } else {
-            bok = Base64Util.isValidBase64(elementValue);
+            Base64Util.Base64Issue b64 = Base64Util.checkBase64(elementValue);
+            bok = b64 == null;
             if (!bok) {
               String value = elementValue.length() < 100 ? elementValue : "(snip)";
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value) && ok;
-            } else {
+              String why;
+              switch (b64.getProblem()) {
+              case BAD_CHARACTER: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_BAD_CHAR, String.valueOf(b64.getCharacter()), b64.getPosition()); break;
+              case PADDING_NOT_AT_END: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_MIDDLE, b64.getPosition()); break;
+              case TOO_MUCH_PADDING: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_COUNT); break;
+              default: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_LENGTH, b64.getPosition()); break;
+              }
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value, why) && ok;
+            }
+            {
+              // (white space is reported whether or not the rest is valid)
               boolean wsok = !Base64Util.base64HasWhitespace(elementValue);
               // R5+ says base64Binary content "does not include any whitespace or line feeds, but reading applications
               // should ignore whitespace characters". That is not SHALL NOT, so it's a warning in all versions, but
@@ -3734,7 +4101,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
         if (dok) {
           try {
-            InstantType dt = new InstantType(elementValue);
+            dok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, e.line(), e.col(), path, isCalendarDate(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATE_NOT_IN_CALENDAR, elementValue) && dok;
             if (isCoreDefinition(profile) || (ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES) != null && ExtensionUtilities.readStringExtension(context, ExtensionDefinitions.EXT_DATE_RULES).contains("year-valid"))) {
               warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, yearIsValid(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DATETIME_REASONABLE, elementValue);
             }
@@ -3750,7 +4117,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         // Technically, a code is restricted to string which has at least one character and no leading or trailing whitespace, and where there is no whitespace
         // other than single spaces in the contents
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, passesCodeWhitespaceRules(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CODE_WS, elementValue) && ok;
-        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, !context.hasMaxLength() || context.getMaxLength() == 0 || elementValue.length() <= context.getMaxLength(), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_PRIMITIVE_LENGTH, context.getMaxLength()) && ok;
       }
 
       if (context.hasBinding()) {
@@ -4424,8 +4790,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
         "urn:ietf:bcp:13",
 
-        "http://hl7.org/fhir/CompartmentDefinition/Patient", "http://hl7.org/fhir/CompartmentDefinition/Practitioner", "http://hl7.org/fhir/CompartmentDefinition/Group",
-        "http://hl7.org/fhir/CompartmentDefinition/Device", "http://hl7.org/fhir/CompartmentDefinition/Patient", "http://hl7.org/fhir/CompartmentDefinition/Encounter", 
+        // (the compartment definitions are not listed here: they are loaded from the core package, and resolve)
+        
         "http://hl7.org/fhir/SearchParameter/Resource-filter");
   }
 
@@ -4618,7 +4984,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     // the caller declared (-usage), or on the content of the resource
     for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
       CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-      if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, getResource(stack), b)) {
+      if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
         checkPrimitiveBindingValue(valContext, errors, path, elementContext, element, profile, stack, value,
             ab.getValueSet(), ab.getValueSetElement(), convertPurposeToStrength(ab.getPurpose()), null,
             BindingContext.ADDITIONAL, b.toString(), false, system, bh);
@@ -4687,6 +5053,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
       if (!validationPolicy.isEmpty()) {
         long t = System.nanoTime();
+        // an example binding is not checked, but a maximum value set on it is a required binding all the same
+        if (strength == BindingStrength.EXAMPLE && maxVSUrl != null) {
+          ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, maxVSUrl, value, stack) && ok;
+        }
         if (strength != BindingStrength.EXAMPLE) {
           try {
             if (system != null) {
@@ -4720,6 +5090,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             } else {
               txWarning(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, vr.getMessage());
             }
+          } else if (systemNotInferredForUnknownCodeSystem(vr)) {
+            // it isn't known that the code is not in the value set, so that isn't said. With no terminology
+            // server, a server is what would resolve it: say so, as for any code that couldn't be validated
+            if (context.isNoTerminologyServer()) {
+              txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_15, value);
+            }
           } else if (strength == BindingStrength.REQUIRED) {
             ok = txRule(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_16, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage())) && ok;
           } else if (strength == BindingStrength.EXTENSIBLE) {
@@ -4728,6 +5104,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             else if (!valContext.getFrame().getSettings().isNoExtensibleWarnings() && !isOkExtension(value, vs))
               txWarningForLaterRemoval(valContext.getFrame(), element, errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_17, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
           } else if (strength == BindingStrength.PREFERRED) {
+            // the maximum value set is a required binding on top of this one, whatever its strength
+            if (maxVSUrl != null) {
+              ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, maxVSUrl, value, stack) && ok;
+            }
             if (!isBaseBinding(profile, elementContext) || valContext.getFrame().getSettings().isForPublication()) {
               txHint(valContext.getFrame(), errors, NO_RULE_DATE, vr.getTxLink(), vr.getDiagnostics(), IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_NOVALID_18, value, describeReference(vsRef, vs, bc, usageNote), getErrorMessage(vr.getMessage()));
             }
@@ -4743,6 +5123,30 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     bh.see(ok);
     return vr;
+  }
+
+  /**
+   * Whether codes are checked here before a terminology server is asked. Codes of some code systems (SNOMED CT,
+   * LOINC and others: ValueSetUtilities.isServerSide) are left to the server, and so is a CodeableConcept that has
+   * one of them - but only if there is a server. With none, what can be checked here still is: the other codings
+   * of the CodeableConcept, and whether a code is in a value set that lists its codes
+   */
+  private boolean checkLocally(boolean serverSide) {
+    return !serverSide || context.isNoTerminologyServer();
+  }
+
+  /**
+   * Whether a code with no system couldn't be checked because the value set includes a code system that isn't
+   * known, so that its system can't be inferred. The terminology service refuses that request. The code isn't
+   * known to be outside the value set, and the issue that says why has already been reported
+   */
+  private boolean systemNotInferredForUnknownCodeSystem(ValidationResult vr) {
+    for (OperationOutcomeIssueComponent issue : vr.getIssues()) {
+      if (I18nConstants.UNABLE_TO_INFER_CODESYSTEM_UNKNOWN_SYSTEM.equals(issue.getExtensionString(ExtensionDefinitions.EXT_ISSUE_MSG_ID))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean isOkExtension(String value, ValueSet vs) {
@@ -5164,12 +5568,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               case "information" :
                 hint(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile);
+                break;
               case "warning" :
                 warning(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile);
+                break;
               case "error" :
                 ok = rule(valContext.getFrame(), errors, "2025-06-07", IssueType.BUSINESSRULE, element.line(), element.col(), path,
                     false, I18nConstants.XHTML_CONTROL_NO_SOURCE, Utilities.limitString(x.allText(), 30), profile) && ok;
+                break;
+              default:
+                // not a level this check knows
               }
             }
           }
@@ -5316,8 +5725,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (clss == null) {
       return false;
     }
-    String[] s = clss.split("\\ ");
-    return Utilities.existsInList(clss, s);
+    // any one of the classes of the node may be the one that says what its source is
+    for (String s : clss.split("\\ ")) {
+      if (Utilities.existsInList(s, string, string2, string3)) {
+        return true;
+      }
+    }
+    return false;
   }
   private boolean divHasId(XhtmlNode node, String id) {
     if (node.hasAttribute("id") && id.equals(node.getAttribute("id"))) {
@@ -5329,6 +5743,44 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     return false;
+  }
+
+  /**
+   * The binding and the target profiles of an element of type CodeableReference are stated on the element, and apply
+   * to its concept and its reference respectively. (The two children are also validated as what the data type
+   * defines them to be: a CodeableConcept with no binding, and a Reference to any resource)
+   */
+  private boolean checkCodeableReference(ValidationContext valContext, List<ValidationMessage> errors, boolean checkBindings, String path, Element element,
+      StructureDefinition profile, ElementDefinition definition, String parentType, NodeStack stack, ResourcePercentageLogger pct, ValidationMode mode) {
+    boolean ok = true;
+    Element concept = element.getNamedChild("concept", false);
+    if (concept != null && definition.hasBinding()) {
+      BooleanHolder bh = new BooleanHolder();
+      checkCodeableConcept(valContext, checkBindings ? errors : new ArrayList<>(), path + ".concept", concept, profile, definition, stack.push(concept, -1, null, null), bh);
+      ok = (bh.ok() || !checkBindings) && ok;
+    }
+    Element reference = element.getNamedChild("reference", false);
+    TypeRefComponent type = definition.getType("CodeableReference");
+    if (reference != null && type != null && (type.hasTargetProfile() || type.hasVersioning())) {
+      // the checks of a reference read the rules from a type Reference: say the same thing that way
+      ElementDefinition asReference = new ElementDefinition();
+      asReference.setId(definition.getId());
+      asReference.setPath(definition.getPath());
+      asReference.setBase(definition.getBase());
+      TypeRefComponent rt = asReference.addType();
+      rt.setCode("Reference");
+      for (CanonicalType tp : type.getTargetProfileList()) {
+        rt.getTargetProfileList().add(tp);
+      }
+      if (type.hasVersioning()) {
+        rt.setVersioning(type.getVersioning());
+      }
+      for (Enumeration<ElementDefinition.AggregationMode> a : type.getAggregationList()) {
+        rt.getAggregationList().add(a);
+      }
+      ok = checkReference(valContext, errors, path + ".reference", reference, profile, asReference, parentType, stack.push(reference, -1, null, null), pct, mode) && ok;
+    }
+    return ok;
   }
 
   private boolean checkReference(ValidationContext valContext,
@@ -5345,9 +5797,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     String ref = reference.getReference();
     if (Utilities.noString(ref)) {
       if (!path.contains("element.pattern")) { // this business rule doesn't apply to patterns
-        if (Utilities.noString(reference.getIdentifier().getSystem()) && Utilities.noString(reference.getIdentifier().getValue())) {
+        // (a reference that says why there is nothing in it - a data-absent-reason or a null flavor, on the Reference
+        // or on its reference - is not expected to have a display)
+        if (Utilities.noString(reference.getIdentifier().getSystem()) && Utilities.noString(reference.getIdentifier().getValue()) && !saysWhyDataIsMissing(element)) {
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
             !Utilities.noString(element.getNamedChildValue("display", false)), I18nConstants.REFERENCE_REF_NODISPLAY);
+        }
+        // a reference with no url (an identifier, usually): the type it states is all that says what it refers to
+        if (reference.hasType() && container != null && container.getType("Reference") != null) {
+          return checkStatedReferenceType(valContext, errors, path, element, profile, container, reference);
         }
       }
       return true;
@@ -5379,6 +5837,18 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     boolean conditional = ref.contains("?") && context.getResourceNamesAsSet().contains(ref.substring(0, ref.indexOf("?")));
+    // ElementDefinition.type.versioning: the profile can say that the reference has to be to a specific version of
+    // the target, or that it must not be. That is about references by URL: a reference to a contained resource, a
+    // conditional reference or a urn: has no version to give
+    ElementDefinition.ReferenceVersionRules versioning = versioningRule(container);
+    if (versioning != null && !ref.startsWith("#") && !conditional && !ref.startsWith("urn:")) {
+      boolean versioned = ref.contains("/_history/");
+      if (versioning == ElementDefinition.ReferenceVersionRules.SPECIFIC) {
+        ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.BUSINESSRULE, element.line(), element.col(), path, versioned, I18nConstants.REFERENCE_REF_VERSION_REQUIRED, ref) && ok;
+      } else if (versioning == ElementDefinition.ReferenceVersionRules.INDEPENDENT) {
+        ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.BUSINESSRULE, element.line(), element.col(), path, !versioned, I18nConstants.REFERENCE_REF_VERSION_PROHIBITED, ref) && ok;
+      }
+    }
     ReferenceValidationPolicy pol;
     if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
       pol = ReferenceValidationPolicy.CHECK_VALID;
@@ -5439,29 +5909,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     if (reference.hasType()) { // R4 onwards...
       // the type has to match the specified
-      String tu = isAbsolute(reference.getType()) ? reference.getType() : "http://hl7.org/fhir/StructureDefinition/" + reference.getType();
-      TypeRefComponent containerType = container.getType("Reference");
-      if (!containerType.hasTargetProfile(tu)
-        && !containerType.hasTargetProfile("http://hl7.org/fhir/StructureDefinition/Resource")
-        && !containerType.getTargetProfileList().isEmpty()
-      ) {
-        boolean matchingResource = false;
-        for (CanonicalType target : containerType.getTargetProfileList()) {
-          StructureDefinition sd = resolveProfile(valContext.getFrame(), profile, target);
-          if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, element.line(), element.col(), path, sd != null,
-              I18nConstants.REFERENCE_REF_CANTRESOLVEPROFILE, target.asStringValue())) {
-            if (("http://hl7.org/fhir/StructureDefinition/" + sd.getType()).equals(tu)) {
-              matchingResource = true;
-              break;
-            }
-          } else {
-            ok = false;
-          }
-        }
-        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, matchingResource,
-          I18nConstants.REFERENCE_REF_WRONGTARGET, reference.getType(), container.getType("Reference").getTargetProfileList()) && ok;
-
-      }
+      ok = checkStatedReferenceType(valContext, errors, path, element, profile, container, reference) && ok;
       // the type has to match the actual
       ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path,
         ft == null || ft.equals(reference.getType()), I18nConstants.REFERENCE_REF_BADTARGETTYPE, reference.getType(), ft) && ok;
@@ -5680,7 +6128,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean areAllBaseProfiles(List<StructureDefinition> profiles) {
     for (StructureDefinition sd : profiles) {
-      if (!sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
+      // a base definition is the definition of the type itself (what the target fails against one is reported
+      // at the target). A profile - one of the specification's own, such as vitalsigns, included - is not one
+      if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
         return false;
       }
     }
@@ -5749,7 +6199,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     long t = System.nanoTime();
     try {
-      if (context.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/" + type, VersionResolutionRules.defaultRule()) != null)
+      // the name of a resource type: a part of a URL that is the name of a data type (id, code, date...) says
+      // nothing about what the URL refers to
+      StructureDefinition sd = context.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/" + type, VersionResolutionRules.defaultRule());
+      if (sd != null && sd.getKind() == StructureDefinitionKind.RESOURCE)
         return type;
       else
         return null;
@@ -6277,7 +6730,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           fullUrl = focus.getParent().getChildValue(FULL_URL); // we don't try to resolve contained references across this boundary
           if (fullUrl == null) {
             bh.see(rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, focus.getParent().line(), focus.getParent().col(), focus.getParent().getPath(),
-              Utilities.existsInList(type, "batch-response", "transaction-response") || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFULLURL));
+              Utilities.existsInList(type, "batch", "transaction", "batch-response", "transaction-response") || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFULLURL));
           }
         }
         if (BUNDLE.equals(focus.getType())) {
@@ -7227,31 +7680,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
  
-    if (defn.hasExtension(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
-      for (Extension ext : defn.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
-        StructureDefinition sdi = profileUtilities.findProfile(ext.getValueUriType(), defn);
-        if (sdi == null) {
-          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), defn.getVersionedUrl());                
-        } else {
-          if (valContext.getFrame().getSettings().isCrumbTrails()) {
-            signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), defn.getVersionedUrl());
-          }
-          stack.resetIds();
-          if (pctOwned) {
-            pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
-          }
-          ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
-          if (pctOwned) {
-            pct.done();
-          }
-
-          valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
-        }
-      }
-    }
+    ok = validateImposedProfiles(valContext, errors, resource, element, defn, stack, stack.getLiteralPath(), pctOwned, elementCount, pct, mode, fromContained, new HashSet<>()) && ok;
   
   
-    Element meta = element.getNamedChild(META, false);
+    // The profiles the resource declares (meta.profile) are applied when the resource itself is validated. When it
+    // is only being tested against a profile - whether the target of a reference conforms to an allowed profile,
+    // whether a resource fits a slice, or conformsTo() in an expression - what matters is that profile alone: an
+    // error against a profile of its own is reported at the resource, and is not a failure of that test
+    Element meta = mode.getReason() == ValidationInformation.ValidationReason.Validation ? element.getNamedChild(META, false) : null;
     if (meta != null) {
       List<Element> profiles = new ArrayList<Element>();
       meta.getNamedChildren("profile", profiles);
@@ -7268,13 +7704,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           // is this a version specific reference? 
           VersionURLInfo vu = VersionUtilities.parseVersionUrl(profile.primitiveValue());
           if (vu != null) {
-            if (!VersionUtilities.versionMatches(vu.getVersion()+".*", context.getFHIRVersion())) {
+            if (xverManager != null && xverManager.matchingUrl(profile.primitiveValue())) {
+              // a cross-version extension has no place here at all
+              ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, profile.line(), profile.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_XVER_NOT_ALLOWED, profile.primitiveValue()) && ok;
+            } else if (!VersionUtilities.versionMatches(vu.getVersion()+".*", context.getFHIRVersion())) {
               hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_OTHER_VERSION, vu.getVersion());
             } else if (vu.getUrl().equals(defn.getUrl())) {
               hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OK);              
             } else {
-              StructureDefinition sdt = profileUtilities.findProfileStr(vu.getUrl(), defn);
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_THIS_VERSION_OTHER, sdt == null ? "null" : sdt.getType()) && ok;                            
+              // a URL with the FHIR version in it is how a resource says which version it is, with the definition of its own
+              // type. It is not a way to refer to a profile
+              ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, profile.line(), profile.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_VERSION_URL_NOT_PROFILE, profile.primitiveValue(), vu.getUrl()) && ok;
             }
           } else {
             if (sd == null) {
@@ -7286,6 +7726,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               } else {
                 sd = lookupProfileReference(valContext, errors, element, stack, i, profile, sd);
               }
+            }
+            if (sd != null && !rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, profile.line(), profile.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]",
+                profileIsForType(sd, element), I18nConstants.VALIDATION_VAL_PROFILE_WRONGTYPE, sd.getType(), element.fhirType(), sd.getVersionedUrl())) {
+              // a profile for another type of resource: nothing in it applies to this one
+              ok = false;
+              sd = null;
             }
             if (sd != null) {
               if (valContext.getFrame().getSettings().isCrumbTrails()) {
@@ -7299,32 +7745,51 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               if (pctOwned) {
                 pct.done();
               }
-              if (sd.hasExtension(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
-                for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
-                  StructureDefinition sdi =profileUtilities.findProfile(ext.getValueUriType(), sd);
-                  if (sdi == null) {
-                    warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());                
-                  } else {
-                    if (valContext.getFrame().getSettings().isCrumbTrails()) {
-                      signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), sd.getVersionedUrl());
-                    }
-                    stack.resetIds();
-                    if (pctOwned) {
-                      pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
-                    }
-                    ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
-                    if (pctOwned) {
-                      pct.done();
-                    }
-
-                    valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
-                  }
-                }
-              }
+              ok = validateImposedProfiles(valContext, errors, resource, element, sd, stack, stack.getLiteralPath() + ".meta.profile[" + i + "]", pctOwned, elementCount, pct, mode, fromContained, new HashSet<>()) && ok;
             }
           }
         }
         i++;
+      }
+    }
+    return ok;
+  }
+
+  /** whether a profile can be applied to the resource: it is for its type, or for one of the abstract types above it */
+  private boolean profileIsForType(StructureDefinition sd, Element element) {
+    return checkResourceName(sd, element.fhirType(), element.getFormat()) || Utilities.existsInList(sd.getType(), "Resource", "DomainResource")
+        || sd.getKind() != StructureDefinitionKind.RESOURCE;
+  }
+
+  /**
+   * Validate the resource against the profiles that a profile imposes (structuredefinition-imposeProfile), and
+   * against those that they impose in turn, each of them once
+   */
+  private boolean validateImposedProfiles(ValidationContext valContext, List<ValidationMessage> errors, Element resource, Element element, StructureDefinition source,
+      NodeStack stack, String messagePath, boolean pctOwned, int elementCount, ResourcePercentageLogger pct, ValidationMode mode, boolean fromContained, Set<String> seen) throws TimeoutException {
+    boolean ok = true;
+    seen.add(source.getVersionedUrl());
+    for (Extension ext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
+      StructureDefinition sdi = profileUtilities.findProfile(ext.getValueUriType(), source);
+      if (sdi == null) {
+        warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), messagePath, false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), source.getVersionedUrl());
+      } else if (seen.add(sdi.getVersionedUrl())) {
+        if (!rule(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, element.line(), element.col(), messagePath,
+            profileIsForType(sdi, element), I18nConstants.VALIDATION_VAL_PROFILE_WRONGTYPE, sdi.getType(), element.fhirType(), sdi.getVersionedUrl())) {
+          ok = false;
+          continue;
+        }
+        if (valContext.getFrame().getSettings().isCrumbTrails()) {
+          signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), source.getVersionedUrl());
+        }
+        stack.resetIds();
+        ResourcePercentageLogger p = pctOwned ? new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress()) : pct;
+        ok = startInner(valContext, errors, resource, element, sdi, stack, false, p, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
+        if (pctOwned) {
+          p.done();
+        }
+        valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
+        ok = validateImposedProfiles(valContext, errors, resource, element, sdi, stack, messagePath, pctOwned, elementCount, pct, mode, fromContained, seen) && ok;
       }
     }
     return ok;
@@ -7729,7 +8194,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           String l = xhtml.getAttribute("lang");
           String xl = xhtml.getAttribute("xml:lang");
           if (l == null && xl == null && allChildrenAreLangDivs(xhtml)) {
-            XhtmlNode ld = firstLangDiv(xhtml);
+            // (the section in the language of the resource, if there is one: a narrative can have sections in several languages)
+            XhtmlNode ld = langDivFor(xhtml, lang);
             if (ld != null) { // no language div at all when the children have no content (e.g. only <hr/>)
               l = ld.getAttribute("lang");
               xl = ld.getAttribute("xml:lang");
@@ -7740,12 +8206,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           } else {
             if (l == null) {
               warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING2);
-            } else if (!l.equals(lang)) {
+            } else if (!l.equalsIgnoreCase(lang)) { // language tags are not case sensitive
               warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT1, lang, l);
             }
             if (xl == null) {
               warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_MISSING3);
-            } else if (!xl.equals(lang) && !xl.equals(l)) {
+            } else if (!xl.equalsIgnoreCase(lang) && !xl.equalsIgnoreCase(l)) {
               warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, div.line(), div.col(), stack.getLiteralPath(), false, I18nConstants.LANGUAGE_XHTML_LANG_DIFFERENT2, lang, xl);
             }
           }
@@ -7767,6 +8233,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     return ok;
+  }
+
+  /** the language section that is in the language (ignoring case), or else the first language section */
+  private XhtmlNode langDivFor(XhtmlNode xhtml, String lang) {
+    for (XhtmlNode n : xhtml.getChildNodes()) {
+      if (XhtmlValidator.isLangDiv(n) && (lang.equalsIgnoreCase(n.getAttribute("lang")) || lang.equalsIgnoreCase(n.getAttribute("xml:lang")))) {
+        return n;
+      }
+    }
+    return firstLangDiv(xhtml);
   }
 
   private XhtmlNode firstLangDiv(XhtmlNode xhtml) {
@@ -7883,12 +8359,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             switch (special) {
             case BUNDLE_ENTRY:
             case BUNDLE_OUTCOME:
+            case BUNDLE_ISSUES:
             case PARAMETER:
               idstatus = IdStatus.OPTIONAL;
               break;
             case CONTAINED:
               stack.setContained(true);
-              idstatus = IdStatus.REQUIRED;
+              // a contained resource needs an id so that it can be referred to. One that refers to the resource
+              // that contains it (#) is tied to it that way, and doesn't need one (though it may have one)
+              idstatus = refersToContainer(element) ? IdStatus.OPTIONAL : IdStatus.REQUIRED;
               break;
             default:
               break;
@@ -8253,6 +8732,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
+    // the definition of the child can come from another structure than the profile: below an element with a
+    // contentReference to it (in a derived profile, Questionnaire.item.item refers to Questionnaire.item of the
+    // base). What is below the child is then defined in that structure too, so it's the one to go on with:
+    // the profile has no such element, and looking in it finds no children, and nothing would be checked
+    if (ei.getStructure() != null && ei.getStructure() != profile && checkDefn != null
+        && !profile.getSnapshot().getElementList().contains(checkDefn) && ei.getStructure().getSnapshot().getElementList().contains(checkDefn)) {
+      profile = ei.getStructure();
+    }
+
     boolean ok = true;
     List<String> profiles = new ArrayList<String>();
     String type = null;
@@ -8345,14 +8833,21 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if ((prefix + Utilities.capitalize(t.getWorkingCode())).equals(ei.getName())) {
             type = t.getWorkingCode();
             typeName = type;
-            // Excluding reference is a kludge to get around versioning issues
-            if (t.hasProfile() && t.getProfileList().get(0).hasValue() && !type.equals("Reference"))
-              profiles.add(t.getProfileList().get(0).getValue());
+            // all the profiles of the type: the content has to conform to one of them (as for an element with one type).
+            // Reference used to be left out here, from when an STU3 definition had a type for each target, with a
+            // profile each. The conversion from STU3 now makes those one type, as it is from R4 on
+            for (CanonicalType tp : t.getProfileList()) {
+              if (tp.hasValue()) {
+                profiles.add(tp.getValue());
+              }
+            }
           }
       }
       if (type == null) {
         TypeRefComponent trc = checkDefn.getTypeList().get(0);
-        if (trc.getWorkingCode().equals("Reference")) {
+        // (an element that is only ever a reference. For a choice - value[x] - the name says what the type is, and a
+        // name that is none of the types allowed is not a Reference just because that is the first of them)
+        if (trc.getWorkingCode().equals("Reference") && !checkDefn.getPath().endsWith("[x]")) {
           type = "Reference";
           typeName = type;
         } else
@@ -8438,6 +8933,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = checkNarrative(valContext, errors, ei.getPath(), ei.getElement(), resource, profile, checkDefn, actualType, localStack, pct, mode) && ok;
       } else if (type.equals("Reference")) {
         ok = checkReference(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, actualType, localStack, pct, mode) && ok;
+      } else if (type.equals("CodeableReference")) {
+        ok = checkCodeableReference(valContext, errors, checkBindings, ei.getPath(), ei.getElement(), profile, checkDefn, actualType, localStack, pct, mode) && ok;
         // We only check extensions if we're not in a complex extension or if the element we're dealing with is not defined as part of that complex extension
       } else if (type.equals("Extension")) {
         Element eurl = ei.getElement().getNamedChild("url", false);
@@ -8562,7 +9059,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         trackUsage(p, valContext, element);
 
         if (!elementValidated) {
-          if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.PARAMETER)
+          if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.BUNDLE_ISSUES || ei.getElement().getSpecial() == SpecialElement.PARAMETER)
             ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, ei.getElement(), ei.getElement(), type, localStack.resetIds(), thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
           else
             ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
@@ -8571,7 +9068,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (index < profile.getSnapshot().getElementList().size() - 1) {
           String nextPath = profile.getSnapshot().getElementList().get(index + 1).getPath();
           if (!nextPath.equals(checkDefn.getPath()) && nextPath.startsWith(checkDefn.getPath())) {
-            if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.PARAMETER) {
+            if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.BUNDLE_ISSUES || ei.getElement().getSpecial() == SpecialElement.PARAMETER) {
               ok = validateElement(valContext.forEntry(ei.getElement(), null), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
             } else if (ei.getElement().getSpecial() == SpecialElement.CONTAINED) {
               ok = validateElement(valContext.forContained(ei.getElement()), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
@@ -9005,7 +9502,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         contexts.add("element:"+exp);
         for (String lp : logicalPaths) {
-          if (lp.equals(ctxt.getExpression())) {
+          if (lp.equals(exp)) { // (the path, without the profile that it is in)
             return true;
           }
         }
@@ -9112,8 +9609,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean match = false;
     if (slicer == null || slicer == elementDefinition) {
       String elementDefinitionName;
-      if (elementDefinition.hasExtension(ExtensionDefinitions.EXT_JSON_NAME))
-        elementDefinitionName = elementDefinition.getExtensionString(ExtensionDefinitions.EXT_JSON_NAME);
+      // (both the extension and the older one that it replaced, as the parser reads both: see Property.getJsonName())
+      if (elementDefinition.hasExtension(ExtensionDefinitions.EXT_JSON_NAME, ExtensionDefinitions.EXT_JSON_NAME_DEPRECATED))
+        elementDefinitionName = ExtensionUtilities.readStringExtension(elementDefinition, ExtensionDefinitions.EXT_JSON_NAME, ExtensionDefinitions.EXT_JSON_NAME_DEPRECATED);
       else
         elementDefinitionName = tail(elementDefinition.getPath());
       match = nameMatches(elementInfo.getName(), elementDefinitionName, elementDefinition);
@@ -9375,6 +9873,73 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         return t;
     }
     throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_FIND_ELEMENT_WITH_ID_, tail));
+  }
+
+  /**
+   * Reference.type says what kind of resource the reference is to. It has to be one that the element allows -
+   * whether the reference is by url, or only by identifier, when it is all there is to say what the target is
+   */
+  private boolean checkStatedReferenceType(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
+      StructureDefinition profile, ElementDefinition container, Reference reference) {
+    boolean ok = true;
+    String tu = isAbsolute(reference.getType()) ? reference.getType() : "http://hl7.org/fhir/StructureDefinition/" + reference.getType();
+    TypeRefComponent containerType = container.getType("Reference");
+    if (!containerType.hasTargetProfile(tu)
+      && !containerType.hasTargetProfile("http://hl7.org/fhir/StructureDefinition/Resource")
+      && !containerType.getTargetProfileList().isEmpty()
+    ) {
+      boolean matchingResource = false;
+      for (CanonicalType target : containerType.getTargetProfileList()) {
+        StructureDefinition sd = resolveProfile(valContext.getFrame(), profile, target);
+        if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, element.line(), element.col(), path, sd != null,
+            I18nConstants.REFERENCE_REF_CANTRESOLVEPROFILE, target.asStringValue())) {
+          if (("http://hl7.org/fhir/StructureDefinition/" + sd.getType()).equals(tu)) {
+            matchingResource = true;
+            break;
+          }
+        } else {
+          ok = false;
+        }
+      }
+      ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, matchingResource,
+        I18nConstants.REFERENCE_REF_WRONGTARGET, reference.getType(), container.getType("Reference").getTargetProfileList()) && ok;
+
+    }
+    return ok;
+  }
+
+  /** whether a Reference, or its reference, has one of the extensions that say why data is missing */
+  private boolean saysWhyDataIsMissing(Element reference) {
+    if (reference.hasExtension(ExtensionDefinitions.EXT_DAR) || reference.hasExtension(ExtensionDefinitions.EXT_NF)) {
+      return true;
+    }
+    Element ref = reference.getNamedChild("reference", false);
+    return ref != null && (ref.hasExtension(ExtensionDefinitions.EXT_DAR) || ref.hasExtension(ExtensionDefinitions.EXT_NF));
+  }
+
+  /** what the definition says about versions for a Reference (type.versioning), or null if it says nothing */
+  private ElementDefinition.ReferenceVersionRules versioningRule(ElementDefinition ed) {
+    if (ed != null) {
+      for (TypeRefComponent tr : ed.getTypeList()) {
+        if (tr.hasVersioning() && Utilities.existsInList(tr.getWorkingCode(), "Reference", "CodeableReference")) {
+          return tr.getVersioning();
+        }
+      }
+    }
+    return null;
+  }
+
+  /** whether something in the (contained) resource has a reference to "#", the resource that contains it */
+  private boolean refersToContainer(Element element) {
+    for (Element child : element.getChildList()) {
+      if ("reference".equals(child.getName()) && child.isPrimitive() && "#".equals(child.primitiveValue())) {
+        return true;
+      }
+      if (child.hasChildren() && refersToContainer(child)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private IdStatus idStatusForEntry(Element ep, ElementInfo ei) {
@@ -9795,6 +10360,35 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
+  /**
+   * Whether the date of a date, dateTime or instant (that has the right format) is a date of the calendar. FHIR
+   * dates follow ISO 8601, which uses the Gregorian calendar for every year, also for the years before it was
+   * introduced: 1500 is not a leap year
+   */
+  private boolean isCalendarDate(String v) {
+    if (v == null || v.length() < 10) {
+      return true; // a year, or a year and a month: the format has checked those
+    }
+    int year = Utilities.parseInt(v.substring(0, 4), -1);
+    int month = Utilities.parseInt(v.substring(5, 7), -1);
+    int day = Utilities.parseInt(v.substring(8, 10), -1);
+    return year >= 0 && month >= 1 && month <= 12 && day >= 1 && day <= FHIRPathDates.daysInMonth(year, month);
+  }
+
+  /** whether the definition is that of the id of an element (Element.id), and not of a resource */
+  private boolean isElementId(ElementDefinition ed) {
+    return ed != null && ed.hasBase() && "Element.id".equals(ed.getBase().getPath());
+  }
+
+  private boolean containsWhitespace(String v) {
+    for (int i = 0; i < v.length(); i++) {
+      if (Character.isWhitespace(v.charAt(i))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private boolean yearIsValid(String v) {
     if (v == null) {
       return false;
@@ -9879,13 +10473,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, Coding c, StructureDefinition profile) {
     String lang = getValidationOptionsLanguage(frame, stack);
-    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.isServerSide(c)), c, valueset)), c);
+    return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(checkLocally(ValueSetUtilities.isServerSide(c))), c, valueset)), c);
   }
 
   ValidationResult checkCodeOnServer(ValidationFrame frame, NodeStack stack, ValueSet valueset, CodeableConcept cc, StructureDefinition profile) throws CheckCodeOnServerException {
     try {
       String lang = getValidationOptionsLanguage(frame, stack);
-      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(!ValueSetUtilities.hasServerSide(cc)), cc, valueset)), cc);
+      return checkForInactive(filterOutSpecials(stack.getLiteralPath(), valueset, context.validateCode(frame.getTxOptions().withLanguage(lang).withExternalSource(profile).withUseClient(checkLocally(ValueSetUtilities.hasServerSide(cc))), cc, valueset)), cc);
     } catch (Exception e) {
       throw new CheckCodeOnServerException(e);
     }

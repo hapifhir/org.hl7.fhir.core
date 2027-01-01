@@ -37,7 +37,14 @@ class FHIRPathEngineSettingsTests {
     FHIRPathEngineSettings copy = settings.copy();
     assertNotSame(settings, copy);
     for (Field f : fields) {
-      assertEquals(f.get(settings), f.get(copy), "copy() doesn't copy " + f.getName());
+      if (f.getType() == ValidationOptions.class) {
+        // the copy has options of its own (a frame doesn't share them with the settings it was made from), so
+        // they are compared by what they say
+        assertNotSame(f.get(settings), f.get(copy), "copy() shares " + f.getName());
+        assertEquals(((ValidationOptions) f.get(settings)).toJson(), ((ValidationOptions) f.get(copy)).toJson(), "copy() doesn't copy " + f.getName());
+      } else {
+        assertEquals(f.get(settings), f.get(copy), "copy() doesn't copy " + f.getName());
+      }
     }
   }
 

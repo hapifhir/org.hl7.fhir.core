@@ -1297,7 +1297,33 @@ public class FHIRPathEngine {
     return makeBoolean(!res);
   }
 
+  /**
+   * The types that a primitive value can be equal to values of: its own, and those that convert implicitly to it
+   * or that it converts implicitly to: the numbers (Integer converts to Decimal), the dates (Date converts to
+   * DateTime), Time, Boolean, and String - all the FHIR types that are strings in FHIRPath, and anything else that
+   * has a value. As in the R4 and later engines
+   */
+  private static String equalityFamily(Base b) {
+    String t = b.fhirType();
+    if ("boolean".equals(t)) {
+      return "boolean";
+    } else if (Utilities.existsInList(t, "integer", "positiveInt", "unsignedInt", "decimal")) {
+      return "number";
+    } else if (Utilities.existsInList(t, "date", "dateTime", "instant")) {
+      return "date";
+    } else if ("time".equals(t)) {
+      return "time";
+    } else {
+      return "string";
+    }
+  }
+
   private boolean doEquals(Base left, Base right) {
+    // values are only equal if they are of the same type, or one converts implicitly to the type of the other
+    // (Integer to Decimal, Date to DateTime). A String converts to nothing implicitly: 1 = '1' is false
+    if (left.isPrimitive() && right.isPrimitive() && !equalityFamily(left).equals(equalityFamily(right))) {
+      return false;
+    }
     if (left.isPrimitive() && right.isPrimitive())
       return Base.equals(left.primitiveValue(), right.primitiveValue());
     else
@@ -1305,6 +1331,10 @@ public class FHIRPathEngine {
   }
 
   private boolean doEquivalent(Base left, Base right) throws PathEngineException {
+    // (as for equality: values of types that don't convert to one another are not equivalent)
+    if (left.isPrimitive() && right.isPrimitive() && !equalityFamily(left).equals(equalityFamily(right))) {
+      return false;
+    }
     if (left.hasType("integer") && right.hasType("integer"))
       return doEquals(left, right);
     if (left.hasType("boolean") && right.hasType("boolean"))

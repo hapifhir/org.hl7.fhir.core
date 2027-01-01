@@ -19,6 +19,49 @@ public class ManagedWebAccessUtils {
     throw new UnsupportedOperationException("This utility class should not be instantiated");
   }
 
+  /**
+   * The pauses (milliseconds) before each further attempt at a request that failed with {@link #isConnectFailure(Throwable)}:
+   * a name that didn't resolve or a connection that was refused is usually back within a few seconds
+   */
+  public static final long[] CONNECT_RETRY_PAUSES = {2000, 5000, 10000};
+
+  /**
+   * Whether a request failed because the server couldn't be found or connected to: its name didn't resolve, the
+   * connection was refused, or there is no route to it. These are often momentary (DNS on a build agent, a server
+   * restarting), so they are worth trying again after a pause. Anything else is not: a timeout (the wait has already
+   * been long), an address refused by the SSRF protection (an UnknownHostException with a cause), internet access
+   * prohibited by policy, and above all any answer from the server
+   */
+  /**
+   * @return the address as it can be written to a log: without the user name and password that it may have in it
+   *   (https://user:secret@host/...)
+   */
+  public static String forLog(java.net.URI uri) {
+    if (uri == null) {
+      return null;
+    }
+    String s = uri.toString();
+    String userInfo = uri.getRawUserInfo();
+    if (userInfo == null) {
+      return s;
+    }
+    int i = s.indexOf(userInfo + "@");
+    return i < 0 ? s : s.substring(0, i) + s.substring(i + userInfo.length() + 1);
+  }
+
+  public static boolean isConnectFailure(Throwable e) {
+    for (int depth = 0; e != null && depth < 10; depth++) {
+      if (e instanceof UnknownHostException) {
+        return e.getCause() == null;
+      }
+      if (e instanceof ConnectException || e instanceof NoRouteToHostException) {
+        return true;
+      }
+      e = e.getCause();
+    }
+    return false;
+  }
+
   public static ServerDetailsPOJO getServer(Iterable<String> serverTypes, String url, Iterable<ServerDetailsPOJO> serverAuthDetails) {
     if (serverAuthDetails != null) {
       for (ServerDetailsPOJO serverDetails : serverAuthDetails) {

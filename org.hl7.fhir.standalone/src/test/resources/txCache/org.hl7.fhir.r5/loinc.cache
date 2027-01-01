@@ -38,8 +38,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:baad7808-3411-423f-93b7-9b4d7a0145c7",
-    "timestamp" : "2026-12-27T11:16:23.162Z",
+    "identifier" : "urn:uuid:459f3295-eb51-4c1b-bbf8-1e6b1861d01c",
+    "timestamp" : "2026-12-31T21:58:04.740Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -637,8 +637,8 @@ e: {
   "title" : "Timing of harm assessment [AHRQ]",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:4624b13a-862d-4627-9fc4-a8da3cc30fea",
-    "timestamp" : "2026-12-27T11:16:26.604Z",
+    "identifier" : "urn:uuid:63c91bc1-2221-403b-8911-207f2cb96aac",
+    "timestamp" : "2026-12-31T21:58:07.714Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -754,10 +754,10 @@ e: {
   "name" : "LOINCAnswerListLL715_4",
   "status" : "active",
   "experimental" : false,
-  "date" : "2026-12-27T11:16:26.825Z",
+  "date" : "2026-12-31T21:58:07.923Z",
   "expansion" : {
-    "identifier" : "urn:uuid:22b50642-17d1-47a2-87e6-a6b37cd1804e",
-    "timestamp" : "2026-12-27T11:16:26.826Z",
+    "identifier" : "urn:uuid:27f447fd-c02e-4b7b-848f-bf5040443dac",
+    "timestamp" : "2026-12-31T21:58:07.925Z",
     "total" : 8,
     "offset" : 0,
     "parameter" : [{
@@ -899,8 +899,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:80c40f85-0404-417c-9c4d-15e77831b313",
-    "timestamp" : "2026-12-27T11:16:27.832Z",
+    "identifier" : "urn:uuid:f9c5ad92-3bf5-4704-855e-9f4cf16bc155",
+    "timestamp" : "2026-12-31T21:58:08.761Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1054,8 +1054,8 @@ e: {
   "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:b2f59190-1908-4fff-bee1-a322021e3ce6",
-    "timestamp" : "2026-12-27T11:16:29.711Z",
+    "identifier" : "urn:uuid:1c76a92e-560d-4d10-80dc-a440b8c5c9d5",
+    "timestamp" : "2026-12-31T21:58:10.311Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -1154,8 +1154,8 @@ e: {
   "name" : "GCS Verbal Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:cfe76994-ecd2-4747-8197-cbbe52ff30ff",
-    "timestamp" : "2026-12-27T11:16:32.372Z",
+    "identifier" : "urn:uuid:e84a71c1-5843-4af2-b8cd-987d1561194a",
+    "timestamp" : "2026-12-31T21:58:12.675Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1278,8 +1278,8 @@ e: {
   "name" : "GCS Motor Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:2ce4817c-875d-4ee0-845d-4a5195b02d60",
-    "timestamp" : "2026-12-27T11:16:32.594Z",
+    "identifier" : "urn:uuid:d550df6e-81fc-40dc-ad02-a2e42ca4644e",
+    "timestamp" : "2026-12-31T21:58:12.880Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1399,8 +1399,8 @@ e: {
   "name" : "GCS Eye Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:9ef4e26b-588f-4b7e-a1c4-95ea30e2e702",
-    "timestamp" : "2026-12-27T11:16:32.862Z",
+    "identifier" : "urn:uuid:32f54c53-56f5-4d20-af2d-6130c1ca237e",
+    "timestamp" : "2026-12-31T21:58:13.086Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1514,8 +1514,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:440b8eaf-91b5-476c-9d5a-d15a6b368396",
-    "timestamp" : "2026-12-27T11:16:33.085Z",
+    "identifier" : "urn:uuid:6aee7b5b-fed5-43f5-b455-0411aacf4256",
+    "timestamp" : "2026-12-31T21:58:13.290Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1635,8 +1635,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:1d793a58-5e89-4f9e-bae8-5ee0a4e9d59a",
-    "timestamp" : "2026-12-27T11:16:33.307Z",
+    "identifier" : "urn:uuid:01b01740-f2e3-4ece-b691-949618924641",
+    "timestamp" : "2026-12-31T21:58:13.495Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1747,8 +1747,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:8911e603-a005-4cb2-9f85-010546d22178",
-    "timestamp" : "2026-12-27T11:16:33.527Z",
+    "identifier" : "urn:uuid:20ffedb9-339a-4118-8d2b-c583704fb5f8",
+    "timestamp" : "2026-12-31T21:58:13.699Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1922,7 +1922,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8690-0 (\"undefined\")]\"\n0ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8690-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8690-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8690-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8690-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8690-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1941,7 +1941,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18776-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18776-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18776-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18776-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18776-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18776-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1960,7 +1960,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18726-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18726-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18726-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18726-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18726-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18726-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1979,7 +1979,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1998,7 +1998,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8478-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8478-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8478-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8478-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8478-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8478-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2038,7 +2038,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2058,7 +2058,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8302-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8302-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8302-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8302-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }

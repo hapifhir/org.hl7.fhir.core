@@ -177,6 +177,7 @@ public class BundleValidator extends BaseValidator {
       String url = getCanonicalURLForEntry(entry);
       String id = getIdForEntry(entry);
       String rtype = getTypeForEntry(entry);
+      ok = checkRequestMatchesResource(hostContext.getFrame(), errors, entry, estack, rtype, id) && ok;
 
       if (!Utilities.noString(fullUrl)) {
         if (Utilities.isAbsoluteUrl(fullUrl)) {
@@ -195,8 +196,15 @@ public class BundleValidator extends BaseValidator {
       }
       if (url != null) {
         boolean urlMatchesRegex = urlPattern.matcher(url).matches();
-        if (!(!url.equals(fullUrl) || (urlMatchesRegex && url.endsWith("/" + id))) && !isV3orV2Url(url))
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
+        if (url.equals(fullUrl) && !isV3orV2Url(url)) {
+          // the fullUrl can be the canonical URL when that ends with the id. If it does, but is not [base]/[type]/[id],
+          // it's allowed, and the author is told that the two would line up better if it were
+          if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), url.endsWith("/" + id), I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id)) {
+            warning(hostContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), urlMatchesRegex, I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL_NOT_RESTFUL, url, rtype, id);
+          } else {
+            ok = false;
+          }
+        }
         ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
       }
 
@@ -406,7 +414,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -454,7 +462,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -490,7 +498,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -504,7 +512,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -518,7 +526,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -672,13 +680,60 @@ public class BundleValidator extends BaseValidator {
     } else if (tail != null) {
       for (String s : tail) {
         if (s.startsWith("_type=")) {
-          String[] typeTokens = s.substring(6).split("\\,");
+          // (the value may be escaped: %2C is a comma)
+          String[] typeTokens = Utilities.URLDecode(s.substring(6)).split("\\,");
           for (String t : typeTokens) {
             types.add(t);
           }
         }
       }      
     }
+  }
+
+  /**
+   * In a transaction or a batch, the request of an entry says what is to be done with its resource, so the two have
+   * to agree: a POST or a PUT is to the type of the resource, and a PUT to [type]/[id] is to the id that the
+   * resource has (a server has to refuse an update whose id is not the one in the URL). A request with a query
+   * (a conditional create or update) names no id, and only its type is compared
+   */
+  private boolean checkRequestMatchesResource(ValidationFrame frame, List<ValidationMessage> errors, Element entry, NodeStack estack, String rtype, String id) {
+    Element request = entry.getNamedChild("request", false);
+    if (request == null || rtype == null) {
+      return true;
+    }
+    String method = request.getNamedChildValue("method", false);
+    String url = request.getNamedChildValue("url", false);
+    if (url == null || !Utilities.existsInList(method, "POST", "PUT")) {
+      return true;
+    }
+    boolean ok = true;
+    NodeStack rstack = estack.push(request, -1, null, null);
+    String path = url.contains("?") ? url.substring(0, url.indexOf("?")) : url;
+    if (Utilities.isAbsoluteUrl(path)) {
+      return true; // not a request on this server's resources by type
+    }
+    while (path.startsWith("/")) {
+      path = path.substring(1);
+    }
+    String[] parts = Utilities.simpleSplit(path, "/");
+    if (parts.length == 0 || Utilities.noString(parts[0])) {
+      return true; // nothing to compare
+    }
+    for (String part : parts) {
+      if (part.startsWith("$")) {
+        // an operation, on the system, a type ([type]/$op) or an instance ([type]/[id]/$op): what is posted to it
+        // is whatever the operation takes (a Parameters resource, usually), not a resource of that type
+        return true;
+      }
+    }
+    ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), parts[0].equals(rtype), I18nConstants.BUNDLE_ENTRY_REQUEST_TYPE_MISMATCH, method, url, rtype) && ok;
+    if (ok && "PUT".equals(method) && parts.length == 1 && !url.contains("?")) {
+      ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), false, I18nConstants.BUNDLE_ENTRY_REQUEST_PUT_NO_ID, url) && ok;
+    }
+    if (ok && "PUT".equals(method) && parts.length == 2 && !url.contains("?")) {
+      ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), parts[1].equals(id), I18nConstants.BUNDLE_ENTRY_REQUEST_ID_MISMATCH, url, id == null ? "" : id) && ok;
+    }
+    return ok;
   }
 
   private Element getSelfLink(List<Element> links) {
@@ -696,7 +751,7 @@ public class BundleValidator extends BaseValidator {
     if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, composition.line(), composition.col(), stack.getLiteralPath(), composition.getType().equals("Composition"), I18nConstants.BUNDLE_BUNDLE_ENTRY_DOCUMENT)) {
 
       // the composition subject etc references must resolve in the bundle
-      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "subject", "Composition") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, VersionUtilities.isR5Plus(context.getFHIRVersion()), "subject", "Composition") && ok; // (it repeats from R5 on)
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, true, "author", "Composition") && ok;
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "encounter", "Composition") && ok;
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "custodian", "Composition") && ok;

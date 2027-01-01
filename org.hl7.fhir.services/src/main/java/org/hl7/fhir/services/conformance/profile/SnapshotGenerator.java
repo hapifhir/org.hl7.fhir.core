@@ -118,6 +118,14 @@ public class SnapshotGenerator implements ISnapshotGenerator {
       pu.setLocalFileNames(localFileNames);
       pu.getTargetPageSets().addAll(targetPageSets);
       pu.setXver(xverFor(context));
+      // an element with no path (or an empty one) can't be placed, and sorting the differential would just leave it
+      // out: the profile would then be used without what that element says. So it's refused here, before anything
+      // is generated, and the profile has no snapshot
+      for (org.hl7.fhir.model.core.ElementDefinition ed : p.getDifferential().getElementList()) {
+        if (!ed.hasPath() || ed.getPath().isEmpty()) {
+          throw new DefinitionException(context.formatMessage(I18nConstants.NO_PATH_ON_ELEMENT_IN_DIFFERENTIAL_IN_, p.getUrl()));
+        }
+      }
       if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
         pu.sortDifferential(sd, p, p.getUrl(), errors, true);
       }
@@ -130,7 +138,10 @@ public class SnapshotGenerator implements ISnapshotGenerator {
         if ((!ProfileUtilities.isSuppressIgnorableExceptions() && msg.getLevel() == ValidationMessage.IssueSeverity.ERROR) || msg.getLevel() == ValidationMessage.IssueSeverity.FATAL) {
           if (!msg.isIgnorableError()) {
             throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
-          } else {
+          } else if (!(p.hasSourcePackage() && p.getSourcePackage().isCore())) {
+            // not for a profile from a core package: the snapshot is generated anyway, and no one reading the log can
+            // do anything about the profile (e.g. example-composition, which is published without a snapshot, and
+            // whose slices add up to more than the minimum of the element they slice)
             log.error(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
           }
         }

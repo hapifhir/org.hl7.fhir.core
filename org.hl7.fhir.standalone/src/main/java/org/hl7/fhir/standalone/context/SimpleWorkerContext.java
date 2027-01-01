@@ -34,23 +34,17 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import lombok.*;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
@@ -59,12 +53,8 @@ import org.hl7.fhir.services.context.PackageResourceLoader;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
-import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.utilities.HTMLClientLogger;
-import org.hl7.fhir.utilities.TextClientLogger;
 import org.hl7.fhir.utilities.filesystem.CSFileInputStream;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.npm.BasePackageCacheManager;
@@ -121,16 +111,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     boolean isOkToLoad(String resourceType);
   }
 
-  private String revision;
-  private String date;
-  private boolean progress;
 
   private final List<String> loadedPackages = new ArrayList<>(); // id#version. Guarded by itself: packages are loaded into a sealed context too
   // The packages that are being loaded now (id#version), and the thread that is loading each. Guarded by loadedPackages,
   // which is also what a thread that wants one of them waits on (see startLoadingPackage())
   private final Map<String, Thread> loadingPackages = new HashMap<>();
-  private boolean canNoTS;
-  private volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean allowLazyLoading = true;
   private IPackageCacheManager packageCacheManager;
   @Getter private ILoaderFactory loaderFactory;
@@ -171,12 +156,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     super.copy(other);
     addBinaries(other);
     version = other.version;
-    revision = other.revision;
-    date = other.date;
-    progress = other.progress;
     loadedPackages.addAll(other.getLoadedPackages());
-    canNoTS = other.canNoTS;
-    // not the other's cross-version extension manager: that one works on the other context. This gets its own
     allowLazyLoading = other.allowLazyLoading;
     packageCacheManager = other.packageCacheManager;
     loaderFactory = other.loaderFactory;
@@ -368,66 +348,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return null;
   }
 
-  /**
-   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
-   * (tx-reg) consulted to route requests to other servers - typically
-   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
-   */
-  public void connectToTSServer(ITerminologyClientFactoryN factory, org.hl7.fhir.services.client.ITerminologyClientN client, String ecosystemUrl) {
-    checkNotSealed("terminology server");
-    terminologyClientManager.setFactory(factory);
-    if (txLog == null) {
-      txLog = client.getLogger();
-    }
-    try {
-      terminologyClientManager.setMasterClient(client, ecosystemUrl);
-      txLog("Connect to "+client.getAddress());
-    } catch (Exception e) {
-      if (canRunWithoutTerminology) {
-        noTerminologyServer = true;
-        logger.logMessage("==============!! Running without terminology server !! ==============");
-        if (terminologyClientManager.getMasterClient() != null) {
-          logger.logMessage("txServer = "+ terminologyClientManager.getMasterClient().getId());
-          logger.logMessage("Error = "+e.getMessage()+"");
-        }
-        logger.logMessage("=====================================================================");
-      } else {
-        e.printStackTrace();
-        throw new TerminologyServiceException(e);
-      }
-    }      
-  }
-  
-  /**
-   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
-   * (tx-reg) consulted to route requests to other servers - typically
-   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
-   */
-  public void connectToTSServer(ITerminologyClientFactoryN factory, String address, String software, String log, String ecosystemUrl) {
-    checkNotSealed("terminology server");
-    try {
-      terminologyClientManager.setFactory(factory);
-      if (log != null) {
-        if (log.endsWith(".htm") || log.endsWith(".html")) {
-          txLog = new HTMLClientLogger(log);
-        } else if (log.endsWith(".txt") || log.endsWith(".log")) {
-          txLog = new TextClientLogger(log);
-        } else {
-          throw new IllegalArgumentException("Unknown extension for text file logging: \"" + log + "\" expected: .html, .htm, .txt or .log");
-        }
-      }
-      org.hl7.fhir.services.client.ITerminologyClientN client = factory.makeClientN(this.getModelContext(),"tx-server", ManagedWebAccess.makeSecureRef(address), software, txLog);
-      // txFactory.makeClient("Tx-Server", txServer, "fhir/publisher", null)
-//      terminologyClientManager.setLogger(txLog);
-//      terminologyClientManager.setUserAgent(userAgent);
-      connectToTSServer(factory, client, ecosystemUrl);
-      
-    } catch (Exception e) {
-      e.printStackTrace();
-      throw new FHIRException(formatMessage(canNoTS ? I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER_USE_PARAMETER_TX_NA_TUN_RUN_WITHOUT_USING_TERMINOLOGY_SERVICES_TO_VALIDATE_LOINC_SNOMED_ICDX_ETC_ERROR__ : I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER, e.getMessage(), address), e);
-    }
-  }
-
   public void loadFromFile(InputStream stream, String name, IContextResourceLoaderN loader) throws FHIRException {
     loadFromFile(stream, name, loader, null);
   }
@@ -594,7 +514,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return Utilities.stringSet("CodeSystem", "ValueSet", "ConceptMap", "NamingSystem", 
                          "StructureDefinition", // "StructureMap",
                          "SearchParameter", "OperationDefinition", "CapabilityStatement", "Conformance",
-                         "Questionnaire", "ImplementationGuide", "Measure" );
+                         "Questionnaire", "ImplementationGuide", "Measure", "CompartmentDefinition" );
   }
  
   @Override
@@ -878,107 +798,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
  
 
-  @Override
-  public String getFHIRVersion() {
-    return version;
-  }
-
-  
-  public List<StructureMap> findTransformsforSource(String url) {
-    List<StructureMap> res = new ArrayList<StructureMap>();
-    for (StructureMap map : fetchResourcesByType(StructureMap.class)) {
-      boolean match = false;
-      boolean ok = true;
-      for (StructureMapStructureComponent t : map.getStructureList()) {
-        if (t.getMode() == StructureMapModelModeVS.SOURCE) {
-          match = match || t.getUrl().equals(url);
-          ok = ok && t.getUrl().equals(url);
-        }
-      }
-      if (match && ok)
-        res.add(map);
-    }
-    return res;
-  }
-
-  @Override
-  public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules) {
-    T r = super.fetchResource(class_, uri, rules);
-    if (r instanceof StructureDefinition) {
-      StructureDefinition p = (StructureDefinition)r;
-      try {
-        fillOutSnapshot(p);
-      } catch (Exception e) {
-        // not sure what to do in this case?
-        log.error("Unable to generate snapshot @3 for "+uri+": "+e.getMessage());
-        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
-      }
-    }
-    return r;
-  }
-
-  @Override
-  public <T extends Resource> T fetchResourceRaw(Class<T> class_, String uri, VersionResolutionRules rules) {
-    T r = super.fetchResource(class_, uri, rules);
-    return r;
-  }
-
-  @Override
-  public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource source) {
-    T resource = super.fetchResource(class_, uri, rules, version, source);
-    if (resource instanceof StructureDefinition) {
-      StructureDefinition structureDefinition = (StructureDefinition)resource;
-      generateSnapshot(structureDefinition, "4");
-    }
-    return resource;
-  }
-
-  public String listMapUrls() {
-    return Utilities.listCanonicalUrls(transforms.keys());
-  }
-
-  public boolean isProgress() {
-    return progress;
-  }
-
-  public void setProgress(boolean progress) {
-    checkNotSealed("progress");
-    this.progress = progress;
-  }
-
-  public void setClock(TimeTracker tt) {
-    checkNotSealed("clock");
-    clock = tt;
-  }
-
-  public boolean isCanNoTS() {
-    return canNoTS;
-  }
-
-  public void setCanNoTS(boolean canNoTS) {
-    checkNotSealed("canNoTS");
-    this.canNoTS = canNoTS;
-  }
-
-  /**
-   * Made when the context is sealed (see prepareForSealing()), so that the threads that share it from then on all
-   * find it there. Before that it's made on first use, and there's only the one thread
-   */
-  public XVerExtensionManager getXVer() {
-    XVerExtensionManager x = xverManager;
-    if (x == null) {
-      x = XVerExtensionManagerFactory.createExtensionManager(this);
-      xverManager = x;
-    }
-    return x;
-  }
-
-  @Override
-  protected void prepareForSealing() {
-    super.prepareForSealing();
-    getXVer();
-  }
-
   /**
    * @return the packages that have been loaded (id#version), as they are now: a copy, that can't be changed, and
    *   that doesn't change when another package is loaded.
@@ -1167,11 +986,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return VersionUtilities.getSpecUrl(getFHIRVersion())+"/";
   }
 
-
-  // only for testing (and transient)
-  public void setXVerManager(XVerExtensionManager value) {
-    xverManager = value;
-  }
 
 
   @Override

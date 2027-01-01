@@ -1030,7 +1030,7 @@ public class QuestionnaireValidator extends BaseValidator {
         if (max > 0) {
           String b64 = value.getNamedChildValue("data");
           byte[] cnt = java.util.Base64.getMimeDecoder().decode(b64);
-          ok = rule(frame, errors, "2024-05-07", IssueType.REQUIRED, ns, cnt.length < max, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_LENGTH, max, cnt.length) && ok;
+          ok = rule(frame, errors, "2024-05-07", IssueType.REQUIRED, ns, cnt.length <= max, I18nConstants.QUESTIONNAIRE_QR_ITEM_BAD_ATTACHMENT_LENGTH, max, cnt.length) && ok;
         }
       }
     }
