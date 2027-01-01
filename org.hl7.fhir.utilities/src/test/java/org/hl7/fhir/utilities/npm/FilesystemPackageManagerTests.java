@@ -25,13 +25,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.*;
 import javax.annotation.Nonnull;
@@ -233,55 +232,85 @@ public class FilesystemPackageManagerTests {
     assertThat(pcm.loadPackageFromCacheOnly("example.fhir.uv.myig", "9.0.0").getPath()).endsWith("example.fhir.uv.myig#9.0.0");
   }
 
+  /**
+   * The first server gives the answer to every request, the second one has 0.2.0 but not 0.2.1
+   */
   @ParameterizedTest
   @CsvSource({
-    "404, true",
-    "503, false",
-    "NO_ANSWER, false"
+    "0.2.1, 404, true",
+    "0.2.1, 410, true",
+    "0.2.1, 403, false",
+    "0.2.1, 429, false",
+    "0.2.1, 503, false",
+    "0.2.1, NO_ANSWER, false",
+    "0.2, 503, true"
   })
-  void testAnotherPatchVersionIsOnlyUsedIfTheServerSaysTheVersionDoesNotExist(String answer, boolean usesAnotherPatch, @TempDir Path cacheFolder) throws IOException {
-    MockPackageServer server = new MockPackageServer();
-    server.getMockWebServer().setDispatcher(new Dispatcher() {
-      @Nonnull
-      @Override
-      public MockResponse dispatch(@Nonnull RecordedRequest request) {
-        return switch (request.getPath()) {
-          case "/example.fhir.uv.myig/0.2.1" -> "NO_ANSWER".equals(answer)
-            ? new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
-            : new MockResponse().setResponseCode(Integer.parseInt(answer));
-          case "/example.fhir.uv.myig" -> new MockResponse().setBody("{\"versions\": {\"0.2.0\": {\"name\": \"example.fhir.uv.myig\", \"version\": \"0.2.0\"}}}");
-          case "/example.fhir.uv.myig/0.2.0" -> new MockResponse().setBody(new Buffer().write(dummyPackage()));
-          default -> new MockResponse().setResponseCode(404);
-        };
+  void testAnotherPatchIsOnlyUsedIfNoServerCanHaveTheVersion(String version, String answer, boolean usesAnotherPatch, @TempDir Path cacheFolder) throws IOException {
+    MockPackageServer failing = new MockPackageServer();
+    failing.getMockWebServer().setDispatcher(dispatcher(path -> "NO_ANSWER".equals(answer)
+      ? new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+      : new MockResponse().setResponseCode(Integer.parseInt(answer))));
+    MockPackageServer working = new MockPackageServer();
+    Buffer dummyPackage = working.getDummyPackageAsBuffer();
+    working.getMockWebServer().setDispatcher(dispatcher(path -> switch (path) {
+      case "/example.fhir.uv.myig" -> new MockResponse().setBody("{\"versions\": {\"0.2.0\": {\"name\": \"example.fhir.uv.myig\", \"version\": \"0.2.0\"}}}");
+      case "/example.fhir.uv.myig/0.2.0" -> new MockResponse().setBody(dummyPackage);
+      default -> new MockResponse().setResponseCode(404);
+    }));
+    FilesystemPackageCacheManager pcm = packageCacheManager(cacheFolder, null, failing, working);
+
+    try {
+      if (usesAnotherPatch) {
+        assertEquals("0.2.0", pcm.loadPackage("example.fhir.uv.myig", version).version());
+      } else {
+        FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", version));
+        assertThat(e.getMessage()).contains("example.fhir.uv.myig#" + version).contains(failing.getPackageServerUrl());
+        assertThat(pcm.listPackages()).isEmpty();
       }
-    });
-    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder()
+    } finally {
+      failing.shutdown();
+      working.shutdown();
+    }
+  }
+
+  @Test
+  void testServerFailureIsReportedForAPackageWithACiBuild(@TempDir Path cacheFolder) throws IOException {
+    MockPackageServer server = new MockPackageServer();
+    server.getMockWebServer().setDispatcher(dispatcher(path -> new MockResponse().setResponseCode(503)));
+    // not an https server, so neither the package list nor the package can be read from it
+    FilesystemPackageCacheManager pcm = packageCacheManager(cacheFolder, server.getPackageServerUrl() + "/ig", server);
+
+    try {
+      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2.1"));
+      assertThat(e.getMessage()).contains(server.getPackageServerUrl() + ": HTTP 503");
+    } finally {
+      server.shutdown();
+    }
+  }
+
+  private static FilesystemPackageCacheManager packageCacheManager(Path cacheFolder, String ciBuildUrl, MockPackageServer... servers) throws IOException {
+    return new FilesystemPackageCacheManager.Builder()
       .withCacheFolder(cacheFolder.toString())
-      .withPackageServers(List.of(new PackageServer(server.getPackageServerUrl()).withAllowHttp(true).withAllowPrivateNetwork(true)))
+      .withPackageServers(Arrays.stream(servers)
+        .map(server -> new PackageServer(server.getPackageServerUrl()).withAllowHttp(true).withAllowPrivateNetwork(true))
+        .toList())
       .withCiBuildClient(new CIBuildClient() {
         @Override
         String getPackageUrl(String packageId) {
-          return null;
+          return ciBuildUrl;
         }
       })
       .build();
-
-    if (usesAnotherPatch) {
-      assertEquals("0.2.0", pcm.loadPackage("example.fhir.uv.myig", "0.2.1").version());
-    } else {
-      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2.1"));
-      assertThat(e.getMessage()).contains("example.fhir.uv.myig#0.2.1").contains(server.getPackageServerUrl());
-      assertThat(pcm.listPackages()).isEmpty();
-    }
-    server.shutdown();
   }
 
-  private static byte[] dummyPackage() {
-    try (InputStream stream = FilesystemPackageManagerTests.class.getResourceAsStream("/npm/dummy-package.tgz")) {
-      return stream.readAllBytes();
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
+  private static Dispatcher dispatcher(Function<String, MockResponse> responses) {
+    return new Dispatcher() {
+      @Nonnull
+      @Override
+      public MockResponse dispatch(@Nonnull RecordedRequest request) {
+        return responses.apply(request.getPath());
+      }
+    };
   }
 
   @Test
@@ -502,8 +531,8 @@ public class FilesystemPackageManagerTests {
           .withServerType(PackageServer.PackageServerType.NPM).withAllowHttp(true).withAllowPrivateNetwork(true));
       }
 
-      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2.0"));
-      assertEquals("Unable to resolve package id example.fhir.uv.myig#0.2.0 (" + failing.getPackageServerUrl() + ": HTTP 503; "
+      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2"));
+      assertEquals("Unable to resolve package id example.fhir.uv.myig#0.2 (" + failing.getPackageServerUrl() + ": HTTP 503; "
         + missing.getPackageServerUrl() + ": HTTP 404)", e.getMessage());
     } finally {
       failing.shutdown();

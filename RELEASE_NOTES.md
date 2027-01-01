@@ -20,7 +20,7 @@
 * Snapshot generation: a profile can't lower the minimum of a slice its base defines, nor weaken a binding; slicing rules can be closed but not opened; inherited obligations reach the slices of the base; two profiles that need each other's elements get an error; a one-character definition is kept
 * Terminology client: a failed metadata request is tried again while the server can't be reached (so a name that doesn't resolve now takes about 17 seconds to fail), and log lines leave out credentials
 * Type services: isMetadataResource() and getMetadataResourceNames()
-* Packages: if a package server can't be reached, or fails, while a specific version of a package is fetched, that is now an error. Before, another patch release of the package could be installed in its place without saying so. That still happens if the servers answer that they don't have the version
+* Packages: if a specific version of a package isn't found, and one of the package servers failed or couldn't be reached, that is now an error that names the server. Before, another patch release of the package could be installed in its place without saying so. That still happens if all the servers answer that they don't have the version
 
 ## Breaking changes
 
