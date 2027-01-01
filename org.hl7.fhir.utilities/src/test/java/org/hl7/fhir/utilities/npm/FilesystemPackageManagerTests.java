@@ -1,5 +1,10 @@
 package org.hl7.fhir.utilities.npm;
 
+import okhttp3.mockwebserver.Dispatcher;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
+import okio.Buffer;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.IniFile;
@@ -11,6 +16,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -19,7 +25,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -222,6 +231,57 @@ public class FilesystemPackageManagerTests {
     NpmPackage npmPackage = pcm.loadPackageFromCacheOnly("example.fhir.uv.myig", null);
     assertThat(npmPackage.getPath()).endsWith("example.fhir.uv.myig#10.0.0");
     assertThat(pcm.loadPackageFromCacheOnly("example.fhir.uv.myig", "9.0.0").getPath()).endsWith("example.fhir.uv.myig#9.0.0");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "404, true",
+    "503, false",
+    "NO_ANSWER, false"
+  })
+  void testAnotherPatchVersionIsOnlyUsedIfTheServerSaysTheVersionDoesNotExist(String answer, boolean usesAnotherPatch, @TempDir Path cacheFolder) throws IOException {
+    MockPackageServer server = new MockPackageServer();
+    server.getMockWebServer().setDispatcher(new Dispatcher() {
+      @Nonnull
+      @Override
+      public MockResponse dispatch(@Nonnull RecordedRequest request) {
+        return switch (request.getPath()) {
+          case "/example.fhir.uv.myig/0.2.1" -> "NO_ANSWER".equals(answer)
+            ? new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+            : new MockResponse().setResponseCode(Integer.parseInt(answer));
+          case "/example.fhir.uv.myig" -> new MockResponse().setBody("{\"versions\": {\"0.2.0\": {\"name\": \"example.fhir.uv.myig\", \"version\": \"0.2.0\"}}}");
+          case "/example.fhir.uv.myig/0.2.0" -> new MockResponse().setBody(new Buffer().write(dummyPackage()));
+          default -> new MockResponse().setResponseCode(404);
+        };
+      }
+    });
+    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder()
+      .withCacheFolder(cacheFolder.toString())
+      .withPackageServers(List.of(new PackageServer(server.getPackageServerUrl()).withAllowHttp(true).withAllowPrivateNetwork(true)))
+      .withCiBuildClient(new CIBuildClient() {
+        @Override
+        String getPackageUrl(String packageId) {
+          return null;
+        }
+      })
+      .build();
+
+    if (usesAnotherPatch) {
+      assertEquals("0.2.0", pcm.loadPackage("example.fhir.uv.myig", "0.2.1").version());
+    } else {
+      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2.1"));
+      assertThat(e.getMessage()).contains("example.fhir.uv.myig#0.2.1").contains(server.getPackageServerUrl());
+      assertThat(pcm.listPackages()).isEmpty();
+    }
+    server.shutdown();
+  }
+
+  private static byte[] dummyPackage() {
+    try (InputStream stream = FilesystemPackageManagerTests.class.getResourceAsStream("/npm/dummy-package.tgz")) {
+      return stream.readAllBytes();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   @Test

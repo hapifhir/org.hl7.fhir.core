@@ -414,9 +414,12 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       return retVal;
     }
 
-    retVal = loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x", failures);
-    if (retVal != null) {
-      return retVal;
+    // a server that is down or can't be reached may have this version: don't silently use another one
+    if (allServersAnswered(failures)) {
+      retVal = loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x", failures);
+      if (retVal != null) {
+        return retVal;
+      }
     }
 
     // ok, well, we'll try the old way
@@ -973,6 +976,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       log.info("Unable to check package currency: " + id + ": " + id);
     }
     return npmPackage;
+  }
+
+  private static boolean allServersAnswered(Map<String, String> failures) {
+    return failures.values().stream().allMatch(failure -> failure.startsWith("HTTP 4"));
   }
 
   private static String describeFailures(Map<String, String> failures) {
