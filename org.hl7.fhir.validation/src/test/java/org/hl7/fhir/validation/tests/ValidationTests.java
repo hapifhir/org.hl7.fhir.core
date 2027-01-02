@@ -1373,6 +1373,14 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
     if (!this.fetchesCanonicals) {
       return null;
+    } else if ("http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient".equals(url)) {
+      // don't depend on the build machine reaching fhir.org
+      String filename = "StructureDefinition-us-quality-core-patient.xml";
+      try {
+        return (CanonicalResource) loadResource(filename, IOUtils.resourceToString("/" + filename, StandardCharsets.UTF_8));
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
     } else {
       return new CanonicalResourceClient(this.vCurr.getContext()).fetch(url);
     }
