@@ -192,7 +192,6 @@ public interface IValidationPolicyAdvisor {
 
   public enum CodedContentValidationAction {
     VSCheck,  
-    VSCheckThisCode,
     NotFound, 
     InvalidCode,
     InvalidDisplay,
@@ -221,7 +220,7 @@ public interface IValidationPolicyAdvisor {
    * @param stackPath The current path for the stack. Note that the because of cross-references and FHIRPath conformsTo() statements, the stack can wind through the content unpredictably. 
    * @param definition the definition being validated against (might be useful: ElementDefinition.base.path, ElementDefinition.type, ElementDefinition.binding
    * @param structure The structure definition that contains the element definition being validated against (may be from the base spec, may be from a profile)
-   * @param kind The part of the binding being validated
+   * @param kind The part of the binding being validated: the binding itself, its max value set, or an additional binding (then the purpose says which)
    * @param valueSet The value set for the binding part that's being validated 
    * @param systems A list of canonical URls (including versions if known) of the systems in the instance that's being validated. Note that if a plain code is being validated, then there'll be no known system when this is called (systems will be empty, not null) 
    * @return {@link CodedContentValidationPolicy}

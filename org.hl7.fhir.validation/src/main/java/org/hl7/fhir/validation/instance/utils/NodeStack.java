@@ -24,6 +24,7 @@ public class NodeStack {
   private Map<String, Element> ids;
   private boolean resetPoint = false;
   private boolean contained = false; 
+  private boolean noAdvice = false; // true inside a test of content against a profile that an expression asked for (conformsTo()): the policy advisor's rules don't apply to it
   private java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy; // null: check everything
 
   public NodeStack(IWorkerContext context) {
@@ -127,6 +128,7 @@ public class NodeStack {
     res.element = element;
     res.definition = definition;
     res.contained = contained;
+    res.noAdvice = noAdvice;
     res.literalPath = getLiteralPath() + sep + element.getName();
     if (count > -1)
       res.literalPath = res.literalPath + "[" + Integer.toString(count) + "]";
@@ -262,6 +264,18 @@ public class NodeStack {
 
   public void setElementPolicy(java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy) {
     this.elementPolicy = elementPolicy;
+  }
+
+  /**
+   * true if this is inside a test of content against a profile that an expression asked for (conformsTo()). The test
+   * checks what the profile says, whatever the policy advisor's rules for elements, invariants and coded content are
+   */
+  public boolean isNoAdvice() {
+    return noAdvice;
+  }
+
+  public void setNoAdvice(boolean noAdvice) {
+    this.noAdvice = noAdvice;
   }
 
   public boolean isContained() {

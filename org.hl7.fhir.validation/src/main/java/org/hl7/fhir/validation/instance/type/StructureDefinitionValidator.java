@@ -1148,6 +1148,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       if (slices.isEmpty()) {
         continue;
       }
+      checkSliceNameCase(c, slicer, slices);
       ok = checkDefaultSlice(c, slicer, slices) && ok;
       ok = checkSliceGroup(c, slicer, slicer, slices, resliceGroup(slices, null)) && ok;
       for (ElementDefinition slice : slices) {
@@ -1253,6 +1254,22 @@ public class StructureDefinitionValidator extends BaseValidator {
       }
     }
     return res;
+  }
+
+  /**
+   * Slice names are case sensitive, so two slices whose names differ only by case are different slices. That's easy
+   * for people to get wrong, and the names (and the element ids made from them) can't be told apart by anything that
+   * matches them without regard to case, so it gets a warning. (The same name twice is an error in the snapshot)
+   */
+  private void checkSliceNameCase(SliceChecks c, ElementDefinition slicer, List<ElementDefinition> slices) {
+    boolean all = statedInDifferential(c, slicer);
+    Map<String, ElementDefinition> names = new HashMap<>();
+    for (ElementDefinition slice : slices) {
+      ElementDefinition other = names.putIfAbsent(slice.getSliceName().toLowerCase(Locale.ROOT), slice);
+      if (other != null && !other.getSliceName().equals(slice.getSliceName()) && (all || inDifferential(c, slice) || inDifferential(c, other))) {
+        sliceWarning(c, slice, IssueType.BUSINESSRULE, I18nConstants.SD_SLICE_NAMES_DIFFER_BY_CASE, describe(other), describe(slice));
+      }
+    }
   }
 
   private boolean checkDefaultSlice(SliceChecks c, ElementDefinition slicer, List<ElementDefinition> slices) {

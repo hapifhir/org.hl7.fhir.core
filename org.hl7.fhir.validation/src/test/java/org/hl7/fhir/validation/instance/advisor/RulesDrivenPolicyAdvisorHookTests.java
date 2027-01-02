@@ -59,15 +59,15 @@ class RulesDrivenPolicyAdvisorHookTests {
       "element (path=Patient.identifier.*): cardinality",
       "element (structure=" + PROFILE + ", id=Patient.name): invariants bindings",
       "element (id=\"Patient.extension:race, really\"): status",
-      "element (path=^Observation\\.component\\[[0-9]+\\]\\.code): additional-bindings",
+      "element (path=Observation.**.code): additional-bindings",
       "coded (system=http://loinc.org): vs-check invalid-code",
       "coded (valueSet=" + VS + ", kind=extensible):",
       "coded (binding=additional, kind=preferred): status",
       "coded (binding=max): vs-check",
       "coded (type=Quantity, id=Observation.value*): code-rule",
-      "coded (path=Patient.language): vs-check vs-check-this-code not-found invalid-code invalid-display cannot-infer code-rule vs-invalid status",
+      "coded (path=Patient.language): vs-check not-found invalid-code invalid-display cannot-infer code-rule vs-invalid status",
       "reference (url=http://example.org/fhir/*): exists type",
-      "reference (url=^urn:uuid:.*): ",
+      "reference (url=urn:uuid:*): ",
       "reference (destination=external, path=Observation.subject): valid",
       "reference (path=Observation.performer): type",
       "reference (path=Observation.encounter): exists",
@@ -97,15 +97,15 @@ class RulesDrivenPolicyAdvisorHookTests {
       + rule("element", "cardinality", "path", "Patient.identifier.*") + ",\n"
       + rule("element", "invariants bindings", "structure", PROFILE, "id", "Patient.name") + ",\n"
       + rule("element", "status", "id", "Patient.extension:race, really") + ",\n"
-      + rule("element", "additional-bindings", "path", "^Observation\\\\.component\\\\[[0-9]+\\\\]\\\\.code") + ",\n"
+      + rule("element", "additional-bindings", "path", "Observation.**.code") + ",\n"
       + rule("coded", "vs-check invalid-code", "system", "http://loinc.org") + ",\n"
       + rule("coded", "", "valueSet", VS, "kind", "extensible") + ",\n"
       + rule("coded", "status", "binding", "additional", "kind", "preferred") + ",\n"
       + rule("coded", "vs-check", "binding", "max") + ",\n"
       + rule("coded", "code-rule", "type", "Quantity", "id", "Observation.value*") + ",\n"
-      + rule("coded", "vs-check vs-check-this-code not-found invalid-code invalid-display cannot-infer code-rule vs-invalid status", "path", "Patient.language") + ",\n"
+      + rule("coded", "vs-check not-found invalid-code invalid-display cannot-infer code-rule vs-invalid status", "path", "Patient.language") + ",\n"
       + rule("reference", "exists type", "url", "http://example.org/fhir/*") + ",\n"
-      + rule("reference", "", "url", "^urn:uuid:.*") + ",\n"
+      + rule("reference", "", "url", "urn:uuid:*") + ",\n"
       + rule("reference", "valid", "destination", "external", "path", "Observation.subject") + ",\n"
       + rule("reference", "type", "path", "Observation.performer") + ",\n"
       + rule("reference", "exists", "path", "Observation.encounter") + ",\n"
@@ -241,13 +241,39 @@ class RulesDrivenPolicyAdvisorHookTests {
     // the path of an element in a nested resource starts at the outermost resource
     RulesDrivenPolicyAdvisor a = text("- MSG_WITH_PATH@Bundle.entry.resource.name",
         "element (path=Bundle.entry.resource.identifier.*): cardinality",
-        "element (path=^Bundle\\.entry\\[[0-9]+\\]\\.resource\\.telecom.*):");
+        "element (path=Bundle.entry.resource.tele*):");
     assertEquals(EnumSet.of(ElementValidationAction.Cardinality),
         a.policyForElement(null, null, null, ed("Patient.identifier.system"), "Bundle.entry[0].resource/*Patient/p.1*/.identifier[0].system"));
     assertEquals(EnumSet.noneOf(ElementValidationAction.class),
         a.policyForElement(null, null, null, ed("Patient.telecom"), "Bundle.entry[0].resource/*Patient/p.1*/.telecom[0]"));
     assertTrue(a.isSuppressMessageId("Bundle.entry[0].resource/*Patient/p.1*/.name[0]", "MSG_WITH_PATH", new Object[0]));
     assertFalse(a.isSuppressMessageId("Bundle.entry[0].resource/*Patient/p.1*/.address[0]", "MSG_WITH_PATH", new Object[0]));
+  }
+
+  @Test
+  void pathWildcards() throws IOException {
+    RulesDrivenPolicyAdvisor a = text(
+        "element (path=Observation.value*): fixed",
+        "element (path=Observation.component[0].*.coding): status",
+        "element (path=**.extension): cardinality",
+        "element (path=Patient.**): invariants");
+    // * inside a segment is any run of characters in that segment. The match is case sensitive
+    assertEquals(EnumSet.of(ElementValidationAction.Fixed), a.policyForElement(null, null, null, ed("Observation.value[x]"), "Observation.valueQuantity"));
+    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, null, ed("Observation.value[x]"), "Observation.VALUEQuantity"));
+    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, null, ed("Quantity.unit"), "Observation.valueQuantity.unit"));
+    // a segment that is * is any one segment; an index in the rule has to match
+    assertEquals(EnumSet.of(ElementValidationAction.StatusCheck), a.policyForElement(null, null, null, ed("CodeableConcept.coding"), "Observation.component[0].code.coding[1]"));
+    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, null, ed("CodeableConcept.coding"), "Observation.component[1].code.coding[1]"));
+    // ** is any number of segments, at the start, in the middle or at the end
+    assertEquals(EnumSet.of(ElementValidationAction.Cardinality), a.policyForElement(null, null, null, ed("Element.extension"), "Observation.code.coding[0].extension[0]"));
+    assertEquals(EnumSet.of(ElementValidationAction.Invariants), a.policyForElement(null, null, null, ed("Patient"), "Patient"));
+    assertEquals(EnumSet.of(ElementValidationAction.Invariants), a.policyForElement(null, null, null, ed("HumanName.given"), "Patient.name[0].given[1]"));
+    // there are no regular expressions: ^ is not special
+    RulesDrivenPolicyAdvisor b = text("- MSG_WITH_PATH@^Patient\\.name.*", "reference (url=^urn:uuid:.*):");
+    assertFalse(b.isSuppressMessageId("Patient.name[0]", "MSG_WITH_PATH", new Object[0]));
+    assertEquals(text().policyForReference(null, null, "Patient.link[0].other", "urn:uuid:1234", ReferenceDestinationType.EXTERNAL),
+        b.policyForReference(null, null, "Patient.link[0].other", "urn:uuid:1234", ReferenceDestinationType.EXTERNAL));
+    assertEquals(ReferenceValidationPolicy.IGNORE, b.policyForReference(null, null, "Patient.link[0].other", "^urn:uuid:.*", ReferenceDestinationType.EXTERNAL));
   }
 
   // -- element -------------------------------------------------------------------------------
@@ -268,9 +294,11 @@ class RulesDrivenPolicyAdvisorHookTests {
     assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, profile, ed("Patient.birthDate"), "Patient.birthDate"));
     // a value that needed quoting in the text format
     assertEquals(EnumSet.of(ElementValidationAction.StatusCheck), a.policyForElement(null, null, base, ed("Patient.extension:race, really"), "Patient.extension[0]"));
-    // a path that is a regex
+    // ** in a path is any number of segments, including none
     assertEquals(EnumSet.of(ElementValidationAction.AdditionalBindings), a.policyForElement(null, null, base, ed("Observation.component.code"), "Observation.component[12].code"));
-    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, base, ed("Observation.component.code"), "Observation.component.code"));
+    assertEquals(EnumSet.of(ElementValidationAction.AdditionalBindings), a.policyForElement(null, null, base, ed("Observation.code"), "Observation.code"));
+    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, base, ed("Observation.code.coding"), "Observation.code.coding[0]"));
+    assertEquals(EnumSet.allOf(ElementValidationAction.class), a.policyForElement(null, null, base, ed("Observation.component.value[x]"), "Observation.component[0].value.ofType(Quantity)"));
   }
 
   @Test
@@ -313,9 +341,9 @@ class RulesDrivenPolicyAdvisorHookTests {
         a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.PRIMARY, null, vs(VS), systems()));
     // an additional binding: its purpose is its strength
     assertEquals(EnumSet.of(CodedContentValidationAction.StatusCheck),
-        a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.PRIMARY, AdditionalBindingPurpose.Preferred, vs(VS), systems()));
+        a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.ADDITIONAL, AdditionalBindingPurpose.Preferred, vs(VS), systems()));
     assertEquals(all,
-        a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.PRIMARY, AdditionalBindingPurpose.Required, vs(VS), systems()));
+        a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.ADDITIONAL, AdditionalBindingPurpose.Required, vs(VS), systems()));
     // the max value set of a binding
     assertEquals(EnumSet.of(CodedContentValidationAction.VSCheck),
         a.policyForCodedContent(null, null, "Observation.category[0]", bound("Observation.category", BindingStrength.REQUIRED, "CodeableConcept"), obs, BindingKind.MAX_VS, null, vs(VS), systems()));
@@ -454,7 +482,7 @@ class RulesDrivenPolicyAdvisorHookTests {
     "'', 'a', false"
   })
   void wildcards(String specifier, String actual, boolean matches) {
-    assertEquals(matches, RulesDrivenPolicyAdvisor.wildcardMatches(specifier, actual));
+    assertEquals(matches, RulesDrivenPolicyAdvisor.wildcardMatches(specifier, actual, false));
   }
 
   // -- rules that are refused ----------------------------------------------------------------
@@ -470,7 +498,6 @@ class RulesDrivenPolicyAdvisorHookTests {
     "element (path=Patient.name, path=Patient.address): cardinality ~ the filter 'path' is repeated",
     "element (url=http://example.org): cardinality ~ unknown filter 'url'", // a filter for another kind of rule
     "element (id=\"Patient.name): cardinality ~ unterminated quoted value",
-    "element (id=^[a-): cardinality ~ the regular expression '[a-' for the filter 'id' is not valid",
     "element (path=Patient.name): warning ~ unknown option 'warning'", // an option for another kind of rule
     "resource: global ~ unknown option 'global'",
     "reference (key=dom-6): exists ~ unknown filter 'key'",

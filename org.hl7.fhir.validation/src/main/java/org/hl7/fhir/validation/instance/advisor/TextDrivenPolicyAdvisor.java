@@ -70,7 +70,7 @@ public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
 
   /**
    * A comment starts at a # that follows whitespace. (Not at any #: the message id for an invariant is
-   * {profile url}#{key}, and a path given as a regex can contain one too)
+   * {profile url}#{key})
    */
   private String stripComment(String s) {
     for (int i = 1; i < s.length(); i++) {

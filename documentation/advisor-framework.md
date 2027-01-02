@@ -28,7 +28,7 @@ This approach is conceptually simple: the entire validation is executed, and the
 
 The message ids are not usually shown in the validator output; use the command line parameter `-show-message-ids` to show the message ids in the output.
 
-Messages can be suppressed by id, or by id and path (where the path is the element the message is associated with): `{id}@{path}`. The path is matched as described under [Filter matching](#filter-matching) below; a path that starts with `^` is a regex.
+Messages can be suppressed by id, or by id and path (where the path is the element the message is associated with): `{id}@{path}`. The path is matched as described under [Filter matching](#filter-matching) below.
 
 The id is not case sensitive, and it can end with `*` to suppress every message whose id starts with what comes before it (e.g. `TERMINOLOGY_TX_NOVALID_*`). A `*` anywhere else in the id is not a wild card.
 
@@ -92,7 +92,7 @@ Filters:
 
 Options:
 
-* `cardinality`: check the element against its stated cardinality
+* `cardinality`: check the element against its stated cardinality. For an extension, this includes how many times its definition allows it on an element
 * `invariants`: check the element against its applicable invariants
 * `bindings`: check the element against the terminology: its bindings, and that its codes are valid. Without this, no terminology checks are made for the element
 * `additional-bindings`: check the element against its additional bindings (only if `bindings` is checked)
@@ -102,7 +102,8 @@ Options:
 Notes:
 
 * Slicing determination happens irrespective of these options, including the fixed values and patterns that discriminate slices, and the cardinality of slices as they are matched
-* The `element`, `invariant` and `coded` rules also apply when the validator tests content against a profile in order to decide something else: a slice that is discriminated by profile, the target of a reference, or `conformsTo()` in an invariant. Turning checks off can change the outcome of those tests
+* The rules don't apply inside `conformsTo()` in an invariant: it tests the content against everything the profile says. To leave out a `conformsTo()` test, skip the invariant that makes it (an `invariant` rule)
+* The `element`, `invariant` and `coded` rules do apply when the validator tests content against a profile in order to decide something else: a slice that is discriminated by profile, or the target of a reference. Turning checks off can change the outcome of those tests
 * For `cardinality`, the validator asks with the path of the element without an index (e.g. `Observation.status`), since a missing element has no index. A rule that turns off `cardinality` should not have an index in its path
 * An element can be validated against more than one profile, and the validator asks for each of them
 
@@ -144,7 +145,6 @@ The validator always says which element it is asking about. In the few places wh
 Options:
 
 * `vs-check`: check that the code is in the value set named by the binding
-* `vs-check-this-code`: check each coding on its own against the value set, rather than just asking whether any coding in the CodeableConcept is in it. (This has no effect at present: the validator doesn't report these issues)
 * `not-found`: report when the code system (or the version that was asked for) can't be found or isn't supported
 * `invalid-code`: check that the code exists in its code system, whatever the value set says
 * `invalid-display`: check that the display is valid for the code, in any of the languages allowed
@@ -288,7 +288,7 @@ resource: base stated meta
 The brackets can be left out if there are no filters. A filter value that contains a comma, a bracket or a double quote, or that starts or ends with a space, is put in double quotes, inside which `\"` is a double quote and `\\` is a backslash:
 
 ```
-element (id="Patient.extension:race", path="^Patient\\.extension\\[(0|1)\\]"): invariants
+element (id="Patient.extension:race", path="Observation.value.ofType(Quantity)"): invariants
 ```
 
 ### Json format
@@ -315,17 +315,15 @@ element (id="Patient.extension:race", path="^Patient\\.extension\\[(0|1)\\]"): i
 
 ## Filter matching
 
-Except for the path, filter matching is string based and not case sensitive, using `*` as the wild card for any run of characters. Where a filter is tested against a url|version, it matches if it is the same as the url or as the url|version. Path matching and regexes are case sensitive.
+Except for the path, filter matching is string based and not case sensitive, using `*` as the wild card for any run of characters. Where a filter is tested against a url|version, it matches if it is the same as the url or as the url|version. Path matching is case sensitive. There are no regular expressions: `*` (and `**` in a path) are the only wild cards, and two rules do the work of an alternative.
 
-In the path, matching is based on segments, broken up by `.`. If a segment in the filter doesn't specify an index, it applies to all occurrences of the element; indexes can be specified as integer offsets, e.g. `Patient.name[0].given`. A segment that is `*` matches any element, and if the last segment is `*`, the filter matches everything below as well: `Patient.identifier.*` matches `Patient.identifier[0].system` and `Patient.identifier[1].period.start`, but not `Patient.identifier[0]` itself. No selection criteria such as FHIRPath can be used.
+In the path, matching is based on segments, broken up by `.`. If a segment in the filter doesn't specify an index, it applies to all occurrences of the element; indexes can be specified as integer offsets, e.g. `Patient.name[0].given`. Within a segment, `*` matches any run of characters (`Observation.value*`), so a segment that is `*` matches any element. If the last segment is `*`, the filter matches everything below as well: `Patient.identifier.*` matches `Patient.identifier[0].system` and `Patient.identifier[1].period.start`, but not `Patient.identifier[0]` itself. A segment that is `**` matches any number of segments, including none: `Bundle.**.extension` matches every extension in the Bundle, and `Patient.**` matches the Patient and everything in it. No selection criteria such as FHIRPath can be used.
 
-The path always starts at the resource that the validator was given. An element of a Patient in a Bundle is `Bundle.entry.resource.name`, not `Patient.name`; to write a rule for an element wherever the resource is, use the `id` filter (the element id in the profile, `Patient.name`) instead of the path. The validator reports the path of a nested resource with a comment that says which resource it is (`Bundle.entry[0].resource/*Patient/example*/.name[0]`); the comment is not part of the path that filters are matched against, as segments or as a regex. (A path on a suppression statement that is a regex is matched against the path as reported, with the comment.)
+The path always starts at the resource that the validator was given. An element of a Patient in a Bundle is `Bundle.entry.resource.name`, not `Patient.name`; to write a rule for an element wherever the resource is, use the `id` filter (the element id in the profile, `Patient.name`) instead of the path. The validator reports the path of a nested resource with a comment that says which resource it is (`Bundle.entry[0].resource/*Patient/example*/.name[0]`); the comment is not part of the path that filters and suppression statements are matched against.
 
 An element with a choice of types has the type in its path in this form: `Observation.value.ofType(Quantity)`, not `Observation.valueQuantity`. In the text format, a value with brackets in it is put in double quotes.
 
 Note that the `contained` rule names its filters differently from the other kinds: `id` is the id of the contained resource, and `elementId` is the element id in the profile.
-
-Any filter (including the path) that starts with `^` is treated as a regex that the whole of the value must match. For the path, the regex is matched against the path as the validator reports it, with indexes: `^Patient\.name\[[0-9]+\]\.given\[0\]`.
 
 ## Examples
 
@@ -349,7 +347,7 @@ Don't check elements that have a LOINC code (for a CodeableConcept, that is the 
 ```
 coded (system=http://loinc.org):
 coded (valueSet=http://hl7.org/fhir/ValueSet/languages*):
-coded (system=http://snomed.info/sct): vs-check vs-check-this-code not-found invalid-code cannot-infer code-rule vs-invalid status
+coded (system=http://snomed.info/sct): vs-check not-found invalid-code cannot-infer code-rule vs-invalid status
 ```
 
 Only validate the entries in a Bundle against the base standard, not against the profiles they claim, and don't validate Binary resources at all:

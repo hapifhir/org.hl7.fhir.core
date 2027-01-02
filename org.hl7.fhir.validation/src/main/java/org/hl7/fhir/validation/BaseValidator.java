@@ -290,7 +290,6 @@ public class BaseValidator {
         IValidationPolicyAdvisor.CodedContentValidationAction action = null;
         switch (c.getCode()) {
         case "not-in-vs": action = IValidationPolicyAdvisor.CodedContentValidationAction.VSCheck; break;
-        case "this-code-not-in-vs": action = IValidationPolicyAdvisor.CodedContentValidationAction.VSCheckThisCode; break;
         case "not-found": action = IValidationPolicyAdvisor.CodedContentValidationAction.NotFound; break;
         case "invalid-code": action = IValidationPolicyAdvisor.CodedContentValidationAction.InvalidCode; break;
         case "invalid-display":

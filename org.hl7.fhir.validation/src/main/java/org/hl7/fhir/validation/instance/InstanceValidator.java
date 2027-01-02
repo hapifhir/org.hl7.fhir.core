@@ -1665,11 +1665,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    */
   private EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> codedPolicy(ValidationFrame frame, NodeStack stack, ElementDefinition definition, StructureDefinition profile,
       BindingKind kind, IValidationPolicyAdvisor.AdditionalBindingPurpose purpose, ValueSet valueset, List<String> systems) {
-    if (definition == null) {
-      // the advisor is always told which element it is being asked about. Where that isn't known, everything is checked
+    if (definition == null || stack.isNoAdvice()) {
+      // the advisor is always told which element it is being asked about. Where that isn't known, everything is checked.
+      // And everything is checked in a test that an expression asked for (conformsTo())
       return EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
     }
-    return policyAdvisor.policyForCodedContent(resourceValidator(), frame, frame.getAppContext(), stack.getLiteralPath(), definition, profile, kind, purpose, valueset, systems);
+    // an additional binding is one that has a purpose
+    return policyAdvisor.policyForCodedContent(resourceValidator(), frame, frame.getAppContext(), stack.getLiteralPath(), definition, profile, purpose != null ? BindingKind.ADDITIONAL : kind, purpose, valueset, systems);
   }
 
   private List<String> systemsOf(Coding c) {
@@ -3033,7 +3035,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       // the definition says how many times the extension can be on an element. In a profile, that's reported in the differential, where
       // it was introduced, and not again in the snapshot - or in the snapshot of every profile derived from it, whose author didn't write it
-      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", inDerivedSnapshot(resource, stack) || !exceedsExtensionMax(container, element, url, ex),
+      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", inDerivedSnapshot(resource, stack) || !stack.checks(IValidationPolicyAdvisor.ElementValidationAction.Cardinality) || !exceedsExtensionMax(container, element, url, ex),
           I18nConstants.EXTENSION_EXT_MAX_EXCEEDED, ex.getVersionedUrl(), ex.getSnapshot().getElementFirstRep().getMax()) && ok;
       // check internal definitions are coherent
       if (isModifier) {
@@ -7974,7 +7976,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       resolveBundleReferences(valContext.getFrame(), element);
     }
     if (validateDefn) {
-      ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials(), pct, mode, fromContained) && ok;
+      // the checks that are specific to the type of the resource are part of validating it against its type
+      ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials() && resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType), pct, mode, fromContained) && ok;
     } else if (defn.getDerivation() == TypeDerivationRule.CONSTRAINT && resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType)
         && valContext.getFrame().noteValidatedAgainstTypeOnly(element)) {
       // the profile that the caller asked for is not checked, but the resource is still validated against its
@@ -8256,7 +8259,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         try {
           // the root of the resource: what the policy advisor wants checked for it is on the stack while it is validated
           EnumSet<IValidationPolicyAdvisor.ElementValidationAction> stackPolicy = stack.getElementPolicy();
-          stack.setElementPolicy(policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), defn, defn.getSnapshot().getElementList().get(0), stack.getLiteralPath()));
+          stack.setElementPolicy(elementPolicy(valContext, stack, defn, defn.getSnapshot().getElementList().get(0), stack.getLiteralPath()));
           try {
             ok = validateElement(valContext, localErrors, defn, defn.getSnapshot().getElementList().get(0), null, null, resource, element, element.getName(), stack, false, true, null, pct, mode) && ok;
           } finally {
@@ -8691,7 +8694,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             }
           }
           
-          checkSpecials(valContext, errors, element, stack, ok, pct, mode, true, ok);
+          // the checks that are specific to the type of the resource are part of validating it against its type,
+          // so they aren't made if the policy advisor says not to do that
+          if (checksBaseType(hc, element, stack, mode)) {
+            checkSpecials(valContext, errors, element, stack, ok, pct, mode, true, ok);
+          }
 
           // the profile for this resource doesn't come from the caller, whatever the profile of the resource
           // that it is in came from
@@ -9205,7 +9212,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+valContext.getFrame().time());
 
-    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
+    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = elementPolicy(valContext, localStack, profile, ei.getDefinition(), localStack.getLiteralPath());
     // the checks that are made when the content of the element is validated find the advice on the stack
     localStack.setElementPolicy(actionSet);
     
@@ -9565,8 +9572,28 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   /** whether the policy advisor wants the cardinality of a child element checked. It is only asked if there is a problem to report */
   private boolean checksCardinality(ValidationContext valContext, StructureDefinition profile, ElementDefinition ed, NodeStack stack) {
     String name = ed.getPath().contains(".") ? ed.getPath().substring(ed.getPath().lastIndexOf(".") + 1) : ed.getPath();
-    return policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, stack.getLiteralPath() + "." + name)
-        .contains(IValidationPolicyAdvisor.ElementValidationAction.Cardinality);
+    return elementPolicy(valContext, stack, profile, ed, stack.getLiteralPath() + "." + name).contains(IValidationPolicyAdvisor.ElementValidationAction.Cardinality);
+  }
+
+  /** whether the policy advisor wants a resource validated against its type (it is only asked when the resource itself is being validated) */
+  public boolean checksBaseType(ValidationContext valContext, Element resource, NodeStack stack, ValidationMode mode) {
+    StructureDefinition type = resource.getProperty().getStructure();
+    if (type == null || mode.getReason() != ValidationInformation.ValidationReason.Validation) {
+      return true;
+    }
+    return policyAdvisor.policyForResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), getResourceSpecialization(type), stack.getLiteralPath())
+        .contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType);
+  }
+
+  /**
+   * What the policy advisor wants checked for an element. It isn't asked in a test that an expression asked for
+   * (conformsTo()): that checks everything the profile says
+   */
+  private EnumSet<IValidationPolicyAdvisor.ElementValidationAction> elementPolicy(ValidationContext valContext, NodeStack stack, StructureDefinition profile, ElementDefinition ed, String path) {
+    if (stack.isNoAdvice()) {
+      return EnumSet.allOf(IValidationPolicyAdvisor.ElementValidationAction.class);
+    }
+    return policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, path);
   }
 
   private boolean checkCardinalities(ValidationContext valContext, ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
@@ -9946,7 +9973,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
-    return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited);
+    return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited, !stack.isNoAdvice());
   }
 
   private boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
@@ -10329,7 +10356,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return IdStatus.REQUIRED;
   }
 
-  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited) throws FHIRException, TimeoutException {
+  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited, boolean askAdvisor) throws FHIRException, TimeoutException {
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
@@ -10340,7 +10367,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
     for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
       if (inv.hasExpression() && (!onlyNonInherited || !inv.hasSource() || (!isInheritedProfile(profile, inv.getSource()) && !isInheritedProfile(ed.getTypeList(), inv.getSource(), profile)) )) {
-        IValidationPolicyAdvisor.InvariantValidationAction action = policyAdvisor.policyForInvariant(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, path, inv.getKey());
+        // the advisor isn't asked in a test that an expression asked for (conformsTo()): every invariant is checked there
+        IValidationPolicyAdvisor.InvariantValidationAction action = askAdvisor
+            ? policyAdvisor.policyForInvariant(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, path, inv.getKey())
+            : IValidationPolicyAdvisor.InvariantValidationAction.CHECK;
         if (action == IValidationPolicyAdvisor.InvariantValidationAction.SKIP) {
           continue;
         }
@@ -10531,6 +10561,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     assert stack != null;
     assert resource != null;
     boolean rok = true;
+    if (mode.getReason() == ValidationInformation.ValidationReason.Expression) {
+      // a test that an expression asked for (conformsTo()) checks what the profile says: the policy advisor's rules
+      // for elements, invariants and coded content don't apply in it. (It is made with a stack of its own)
+      stack.setNoAdvice(true);
+    }
     String resourceName = element.getType(); // todo: consider namespace...?
 
     if (defn == null) {
