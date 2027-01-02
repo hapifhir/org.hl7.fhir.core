@@ -6,7 +6,6 @@ import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Identifier;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.fhirpath.BaseHostServices;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
@@ -27,7 +26,6 @@ import java.util.List;
 
 public class LiquidJsonTest extends BaseHostServices {
 
-  private ContextUtilities cu;
   private ProfileUtilities pu;
 
   public LiquidJsonTest() {
@@ -68,8 +66,7 @@ public class LiquidJsonTest extends BaseHostServices {
 
   public void init() {
     if (pu == null) {
-      cu = new ContextUtilities(context);
-      pu = new ProfileUtilities(context, null, cu);
+      pu = new ProfileUtilities(context, null, null);
     }
   }
 

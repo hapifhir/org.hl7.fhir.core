@@ -18,14 +18,18 @@ public abstract class I18nBase {
 
   public static final String KEY_DELIMITER = "_";
 
-  public static final Map<Locale, Set<String>> uncontainedKeys = new HashMap<>();
+  public static final Map<Locale, Set<String>> uncontainedKeys = new java.util.concurrent.ConcurrentHashMap<>();
 
-  private Locale locale = null;
-  private ResourceBundle messages = null;
-  private PluralRules pluralRules = null;
+  // These are loaded on first use. An object that is shared between threads loads them first (see prepareMessages());
+  // they are volatile for what is loaded again later, when a translation overlay is installed
+  private volatile Locale locale = null;
+  // whether the locale was set by setLocale(), not taken from the system by getLocale(). See hasChosenLocale()
+  private volatile boolean localeChosen;
+  private volatile ResourceBundle messages = null;
+  private volatile PluralRules pluralRules = null;
   private boolean warnAboutMissingMessages = true;
-  private long bundleGeneration = 0;
-  private static Set<String> warnedLocales;
+  private volatile long bundleGeneration = 0;
+  private static final Set<String> warnedLocales = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static boolean useMessageIdsDirectly;
 
   /**
@@ -67,15 +71,29 @@ public abstract class I18nBase {
 
 
   public Locale getLocale() {
-    if (Objects.nonNull(locale)) {
-      return locale;
+    // the field is read once: another thread may set it between a check of it and a second read
+    Locale res = locale;
+    if (Objects.nonNull(res)) {
+      return res;
     } else {
-      setLocale(Locale.getDefault());
-      return locale;
+      Locale def = Locale.getDefault();
+      setLocale(def);
+      localeChosen = false; // it's the system's, not one that anyone asked for
+      res = locale;
+      return res != null ? res : def;
     }
   }
 
+  /**
+   * @return whether a locale has been set (with setLocale()). If not, getLocale() gives the default locale of the
+   *   system that this is running on, and what depends on it differs from one system to another
+   */
+  public boolean hasChosenLocale() {
+    return localeChosen;
+  }
+
   public void setLocale(Locale locale) {
+    this.localeChosen = locale != null;
     this.locale = locale;
     // Set the following to null. They will lazy-load when needed.
     this.messages = null;
@@ -84,48 +102,57 @@ public abstract class I18nBase {
 
   /**
    * Verifies if a {@link ResourceBundle} has been loaded for the current {@link Locale}. If not, it triggers a load.
+   *
+   * @return the bundle. Callers use this, not the field: setLocale() on another thread sets the field back to null
    */
-  private void checkResourceBundleIsLoaded() {
-    if (messages == null || bundleGeneration != overlayGeneration) {
+  private ResourceBundle checkResourceBundleIsLoaded() {
+    ResourceBundle bundle = messages;
+    if (bundle == null || bundleGeneration != overlayGeneration) {
       Locale locale = getLocale();
-      loadMessages(locale);
-      warnIfUnknownLocale(locale);
+      bundle = loadMessages(locale);
+      warnIfUnknownLocale(locale, bundle);
     }
+    return bundle;
   }
 
-  private void loadMessages(Locale locale) {
+  private ResourceBundle loadMessages(Locale locale) {
     // Read the generation first so an overlay installed during the load triggers another reload
     long generation = overlayGeneration;
-    messages = loadBundle(locale);
+    ResourceBundle bundle = loadBundle(locale);
+    messages = bundle;
     bundleGeneration = generation;
     pluralRules = null;
+    return bundle;
   }
 
-  private void warnIfUnknownLocale(@Nonnull Locale locale) {
-    if (Locale.ROOT.equals(messages.getLocale())) {
+  private void warnIfUnknownLocale(@Nonnull Locale locale, @Nonnull ResourceBundle bundle) {
+    if (Locale.ROOT.equals(bundle.getLocale())) {
       if (!locale.getLanguage().equals("en")) {
-        if (warnedLocales == null) {
-          warnedLocales = new HashSet<>();
-        }
-        if (!warnedLocales.contains(locale.toLanguageTag())) {
+        if (warnedLocales.add(locale.toLanguageTag())) {
           logUncontainedMessage("The locale " + locale.toLanguageTag() + " is not supported. Messages will default to en-US.");
-          warnedLocales.add(locale.toLanguageTag());
         }
       }
     }
   }
 
-  protected ResourceBundle getMessages() {
-    checkResourceBundleIsLoaded();
+  /**
+   * Loads everything that is otherwise loaded on first use: the locale (the default one, if none was set), the
+   * messages for it, and its plural rules. For an object that is about to be shared between threads (a worker context
+   * calls this when it's sealed), so that none of them is the one to load it
+   */
+  public void prepareMessages() {
+    getPluralRules();
+  }
 
-    return messages;
+  protected ResourceBundle getMessages() {
+    return checkResourceBundleIsLoaded();
   }
 
   protected PluralRules getPluralRules() {
-    checkResourceBundleIsLoaded();
+    ResourceBundle bundle = checkResourceBundleIsLoaded();
     PluralRules rules = pluralRules;
     if (rules == null) {
-      Locale bundleLocale = getMessages().getLocale();
+      Locale bundleLocale = bundle.getLocale();
       rules = PluralRules.forLocale(Locale.ROOT.equals(bundleLocale) ? Locale.US : bundleLocale);
       pluralRules = rules;
     }
@@ -138,21 +165,21 @@ public abstract class I18nBase {
    * @param message The {@link String} message to search for within the current {@link Locale}
    * @return {@link Boolean#TRUE} if the message exists within the loaded {@link Locale}.
    */
-  private boolean messageExistsForLocale(String message, boolean hasArgs) {
-    checkResourceBundleIsLoaded();
-    if (!messageKeyExistsForLocale(message)) {
+  private boolean messageExistsForLocale(ResourceBundle bundle, String message, boolean hasArgs) {
+    if (!bundle.containsKey(message)) {
       if (!message.contains(" ")) {
         if (warnAboutMissingMessages && (hasArgs || !message.contains(" "))) {
-          Set<String> uncontainedKeys = I18nBase.uncontainedKeys.computeIfAbsent(getLocale(), k -> new HashSet<>());
+          Locale locale = getLocale();
+          Set<String> uncontainedKeys = I18nBase.uncontainedKeys.computeIfAbsent(locale, k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
           if (!uncontainedKeys.contains(message)) {
             logUncontainedMessage("Attempting to localize " + typeOfString() + " " + message + ", but no such equivalent message exists for" +
-              " the locale " + getLocale());
+              " the locale " + locale);
             uncontainedKeys.add(message);
           }
         }
       }
     }
-    return messageKeyExistsForLocale(message);
+    return bundle.containsKey(message);
   }
 
   protected void logUncontainedMessage(String message) {
@@ -164,7 +191,8 @@ public abstract class I18nBase {
   }
 
   protected boolean messageKeyExistsForLocale(String message) {
-    return messages.containsKey(message);
+    // the field may not be loaded yet, or may be set to null by setLocale() on another thread
+    return checkResourceBundleIsLoaded().containsKey(message);
   }
 
 
@@ -208,11 +236,13 @@ public abstract class I18nBase {
       return theMessage;
     }
     String message = theMessage;
-    if (messageExistsForLocale(theMessage, (theMessageArguments != null && theMessageArguments.length > 0))) {
+    // one bundle is used for the check and for the look up: setLocale() on another thread may replace the field between them
+    ResourceBundle bundle = checkResourceBundleIsLoaded();
+    if (messageExistsForLocale(bundle, theMessage, (theMessageArguments != null && theMessageArguments.length > 0))) {
       if (Objects.nonNull(theMessageArguments) && theMessageArguments.length > 0) {
-        message = MessageFormat.format(messages.getString(theMessage).trim(), theMessageArguments);
+        message = MessageFormat.format(bundle.getString(theMessage).trim(), theMessageArguments);
       } else {
-        message = MessageFormat.format(messages.getString(theMessage).trim(), (Object) null);
+        message = MessageFormat.format(bundle.getString(theMessage).trim(), (Object) null);
       }
     }
     return message;

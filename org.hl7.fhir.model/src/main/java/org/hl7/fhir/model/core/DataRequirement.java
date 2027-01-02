@@ -150,6 +150,8 @@ public class DataRequirement extends DataType implements ICompositeType {
         throw new FHIRException("Unknown SortDirection code '"+codeString+"'");
         }
     public String toCode(SortDirection code) {
+      if (code == SortDirection.NULL)
+        return null;
       if (code == SortDirection.ASCENDING)
         return "ascending";
       if (code == SortDirection.DESCENDING)
@@ -323,6 +325,8 @@ public class DataRequirement extends DataType implements ICompositeType {
         throw new FHIRException("Unknown ValueFilterComparator code '"+codeString+"'");
         }
     public String toCode(ValueFilterComparator code) {
+      if (code == ValueFilterComparator.NULL)
+        return null;
       if (code == ValueFilterComparator.EQ)
         return "eq";
       if (code == ValueFilterComparator.GT)

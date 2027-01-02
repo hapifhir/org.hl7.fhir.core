@@ -880,13 +880,14 @@ public class Turtle {
             // 'z') && !Utilities.charInRange(ch, 'A', 'Z') && !Utilities.charInSet(ch, '_',
             // '-', '+', '.', '\\', '#'))
             if (Character.isWhitespace(ch) || Utilities.charInSet(ch, ';', ']', ')', '~')
-                || ((ch == ':') && !postColon))
+                || ((ch == ':') && !postColon)) {
+              cursor--; // step back to the character that ended the word. Not at the end of the source: that would read the last character again, without end
               break;
+            }
             b.append(ch);
           }
           type = LexerTokenType.WORD;
           token = b.toString();
-          cursor--;
           return;
         } else
           throw error("unexpected lexer char " + ch);
@@ -1236,8 +1237,9 @@ public class Turtle {
             u.setUri(prefixes.get(pfx) + lexer.word());
             result.addPredicate(uri, u);
           }
-        } else if (!lexer.peek(LexerTokenType.TOKEN, ";") && (!inlist || !lexer.peek(LexerTokenType.TOKEN, ")"))) {
-          throw new FHIRFormatError("unexpected token " + lexer.token);
+        } else if (inlist ? !lexer.peek(LexerTokenType.TOKEN, ")") : !lexer.peek(LexerTokenType.TOKEN, ";")) {
+          // in a list, anything else but the end of the list is an error (nothing was consumed, so going around again would never end)
+          throw lexer.done() ? lexer.error("unexpected end of the source") : new FHIRFormatError("unexpected token " + lexer.token);
         }
 
         if (inlist)

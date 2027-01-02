@@ -1258,6 +1258,8 @@ public class StructureMapUtilities {
       newFmt = true;
       lexer.take();
       while (!lexer.hasToken(")")) {
+        if (lexer.done())
+          throw lexer.error("premature termination expecting ')' after the inputs of the group");
         parseInput(group, lexer, true);
         if (lexer.hasToken(","))
           lexer.token(",");
@@ -1289,7 +1291,7 @@ public class StructureMapUtilities {
       while (!lexer.hasToken("}")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group.getRule(), lexer, true);
+        parseRule(result, group.getRule(), lexer, true, 1);
       }
     } else {
       while (lexer.hasToken("input"))
@@ -1297,7 +1299,7 @@ public class StructureMapUtilities {
       while (!lexer.hasToken("endgroup")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group.getRule(), lexer, false);
+        parseRule(result, group.getRule(), lexer, false, 1);
       }
     }
     group.addFormatCommentsPost(lexer.getComments());
@@ -1328,7 +1330,14 @@ public class StructureMapUtilities {
   }
 
 
-  private void parseRule(StructureMap map, List<StructureMapGroupRuleComponent> list, FHIRLexer lexer, boolean newFmt) throws FHIRException {
+  // The deepest nesting of rules (rule ... then { rule ... then { ... } }) that is read: the same limit as FmlParser has.
+  // The rules are parsed, and then worked on, by recursion, so without a limit deeply nested rules end in a StackOverflowError
+  private static final int MAX_RULE_NESTING = 250;
+
+  private void parseRule(StructureMap map, List<StructureMapGroupRuleComponent> list, FHIRLexer lexer, boolean newFmt, int depth) throws FHIRException {
+    if (depth > MAX_RULE_NESTING) {
+      throw lexer.error("The rules are nested too deeply (more than " + MAX_RULE_NESTING + " levels)");
+    }
     StructureMapGroupRuleComponent rule = new StructureMapGroupRuleComponent();
     if (!newFmt) {
       rule.setName(lexer.takeDottedToken());
@@ -1426,7 +1435,7 @@ public class StructureMapUtilities {
           while (!lexer.hasToken("}")) {
             if (lexer.done())
               throw lexer.error("premature termination expecting '}' in nested group");
-            parseRule(map, rule.getRule(), lexer, newFmt);
+            parseRule(map, rule.getRule(), lexer, newFmt, depth + 1);
           }
           lexer.token("}");
         } else {

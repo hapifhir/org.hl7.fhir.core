@@ -167,6 +167,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         throw new FHIRException("Unknown CDSActionTypeCodesVS code '"+codeString+"'");
         }
     public String toCode(CDSActionTypeCodesVS code) {
+      if (code == CDSActionTypeCodesVS.NULL)
+        return null;
       if (code == CDSActionTypeCodesVS.CREATE)
         return "create";
       if (code == CDSActionTypeCodesVS.UPDATE)
@@ -286,6 +288,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         throw new FHIRException("Unknown CDSIndicatorCodesVS code '"+codeString+"'");
         }
     public String toCode(CDSIndicatorCodesVS code) {
+      if (code == CDSIndicatorCodesVS.NULL)
+        return null;
       if (code == CDSIndicatorCodesVS.INFO)
         return "info";
       if (code == CDSIndicatorCodesVS.WARNING)
@@ -391,6 +395,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         throw new FHIRException("Unknown CDSLinkTypeCodesVS code '"+codeString+"'");
         }
     public String toCode(CDSLinkTypeCodesVS code) {
+      if (code == CDSLinkTypeCodesVS.NULL)
+        return null;
       if (code == CDSLinkTypeCodesVS.ABSOLUTE)
         return "absolute";
       if (code == CDSLinkTypeCodesVS.SMART)
@@ -494,6 +500,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         throw new FHIRException("Unknown CDSSelectionBehaviorCodesVS code '"+codeString+"'");
         }
     public String toCode(CDSSelectionBehaviorCodesVS code) {
+      if (code == CDSSelectionBehaviorCodesVS.NULL)
+        return null;
       if (code == CDSSelectionBehaviorCodesVS.ATMOSTONE)
         return "at-most-one";
       if (code == CDSSelectionBehaviorCodesVS.ANY)

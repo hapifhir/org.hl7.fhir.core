@@ -430,6 +430,7 @@ public class CapabilityStatement40_50 {
       tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
     tgt.setReferencePolicy(src.getReferencePolicy().stream()
       .map(CapabilityStatement40_50::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.StringType t : src.getSearchInclude())
       tgt.getSearchInclude().add(String40_50.convertString(t));
@@ -473,6 +474,7 @@ public class CapabilityStatement40_50 {
       tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
     tgt.setReferencePolicy(src.getReferencePolicy().stream()
       .map(CapabilityStatement40_50::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r5.model.StringType t : src.getSearchInclude())
       tgt.getSearchInclude().add(String40_50.convertString(t));

@@ -1409,10 +1409,87 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     deleteTempCacheDirectory(dir);
   }
 
+  /** big enough that what else there is in an entry doesn't matter */
+  private static final int ENTRY_SIZE = 100000;
+
+  private static String bigMessage(String s) {
+    return s + "x".repeat(ENTRY_SIZE);
+  }
+
+  /** a limit on the size of a cache that has room for this many entries with a bigMessage */
+  private static long roomFor(int count) {
+    return (long) ENTRY_SIZE * count + ENTRY_SIZE / 2;
+  }
+
+  private static ValidationResult result(String message) {
+    return new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, message, null);
+  }
+
+  private static TerminologyCache.CacheToken tokenFor(TerminologyCache cache, String code) {
+    return cache.generateValidationToken(CacheTestUtils.validationOptions, new Coding().setSystem("http://example.org/sys").setCode(code), (ValueSet) null, new Parameters());
+  }
+
+  /**
+   * Something that looks up the same long list of codes again and again (rendering a value set that lists 12000 codes, in
+   * three languages) finds them in the cache: the answer for a code is small, and it's size that is limited
+   */
+  @Test
+  void testThousandsOfCodesStayInTheCache() throws IOException {
+    TerminologyCache cache = createEmptyTerminologyCache();
+    int count = 12000;
+    for (int i = 0; i < count; i++) {
+      cache.cacheValidation(tokenFor(cache, "code" + i), result("v" + i), true);
+    }
+    for (int i = 0; i < count; i++) {
+      ValidationResult res = cache.getValidation(tokenFor(cache, "code" + i));
+      assertNotNull(res, "code" + i);
+      assertEquals("v" + i, res.getMessage());
+    }
+  }
+
+  @Test
+  void testAnEntryOverTheLimitByItselfIsKept() throws IOException {
+    long original = TerminologyCache.getMaxCacheSize();
+    TerminologyCache.setMaxCacheSize(1000);
+    try {
+      TerminologyCache cache = createEmptyTerminologyCache();
+      cache.cacheValidation(tokenFor(cache, "a"), result(bigMessage("a")), true);
+      assertNotNull(cache.getValidation(tokenFor(cache, "a")));
+      cache.cacheValidation(tokenFor(cache, "b"), result(bigMessage("b")), true);
+      assertNull(cache.getValidation(tokenFor(cache, "a")));
+      assertNotNull(cache.getValidation(tokenFor(cache, "b")));
+    } finally {
+      TerminologyCache.setMaxCacheSize(original);
+    }
+  }
+
+  @Test
+  void testReplacedAndRemovedEntriesDontCountTowardsTheLimit() throws IOException {
+    long original = TerminologyCache.getMaxCacheSize();
+    TerminologyCache.setMaxCacheSize(roomFor(3));
+    try {
+      TerminologyCache cache = createEmptyTerminologyCache();
+      for (int i = 0; i < 5; i++) {
+        cache.cacheValidation(tokenFor(cache, "gone" + i), result(bigMessage("gone")), true);
+      }
+      cache.removeCS("http://example.org/sys");
+      cache.cacheValidation(tokenFor(cache, "a"), result(bigMessage("a")), true);
+      cache.cacheValidation(tokenFor(cache, "b"), result(bigMessage("b")), true);
+      for (int i = 0; i < 5; i++) {
+        cache.cacheValidation(tokenFor(cache, "c"), result(bigMessage("c" + i)), true);
+      }
+      assertNotNull(cache.getValidation(tokenFor(cache, "a")));
+      assertNotNull(cache.getValidation(tokenFor(cache, "b")));
+      assertEquals(bigMessage("c4"), cache.getValidation(tokenFor(cache, "c")).getMessage());
+    } finally {
+      TerminologyCache.setMaxCacheSize(original);
+    }
+  }
+
   @Test
   void testPersistentEntriesAreCappedFifo() throws IOException {
-    int original = TerminologyCache.getMaxEntriesPerCache();
-    TerminologyCache.setMaxEntriesPerCache(3);
+    long original = TerminologyCache.getMaxCacheSize();
+    TerminologyCache.setMaxCacheSize(roomFor(3));
     try {
       TerminologyCache cache = createEmptyTerminologyCache();
       ValueSet valueSet = new ValueSet();
@@ -1420,40 +1497,40 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       for (int i = 0; i < 5; i++) {
         Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code" + i);
         tokens[i] = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, valueSet, new Parameters());
-        cache.cacheValidation(tokens[i], new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "v" + i, null), true);
+        cache.cacheValidation(tokens[i], new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, bigMessage("v" + i), null), true);
       }
       // FIFO: the two oldest entries are evicted, the newest three remain.
       assertThat(cache.getReport()).contains("report: 3 entries");
       assertNull(cache.getValidation(tokens[0]));
       assertNull(cache.getValidation(tokens[1]));
-      assertEquals("v2", cache.getValidation(tokens[2]).getMessage());
-      assertEquals("v3", cache.getValidation(tokens[3]).getMessage());
-      assertEquals("v4", cache.getValidation(tokens[4]).getMessage());
+      assertEquals(bigMessage("v2"), cache.getValidation(tokens[2]).getMessage());
+      assertEquals(bigMessage("v3"), cache.getValidation(tokens[3]).getMessage());
+      assertEquals(bigMessage("v4"), cache.getValidation(tokens[4]).getMessage());
     } finally {
-      TerminologyCache.setMaxEntriesPerCache(original);
+      TerminologyCache.setMaxCacheSize(original);
     }
   }
 
   @Test
   void testLoadTrimsOversizedCacheToLimit() throws IOException {
-    int original = TerminologyCache.getMaxEntriesPerCache();
+    long original = TerminologyCache.getMaxCacheSize();
     try {
       Object lock = new Object();
       Path dir = createTempCacheDirectory();
       ValueSet valueSet = new ValueSet();
 
       // Write 5 entries with a generous limit so the file legitimately holds all of them.
-      TerminologyCache.setMaxEntriesPerCache(5000);
+      TerminologyCache.setMaxCacheSize(roomFor(5000));
       TerminologyCache cacheA = new TerminologyCache(lock, dir.toString());
       for (int i = 0; i < 5; i++) {
         Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code" + i);
         TerminologyCache.CacheToken token = cacheA.generateValidationToken(CacheTestUtils.validationOptions, coding, valueSet, new Parameters());
-        cacheA.cacheValidation(token, new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "v" + i, null), true);
+        cacheA.cacheValidation(token, new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, bigMessage("v" + i), null), true);
       }
       cacheA.save();
 
       // Reload with a tighter limit: only the newest 3 entries survive the load.
-      TerminologyCache.setMaxEntriesPerCache(3);
+      TerminologyCache.setMaxCacheSize(roomFor(3));
       TerminologyCache cacheB = new TerminologyCache(lock, dir.toString());
       assertThat(cacheB.getReport()).contains("3 entries");
       assertNull(cacheB.getValidation(cacheA.generateValidationToken(CacheTestUtils.validationOptions,
@@ -1463,7 +1540,7 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
       deleteTempCacheDirectory(dir);
     } finally {
-      TerminologyCache.setMaxEntriesPerCache(original);
+      TerminologyCache.setMaxCacheSize(original);
     }
   }
 
@@ -1771,18 +1848,18 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
     @Test
     void testMergeOverflowingTheCapEvictsDiskEntriesNotJustFetchedOnes() throws IOException {
-      int previousLimit = TerminologyCache.getMaxEntriesPerCache();
-      TerminologyCache.setMaxEntriesPerCache(12);
+      long previousLimit = TerminologyCache.getMaxCacheSize();
+      TerminologyCache.setMaxCacheSize(roomFor(12));
       try {
         TerminologyCache a = cache();
         TerminologyCache b = cache();
 
         for (int i = 0; i < 10; i++) {
-          cache(a, i, "a" + i);
+          cache(a, i, bigMessage("a" + i));
         }
         a.save();
         for (int i = 10; i < 20; i++) {
-          cache(b, i, "b" + i);
+          cache(b, i, bigMessage("b" + i));
         }
         b.save(); // 20 entries merged into a cache that holds 12
 
@@ -1791,9 +1868,9 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
         int fromDisk = countPresent(reloaded, 0, 10);
         assertEquals(10, fresh, "everything the saving process had just fetched should be kept");
         assertTrue(fromDisk > 0, "older entries should be trimmed, not all discarded");
-        assertTrue(fresh + fromDisk <= 12, "the entry cap should still hold");
+        assertTrue(fresh + fromDisk <= 12, "the limit should still hold");
       } finally {
-        TerminologyCache.setMaxEntriesPerCache(previousLimit);
+        TerminologyCache.setMaxCacheSize(previousLimit);
       }
     }
 

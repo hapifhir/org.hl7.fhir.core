@@ -22,7 +22,7 @@ public class ElementDefinition14_30 {
     org.hl7.fhir.dstu3.model.ElementDefinition tgt = new org.hl7.fhir.dstu3.model.ElementDefinition();
     ConversionContext14_30.INSTANCE.getVersionConvertor_14_30().copyElement(src, tgt);
     if (src.hasPathElement()) tgt.setPathElement(String14_30.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_30::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_30::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasName()) tgt.setSliceNameElement(String14_30.convertString(src.getNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String14_30.convertString(src.getLabelElement()));
     for (org.hl7.fhir.dstu2016may.model.Coding t : src.getCode()) tgt.addCode(Code14_30.convertCoding(t));
@@ -71,7 +71,7 @@ public class ElementDefinition14_30 {
     org.hl7.fhir.dstu2016may.model.ElementDefinition tgt = new org.hl7.fhir.dstu2016may.model.ElementDefinition();
     ConversionContext14_30.INSTANCE.getVersionConvertor_14_30().copyElement(src, tgt);
     if (src.hasPathElement()) tgt.setPathElement(String14_30.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_30::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_30::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setNameElement(String14_30.convertString(src.getSliceNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String14_30.convertString(src.getLabelElement()));
     for (org.hl7.fhir.dstu3.model.Coding t : src.getCode()) tgt.addCode(Code14_30.convertCoding(t));
@@ -278,7 +278,7 @@ public class ElementDefinition14_30 {
       String s = ((org.hl7.fhir.dstu2016may.model.PrimitiveType<String>) t.getValue()).getValue();
       tgt.setProfile(s);
     }
-    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition14_30::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition14_30::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(convertReferenceVersionRules(src.getVersioningElement()));
     return tgt;
   }
@@ -300,7 +300,7 @@ public class ElementDefinition14_30 {
         } else tgt.addProfile(src.getProfile());
       }
     } else tgt.addProfile(src.getProfile());
-    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition14_30::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition14_30::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(convertReferenceVersionRules(src.getVersioningElement()));
     return tgt;
   }

@@ -310,6 +310,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown AdditionalBindingPurposeVS code '"+codeString+"'");
         }
     public String toCode(AdditionalBindingPurposeVS code) {
+      if (code == AdditionalBindingPurposeVS.NULL)
+        return null;
       if (code == AdditionalBindingPurposeVS.MAXIMUM)
         return "maximum";
       if (code == AdditionalBindingPurposeVS.MINIMUM)
@@ -449,6 +451,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown AggregationMode code '"+codeString+"'");
         }
     public String toCode(AggregationMode code) {
+      if (code == AggregationMode.NULL)
+        return null;
       if (code == AggregationMode.CONTAINED)
         return "contained";
       if (code == AggregationMode.REFERENCED)
@@ -554,6 +558,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown ConstraintSeverity code '"+codeString+"'");
         }
     public String toCode(ConstraintSeverity code) {
+      if (code == ConstraintSeverity.NULL)
+        return null;
       if (code == ConstraintSeverity.ERROR)
         return "error";
       if (code == ConstraintSeverity.WARNING)
@@ -713,6 +719,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown DiscriminatorType code '"+codeString+"'");
         }
     public String toCode(DiscriminatorType code) {
+      if (code == DiscriminatorType.NULL)
+        return null;
       if (code == DiscriminatorType.VALUE)
         return "value";
       if (code == DiscriminatorType.EXISTS)
@@ -866,6 +874,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown PropertyRepresentation code '"+codeString+"'");
         }
     public String toCode(PropertyRepresentation code) {
+      if (code == PropertyRepresentation.NULL)
+        return null;
       if (code == PropertyRepresentation.XMLATTR)
         return "xmlAttr";
       if (code == PropertyRepresentation.XMLTEXT)
@@ -989,6 +999,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown ReferenceVersionRules code '"+codeString+"'");
         }
     public String toCode(ReferenceVersionRules code) {
+      if (code == ReferenceVersionRules.NULL)
+        return null;
       if (code == ReferenceVersionRules.EITHER)
         return "either";
       if (code == ReferenceVersionRules.INDEPENDENT)
@@ -1108,6 +1120,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown SlicingRules code '"+codeString+"'");
         }
     public String toCode(SlicingRules code) {
+      if (code == SlicingRules.NULL)
+        return null;
       if (code == SlicingRules.CLOSED)
         return "closed";
       if (code == SlicingRules.OPEN)
@@ -2708,7 +2722,7 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           if (this.targetProfileList == null)
             return false;
           for (CanonicalType v : this.targetProfileList)
-            if (v.getValue().equals(value) || v.getValue().startsWith(value+"|")) // canonical
+            if (value != null && v.getValue() != null && (v.getValue().equals(value) || v.getValue().startsWith(value+"|"))) // canonical; one with no value (only an id or extensions) matches nothing
               return true;
           return false;
         }
@@ -16340,7 +16354,7 @@ public boolean hasTarget() {
 
   public boolean hasCondition(IdType id) {
     for (IdType c : getConditionList()) {
-      if (c.primitiveValue().equals(id.primitiveValue()))
+      if (c.primitiveValue() != null && c.primitiveValue().equals(id.primitiveValue()))
         return true;
     }
     return false;

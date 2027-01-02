@@ -85,7 +85,8 @@ public class Subscription10_30 {
       tgt.setEndpointElement(Uri10_30.convertUri(src.getEndpointElement()));
     if (src.hasPayloadElement())
       tgt.setPayloadElement(String10_30.convertString(src.getPayloadElement()));
-    tgt.addHeader(src.getHeader());
+    if (src.hasHeader())
+      tgt.addHeader(src.getHeader());
     return tgt;
   }
 

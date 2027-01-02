@@ -10,7 +10,6 @@ import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 
@@ -86,7 +85,7 @@ public class GraphQLSchemaGenerator {
     Map<String, StructureDefinition> pl = new HashMap<>();
     Map<String, StructureDefinition> tl = new HashMap<>();
     Map<String, String> existingTypeNames = new HashMap<>();
-    for (StructureDefinition sd : new ContextUtilities(context).allStructures()) {
+    for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(context)) {
       if (sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
         pl.put(sd.getName(), sd);
       }

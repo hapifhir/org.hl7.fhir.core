@@ -108,7 +108,8 @@ public class Coverage40_50 {
       tgt.setRelationship(CodeableConcept40_50.convertCodeableConcept(src.getRelationship()));
     if (src.hasPeriod())
       tgt.setPeriod(Period40_50.convertPeriod(src.getPeriod()));
-    tgt.addPayor(Reference40_50.convertReference(src.getInsurer()));
+    if (src.hasInsurer())
+      tgt.addPayor(Reference40_50.convertReference(src.getInsurer()));
     for (org.hl7.fhir.r5.model.Coverage.ClassComponent t : src.getClass_()) tgt.addClass_(convertClassComponent(t));
     if (src.hasOrder())
       tgt.setOrderElement(PositiveInt40_50.convertPositiveInt(src.getOrderElement()));

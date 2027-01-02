@@ -118,10 +118,10 @@ public class SubscriptionTopic43_50 {
       tgt.setResourceElement(Uri43_50.convertUri(src.getResourceElement()));
     }
     if (src.hasInclude()) {
-      tgt.setInclude(src.getInclude().stream().map(String43_50::convertString).collect(Collectors.toList()));
+      tgt.setInclude(src.getInclude().stream().map(String43_50::convertString).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     }
     if (src.hasRevInclude()) {
-      tgt.setRevInclude(src.getRevInclude().stream().map(String43_50::convertString).collect(Collectors.toList()));
+      tgt.setRevInclude(src.getRevInclude().stream().map(String43_50::convertString).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     }
     return tgt;
   }
@@ -362,10 +362,10 @@ public class SubscriptionTopic43_50 {
       tgt.setResourceElement(Uri43_50.convertUri(src.getResourceElement()));
     }
     if (src.hasInclude()) {
-      tgt.setInclude(src.getInclude().stream().map(String43_50::convertString).collect(Collectors.toList()));
+      tgt.setInclude(src.getInclude().stream().map(String43_50::convertString).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     }
     if (src.hasRevInclude()) {
-      tgt.setRevInclude(src.getRevInclude().stream().map(String43_50::convertString).collect(Collectors.toList()));
+      tgt.setRevInclude(src.getRevInclude().stream().map(String43_50::convertString).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     }
     return tgt;
 

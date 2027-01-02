@@ -22,6 +22,23 @@ import java.util.Set;
  * settings and session), and it throws if the validator wasn't. Implementations written for the current API
  * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
  * doesn't come from a validator
+ * <p>
+ * <b>Threads.</b> The validator has one of these, and every call to validate() calls it, on whatever thread that
+ * call is running. So if the application uses the validator from more than one thread, the implementation MUST be
+ * thread safe: its methods can be called at the same time from different threads, for different calls. What a
+ * method is passed (the application's context object, the path, the element) is what tells the calls apart; an
+ * implementation must not keep anything about "the current call" in its own fields. An application that only
+ * ever validates on one thread doesn't need a thread safe implementation
+ * <p>
+ * Nor may the advice change while validation is running: an advisor that can be reconfigured has to be
+ * configured before the validator is used
+ * <p>
+ * <b>The frame.</b> Each method that the validator calls while it validates has two forms: one that is also passed
+ * the frame of the call it is being made for (an IValidationFrame, after the validator), and the older one without
+ * it. The validator always calls the form with the frame. By default that form just calls the older one, so an
+ * implementation that doesn't need the frame implements the older form and nothing else; one that does need it
+ * overrides the form with the frame. In both, appContext is the object that the application put in the frame
+ * (IValidationFrame.getAppContext()) - never anything of the validator's own
  */
 public interface IValidationPolicyAdvisor {
 
@@ -148,7 +165,8 @@ public interface IValidationPolicyAdvisor {
     Invariants, 
     Bindings,
     AdditionalBindings,
-    StatusCheck
+    StatusCheck, // the status of the definition the element uses (e.g. an extension that is deprecated or withdrawn)
+    Fixed // fixed values and patterns. Note that slice matching uses fixed values and patterns irrespective of this
   }
 
   EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
@@ -162,12 +180,18 @@ public interface IValidationPolicyAdvisor {
     Extensible,
     Current,
     Preferred,
-    Ui
+    Ui,
+    Maximum,
+    Candidate,
+    CurrentExtensible,
+    BestPractice,
+    Open,
+    Starter,
+    Component
   }
 
   public enum CodedContentValidationAction {
     VSCheck,  
-    VSCheckThisCode,
     NotFound, 
     InvalidCode,
     InvalidDisplay,
@@ -196,7 +220,7 @@ public interface IValidationPolicyAdvisor {
    * @param stackPath The current path for the stack. Note that the because of cross-references and FHIRPath conformsTo() statements, the stack can wind through the content unpredictably. 
    * @param definition the definition being validated against (might be useful: ElementDefinition.base.path, ElementDefinition.type, ElementDefinition.binding
    * @param structure The structure definition that contains the element definition being validated against (may be from the base spec, may be from a profile)
-   * @param kind The part of the binding being validated
+   * @param kind The part of the binding being validated: the binding itself, its max value set, or an additional binding (then the purpose says which)
    * @param valueSet The value set for the binding part that's being validated 
    * @param systems A list of canonical URls (including versions if known) of the systems in the instance that's being validated. Note that if a plain code is being validated, then there'll be no known system when this is called (systems will be empty, not null) 
    * @return {@link CodedContentValidationPolicy}
@@ -279,6 +303,147 @@ public interface IValidationPolicyAdvisor {
       IMessagingServices msgServices,
       List<ValidationMessage> messages);
 
+
+  // ------------------------------------------------------------------------------------------
+  // The forms with the frame: these are the ones the validator calls. See the class documentation
+  // ------------------------------------------------------------------------------------------
+
+  /** as policyForReference without the frame, for the call that the frame is for */
+  default ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String path,
+      String url,
+      ReferenceDestinationType destinationType) {
+    return policyForReference(validator, appContext, path, url, destinationType);
+  }
+
+  /** as policyForContained without the frame, for the call that the frame is for */
+  default ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
+                                                        StructureDefinition structure,
+                                                        ElementDefinition element,
+                                                        String containerType,
+                                                        String containerId,
+                                                        Element.SpecialElement containingResourceType,
+                                                        String path,
+                                                        String url) {
+    return policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+  }
+
+  /** as policyForResource without the frame, for the call that the frame is for */
+  default EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition type,
+      String path) {
+    return policyForResource(validator, appContext, type, path);
+  }
+
+  /** as policyForElement without the frame, for the call that the frame is for */
+  default EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure,
+      ElementDefinition element,
+      String path) {
+    return policyForElement(validator, appContext, structure, element, path);
+  }
+
+  /** as policyForCodedContent without the frame, for the call that the frame is for */
+  default EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String stackPath,
+      ElementDefinition definition,
+      StructureDefinition structure,
+      BindingKind kind,
+      AdditionalBindingPurpose purpose,
+      ValueSet valueSet,
+      List<String> systems) {
+    return policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+  }
+
+  /** as policyForSpecialValidation without the frame, for the call that the frame is for */
+  default SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    return policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+  }
+
+  /** as getImpliedProfilesForResource without the frame, for the call that the frame is for */
+  default List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String stackPath,
+      ElementDefinition definition,
+      StructureDefinition structure,
+      Element resource,
+      boolean valid,
+      IMessagingServices msgServices,
+      List<ValidationMessage> messages) {
+    return getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+  }
+
+  /**
+   * Whether to try validating a reference, and if so, how much validation to apply. As the form without the
+   * profile, but the validator also says which element in which profile the reference is being validated against,
+   * and it asks about every reference: the ones to contained resources and to other resources in what is being
+   * validated as well as the ones that point outside it.
+   *
+   * By default, references to contained resources and to other resources in what is being validated are fully
+   * validated (CHECK_VALID), and the form without the profile decides the others.
+   *
+   * @param structure the profile the reference is being validated against (may be the base definition of a resource). Null if not known
+   * @param element the element in the profile. Null if not known
+   * @param path Path that led us to this reference.
+   * @param url the reference itself
+   * @param destinationType where the reference points
+   */
+  default ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure,
+      ElementDefinition element,
+      String path,
+      String url,
+      ReferenceDestinationType destinationType) {
+    if (destinationType == ReferenceDestinationType.CONTAINED || destinationType == ReferenceDestinationType.INTERNAL) {
+      return ReferenceValidationPolicy.CHECK_VALID;
+    } else {
+      return policyForReference(validator, frame, appContext, path, url, destinationType);
+    }
+  }
+
+  /**
+   * Whether to validate a resource that is inside another resource. As the form without the resource, but the
+   * validator also provides the resource itself, so that the decision can depend on its type, its id or its content
+   *
+   * @param resource the contained resource (as an element model)
+   */
+  default ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
+                                                        StructureDefinition structure,
+                                                        ElementDefinition element,
+                                                        String containerType,
+                                                        String containerId,
+                                                        Element.SpecialElement containingResourceType,
+                                                        Element resource,
+                                                        String path,
+                                                        String url) {
+    return policyForContained(validator, frame, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+  }
+
+  public enum InvariantValidationAction {
+    CHECK,   // evaluate the invariant, and report a failure at the severity the invariant has
+    WARNING, // evaluate the invariant, but report a failure as a warning if the invariant makes it an error
+    SKIP     // don't evaluate the invariant
+  }
+
+  /**
+   * Called before the validator evaluates an invariant on an element
+   *
+   * @param structure the profile that is being validated against (may be the base definition of a resource)
+   * @param element the element in the profile that the invariant is on
+   * @param path the path of the element the invariant is evaluated on
+   * @param key the key of the invariant (ElementDefinition.constraint.key)
+   * @return whether to evaluate the invariant, and how to report it if it fails
+   */
+  default InvariantValidationAction policyForInvariant(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure,
+      ElementDefinition element,
+      String path,
+      String key) {
+    return InvariantValidationAction.CHECK;
+  }
 
   /**
    * A few validator messages include date/time values that are relative to the current date/time. This method controls whether these values are shown

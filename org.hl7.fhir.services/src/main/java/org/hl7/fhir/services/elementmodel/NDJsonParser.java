@@ -59,7 +59,10 @@ public class NDJsonParser extends ParserBase {
   }
   
   private ValidatedFragment processLine(int lineCount, String line) throws FHIRException, IOException {
-    List<ValidatedFragment> list = new JsonParser(context).parse(new ByteArrayInputStream(line.getBytes(StandardCharsets.UTF_8)), lineCount);
+    JsonParser jp = new JsonParser(context);
+    // the lines are checked as the content of a JSON file is: without this, unknown and repeated properties are not reported
+    jp.setupValidation(policy);
+    List<ValidatedFragment> list = jp.parse(new ByteArrayInputStream(line.getBytes(StandardCharsets.UTF_8)), lineCount);
     return list.get(0);
   }
 

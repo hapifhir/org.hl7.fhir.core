@@ -21,7 +21,7 @@ import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.MarkdownType;
 import org.hl7.fhir.r4b.model.StringType;
-import org.hl7.fhir.r5.model.CodeType;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
 import org.hl7.fhir.r5.model.UsageContext;
@@ -34,7 +34,7 @@ public class ElementDefinition43_50 {
     org.hl7.fhir.r5.model.ElementDefinition tgt = new org.hl7.fhir.r5.model.ElementDefinition();
     BackboneElement43_50.copyBackboneElement(src, tgt, VersionConvertorConstants.EXT_MUST_VALUE, VersionConvertorConstants.EXT_VALUE_ALT);
     if (src.hasPath()) tgt.setPathElement(String43_50.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition43_50::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition43_50::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String43_50.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
       tgt.setSliceIsConstrainingElement(Boolean43_50.convertBoolean(src.getSliceIsConstrainingElement()));
@@ -96,7 +96,7 @@ public class ElementDefinition43_50 {
     org.hl7.fhir.r4b.model.ElementDefinition tgt = new org.hl7.fhir.r4b.model.ElementDefinition();
     BackboneElement43_50.copyBackboneElement(src, tgt);
     if (src.hasPath()) tgt.setPathElement(String43_50.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition43_50::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition43_50::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String43_50.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
       tgt.setSliceIsConstrainingElement(Boolean43_50.convertBoolean(src.getSliceIsConstrainingElement()));
@@ -397,7 +397,7 @@ public class ElementDefinition43_50 {
       tgt.getProfile().add(Canonical43_50.convertCanonical(t));
     for (org.hl7.fhir.r4b.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfile().add(Canonical43_50.convertCanonical(t));
-    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition43_50::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition43_50::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(convertReferenceVersionRules(src.getVersioningElement()));
     return tgt;
   }
@@ -411,7 +411,7 @@ public class ElementDefinition43_50 {
       tgt.getProfile().add(Canonical43_50.convertCanonical(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfile().add(Canonical43_50.convertCanonical(t));
-    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition43_50::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregation(src.getAggregation().stream().map(ElementDefinition43_50::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(convertReferenceVersionRules(src.getVersioningElement()));
     return tgt;
   }
@@ -617,11 +617,14 @@ public class ElementDefinition43_50 {
     if (src == null) return null;
     org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent tgt = new org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent();
     ConversionContext43_50.INSTANCE.getVersionConvertor_43_50().copyElement(src, tgt, 
-        VersionConvertorConstants.EXT_ADDITIONAL_BINDING);
+        VersionConvertorConstants.EXT_ADDITIONAL_BINDING, ExtensionDefinitions.EXT_BINDING_ADDITIONAL);
     if (src.hasStrength()) tgt.setStrengthElement(Enumerations43_50.convertBindingStrength(src.getStrengthElement()));
     if (src.hasDescription()) tgt.setDescriptionElement(String43_50.convertStringToMarkdown(src.getDescriptionElement()));
     if (src.hasValueSet()) tgt.setValueSetElement(Canonical43_50.convertCanonical(src.getValueSetElement()));
     for (org.hl7.fhir.r4b.model.Extension ext : src.getExtensionsByUrl(VersionConvertorConstants.EXT_ADDITIONAL_BINDING)) {
+      tgt.addAdditional(convertAdditional(ext));
+    }
+    for (org.hl7.fhir.r4b.model.Extension ext : src.getExtensionsByUrl(ExtensionDefinitions.EXT_BINDING_ADDITIONAL)) {
       tgt.addAdditional(convertAdditional(ext));
     }
     return tgt;
@@ -669,9 +672,10 @@ public class ElementDefinition43_50 {
   private static Extension convertAdditional(ElementDefinitionBindingAdditionalComponent src) {
     if (src == null) return null;
     Extension tgt = new Extension();
+    tgt.setUrl(ExtensionDefinitions.EXT_BINDING_ADDITIONAL); // as conv40_50 and conv43_N write it; both urls are read
     ConversionContext43_50.INSTANCE.getVersionConvertor_43_50().copyElement(src, tgt);
     if (src.hasPurpose()) {
-      tgt.addExtension(new Extension("purpose", new CodeType(src.getPurposeElement().primitiveValue())));
+      tgt.addExtension(new Extension("purpose", new org.hl7.fhir.r4b.model.CodeType(src.getPurposeElement().primitiveValue())));
     }
     if (src.hasValueSet()) {
       tgt.addExtension(new Extension("valueSet", Canonical43_50.convertCanonical(src.getValueSetElement())));

@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities.npm;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Assertions;
@@ -205,6 +206,22 @@ public class FilesystemPackageManagerTests {
     assertThat(exception.getMessage()).contains("Package cache timed out waiting for lock");
     assertThat(exception.getCause().getMessage()).contains("Timeout waiting for lock file deletion");
     lockThread.join();
+  }
+
+  @Test
+  void testNoVersionIsTheLatestVersionInTheCacheNotTheLastInTextOrder() throws IOException {
+    String pcmPath = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-latestVersionTest")).getAbsolutePath();
+    final FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().withCacheFolder(pcmPath).build();
+    // the folder a package is found in says what version it is asked for as: copies of the one package, as three versions
+    pcm.addPackageToCache("example.fhir.uv.myig", "1.2.3", this.getClass().getResourceAsStream("/npm/dummy-package.tgz"), "https://packages.fhir.org/example.fhir.uv.myig/1.2.3");
+    File added = ManagedFileAccess.file(pcmPath, "example.fhir.uv.myig#1.2.3");
+    for (String version : new String[] { "9.0.0", "10.0.0" }) {
+      FileUtilities.copyDirectory(added.getAbsolutePath(), ManagedFileAccess.file(pcmPath, "example.fhir.uv.myig#" + version).getAbsolutePath(), null);
+    }
+
+    NpmPackage npmPackage = pcm.loadPackageFromCacheOnly("example.fhir.uv.myig", null);
+    assertThat(npmPackage.getPath()).endsWith("example.fhir.uv.myig#10.0.0");
+    assertThat(pcm.loadPackageFromCacheOnly("example.fhir.uv.myig", "9.0.0").getPath()).endsWith("example.fhir.uv.myig#9.0.0");
   }
 
   @Test

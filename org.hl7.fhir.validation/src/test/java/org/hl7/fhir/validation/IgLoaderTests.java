@@ -82,6 +82,20 @@ public class IgLoaderTests {
     Mockito.verify(igLoader, times(1)).loadResourceByVersion(expectedFhirVersion, dummyBytes, dummyKey);
   }
 
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({ "R4,4.0.1", "4.0,4.0", "4.0.1,4.0.1", "R4B,4.3.0", "4.3,4.3", "4.3.0,4.3.0", "4.1,4.1", "4.1.0,4.1.0", "R5,5.0.0" })
+  public void testStatedVersionIsAccepted(String stated, String expected) {
+    IgLoader.SourceWithFHIRVersion src = new IgLoader.SourceWithFHIRVersion("[" + stated + "]" + DUMMY_PATH);
+    assertEquals(expected, src.getFhirVersion());
+    assertEquals(DUMMY_PATH, src.getSource());
+  }
+
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = { "0.1.2", "4.2", "4.4", "7.0" })
+  public void testStatedVersionIsRefused(String stated) {
+    assertThrows(FHIRException.class, () -> new IgLoader.SourceWithFHIRVersion("[" + stated + "]" + DUMMY_PATH));
+  }
+
   @Test
   public void testFailIfInvalidFHIRVersion() throws IOException {
     IgLoader igLoader = Mockito.spy(new IgLoader(

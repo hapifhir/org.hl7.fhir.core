@@ -164,7 +164,6 @@ class ResourcesByUrlTests {
     context.cacheResource(a1);
     context.cacheResource(a2);
 
-    assertSame(a2, context.fetchResourceById("ActivityDefinition", "x"));
     assertSame(a2, fetch(context, URL_A));
     assertSame(a1, fetch(context, URL_A + "|1.0.0"));
     assertEquals(List.of(a2, a1), versions(context, URL_A));
@@ -183,13 +182,12 @@ class ResourcesByUrlTests {
   }
 
   @Test
-  void entryReplacedUnderItsIdIsStillFoundByItsUrl() {
+  void entriesWithTheSameIdAndDifferentUrlsAreBothFound() {
     ActivityDefinition a = ad("x", URL_A, "1.0.0");
     ActivityDefinition b = ad("x", URL_B, "1.0.0");
     context.cacheResource(a);
     context.cacheResource(b);
 
-    assertSame(b, context.fetchResourceById("ActivityDefinition", "x"));
     assertSame(a, fetch(context, URL_A));
     assertSame(b, fetch(context, URL_B));
   }
@@ -257,12 +255,9 @@ class ResourcesByUrlTests {
 
     assertNull(fetch(copy, URL_A));
     assertSame(b, fetch(copy, URL_B));
-    assertSame(b, copy.fetchResourceById("ActivityDefinition", "b"));
 
     assertSame(a, fetch(context, URL_A));
-    assertSame(a, context.fetchResourceById("ActivityDefinition", "a"));
     assertNull(fetch(context, URL_B));
-    assertNull(context.fetchResourceById("ActivityDefinition", "b"));
   }
 
   @Test

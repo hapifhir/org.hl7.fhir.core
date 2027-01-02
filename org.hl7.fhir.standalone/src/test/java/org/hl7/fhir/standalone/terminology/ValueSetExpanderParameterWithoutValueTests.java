@@ -67,12 +67,6 @@ class ValueSetExpanderParameterWithoutValueTests {
     return c;
   }
 
-  private static Parameters includeAlternateCodes() {
-    Parameters params = new Parameters();
-    params.addParameter("includeAlternateCodes", true);
-    return params;
-  }
-
   private static ValueSetExpansionOutcome expand(SimpleWorkerContext context, ValueSet vs, Parameters params) {
     TerminologyOperationContext opContext = new TerminologyOperationContext(context, ValidationOptions.defaults(), "test");
     return new ValueSetExpander(context, opContext).expand(vs, params);
@@ -81,20 +75,6 @@ class ValueSetExpanderParameterWithoutValueTests {
   private static void assertExpandedLocalCode(ValueSetExpansionOutcome outcome) {
     assertTrue(outcome.isOk(), outcome.getError());
     assertEquals("a", outcome.getValueset().getExpansion().getContainsFirstRep().getCode());
-  }
-
-  /** A concept of a local code system has an alternateCode property without a value. */
-  @Test
-  void alternateCodeWithoutValueInCodeSystem() throws IOException {
-    SimpleWorkerContext context = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
-    CodeSystem cs = new CodeSystem();
-    cs.setUrl(LOCAL);
-    cs.setStatus(PublicationStatus.ACTIVE);
-    cs.setContent(CodeSystemContentMode.COMPLETE);
-    cs.addConcept().setCode("a").addProperty().setCode("alternateCode");
-    context.cacheResource(cs);
-
-    assertExpandedLocalCode(expand(context, valueSet(LOCAL), includeAlternateCodes()));
   }
 
   /** system-version, force-system-version and check-system-version parameters without a value. */
@@ -151,8 +131,7 @@ class ValueSetExpanderParameterWithoutValueTests {
   }
 
   /**
-   * The server's expansion of an include has displayLanguage and used-valueset parameters without a value, and a
-   * concept with an alternateCode property without a value.
+   * The server's expansion of an include has displayLanguage and used-valueset parameters without a value.
    */
   @Test
   void serverExpansionWithParametersWithoutValue() throws IOException {
@@ -161,11 +140,10 @@ class ValueSetExpanderParameterWithoutValueTests {
     server.getExpansion().addParameter().setName("displayLanguage");
     server.getExpansion().addParameter().setName("used-valueset");
     ValueSetExpansionContainsComponent x = server.getExpansion().addContains().setSystem(REMOTE).setCode("x");
-    x.addProperty().setCode("alternateCode");
     doReturn(new ValueSetExpansionOutcome(server)).when(context)
         .expandVS(any(TerminologyOperationDetails.class), any(ConceptSetComponent.class), anyBoolean(), anyBoolean());
 
-    ValueSetExpansionOutcome outcome = expand(context, valueSet(REMOTE), includeAlternateCodes());
+    ValueSetExpansionOutcome outcome = expand(context, valueSet(REMOTE), new Parameters());
 
     assertTrue(outcome.isOk(), outcome.getError());
     assertEquals("x", outcome.getValueset().getExpansion().getContainsFirstRep().getCode());

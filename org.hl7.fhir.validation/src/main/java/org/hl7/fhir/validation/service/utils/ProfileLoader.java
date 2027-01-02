@@ -25,12 +25,15 @@ public class ProfileLoader {
   }
 
   private static byte[] loadProfileFromUrl(String src) throws FHIRException {
+    String url = src + "?nocache=" + System.currentTimeMillis();
     try {
-      HTTPResult res = ManagedWebAccess.get(Arrays.asList("web"), src + "?nocache=" + System.currentTimeMillis());
+      HTTPResult res = ManagedWebAccess.get(Arrays.asList("web"), url);
       res.checkThrowException();
       return res.getContent();
     } catch (Exception e) {
-      throw new FHIRException("Unable to find definitions at URL '" + src + "': " + e.getMessage(), e);
+      // the message is about the URL the user gave: the cache-busting parameter has the time in it, so it's different for every run
+      String msg = e.getMessage() == null ? null : e.getMessage().replace(url, src);
+      throw new FHIRException("Unable to find definitions at URL '" + src + "': " + msg, e);
     }
   }
 

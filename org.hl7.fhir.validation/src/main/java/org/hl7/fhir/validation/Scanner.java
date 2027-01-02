@@ -9,14 +9,13 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -90,7 +89,7 @@ public class Scanner {
       try {
         log.info("Validate " + ref);
         messages.clear();
-        e = getValidator().validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
+        e = getValidator().validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
         res.add(new ScanOutputItem(ref.getRef(), null, null, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
       } catch (Exception ex) {
         res.add(new ScanOutputItem(ref.getRef(), null, null, exceptionToOutcome(ex)));
@@ -102,14 +101,14 @@ public class Scanner {
           log.info("Check Guide " + ig.getUrl());
           String canonical = ig.getUrl().contains("/Impl") ? ig.getUrl().substring(0, ig.getUrl().indexOf("/Impl")) : ig.getUrl();
           Set<String> done = new HashSet<>();
-          for (StructureDefinition sd : new ContextUtilities(getContext()).allStructures()) {
+          for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(getContext())) {
             if (!done.contains(sd.getUrl())) {
               done.add(sd.getUrl());
               if (sd.getUrl().startsWith(canonical) && rt.equals(sd.getType())) {
                 try {
                   log.info("Validate " + ref + " against " + sd.getUrl());
                   messages.clear();
-                  validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
+                  validator.validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
                 } catch (Exception ex) {
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, exceptionToOutcome(ex)));
@@ -250,7 +249,7 @@ public class Scanner {
   protected void generateScanOutputItem(ScanOutputItem item, String filename) throws IOException, FHIRException, EOperationOutcome {
     RenderingContext rc = new RenderingContext(getContext(), new RendererFactory(), null, null, "http://hl7.org/fhir", "", null, RenderingContext.ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
     rc.setNoSlowLookup(true);
-    new RendererFactory().factory(item.getOutcome(), rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), item.getOutcome()));
+    new RendererFactory().factory(item.getOutcome(), rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), item.getOutcome()));
     String s = new XhtmlComposer(XhtmlComposer.HTML).compose(item.getOutcome().getText().getDiv());
 
     String title = item.getTitle();
@@ -304,7 +303,7 @@ public class Scanner {
     op.addIssue().setCode(OperationOutcome.IssueType.EXCEPTION).setSeverity(OperationOutcome.IssueSeverity.FATAL).getDetails().setText(ex.getMessage());
     ExtensionUtilities.addStringExtension(op, ExtensionDefinitions.EXT_VALIDATOR_VERSION, ValidatorUtils.getValidatorVersionDescription());
     RenderingContext rc = new RenderingContext(getContext(), new RendererFactory(), null, null, "http://hl7.org/fhir", "", null, RenderingContext.ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
-    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), op));
+    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), op));
     return op;
   }
 

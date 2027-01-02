@@ -112,6 +112,7 @@ public class TerminologyOperationContext {
      int i = 0;
      for (String s : notes) {
        log.error(s);
+       i++;
        if (i == 100) {
          log.error("more...");
          break; // no point dumping more

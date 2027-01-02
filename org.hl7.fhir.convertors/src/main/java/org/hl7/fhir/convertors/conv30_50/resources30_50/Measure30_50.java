@@ -241,6 +241,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.dstu3.model.Measure.MeasureGroupComponent tgt = new org.hl7.fhir.dstu3.model.Measure.MeasureGroupComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasCode() && src.getCode().hasCoding())
       tgt.setIdentifier(new org.hl7.fhir.dstu3.model.Identifier().setValue(src.getCode().getCodingFirstRep().getCode()));
     if (src.hasDescription())
@@ -256,6 +257,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Measure.MeasureGroupComponent tgt = new org.hl7.fhir.r5.model.Measure.MeasureGroupComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasIdentifier())
       tgt.setCode(new org.hl7.fhir.r5.model.CodeableConcept().addCoding(new org.hl7.fhir.r5.model.Coding().setCode(src.getIdentifier().getValue())));
     if (src.hasDescription())
@@ -271,6 +273,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.dstu3.model.Measure.MeasureGroupPopulationComponent tgt = new org.hl7.fhir.dstu3.model.Measure.MeasureGroupPopulationComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(CodeableConcept30_50.convertCodeableConcept(src.getCode()));
     if (src.hasDescription())
@@ -287,6 +290,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Measure.MeasureGroupPopulationComponent tgt = new org.hl7.fhir.r5.model.Measure.MeasureGroupPopulationComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasCode())
       tgt.setCode(CodeableConcept30_50.convertCodeableConcept(src.getCode()));
     if (src.hasDescription())
@@ -306,6 +310,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.r5.model.Measure.MeasureGroupStratifierComponent tgt = new org.hl7.fhir.r5.model.Measure.MeasureGroupStratifierComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasIdentifier())
       tgt.setCode(new org.hl7.fhir.r5.model.CodeableConcept().addCoding(new org.hl7.fhir.r5.model.Coding().setCode(src.getIdentifier().getValue())));
     if (src.hasCriteria())
@@ -317,6 +322,7 @@ public class Measure30_50 {
     if (src == null)
       return null;
     org.hl7.fhir.dstu3.model.Measure.MeasureGroupStratifierComponent tgt = new org.hl7.fhir.dstu3.model.Measure.MeasureGroupStratifierComponent();
+    ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyBackboneElement(src, tgt);
     if (src.hasCode() && src.getCode().hasCoding())
       tgt.setIdentifier(new org.hl7.fhir.dstu3.model.Identifier().setValue(src.getCode().getCodingFirstRep().getCode()));
     if (src.hasCriteria() && src.getCriteria().hasExpression())

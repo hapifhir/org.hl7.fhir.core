@@ -51,7 +51,8 @@ public class ImplementationGuide50_N {
     if (src.hasLicense())
       tgt.setLicenseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getLicenseElement(), convertSPDXLicense(src.getLicenseElement()), "ImplementationGuide", "license"));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.FHIRVersion> t : src.getFhirVersion())
-      tgt.getFhirVersionList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
+      if (!t.isEmpty())
+        tgt.getFhirVersionList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     for (org.hl7.fhir.r5.model.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOn())
       tgt.getDependsOnList().add(convertImplementationGuideDependsOnComponent(t));
     for (org.hl7.fhir.r5.model.ImplementationGuide.ImplementationGuideGlobalComponent t : src.getGlobal())
@@ -106,7 +107,8 @@ public class ImplementationGuide50_N {
     if (src.hasLicense())
       tgt.setLicenseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getLicenseElement(), convertSPDXLicense(src.getLicenseElement()), "ImplementationGuide", "license"));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.FHIRVersion> t : src.getFhirVersionList())
-      tgt.getFhirVersion().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
+      if (!t.isEmpty())
+        tgt.getFhirVersion().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     for (org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOnList())
       tgt.getDependsOn().add(convertImplementationGuideDependsOnComponent(t));
     for (org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideGlobalComponent t : src.getGlobalList())
@@ -242,7 +244,8 @@ public class ImplementationGuide50_N {
     if (src.hasReference())
       tgt.setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReference()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.FHIRVersion> t : src.getFhirVersion())
-      tgt.getFhirVersionList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
+      if (!t.isEmpty())
+        tgt.getFhirVersionList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasDescription())
@@ -264,7 +267,8 @@ public class ImplementationGuide50_N {
     if (src.hasReference())
       tgt.setReference(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getReference()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.FHIRVersion> t : src.getFhirVersionList())
-      tgt.getFhirVersion().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
+      if (!t.isEmpty())
+        tgt.getFhirVersion().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRVersion(t));
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasDescription())

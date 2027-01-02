@@ -287,7 +287,8 @@ public class MeasureReport43_N {
       return null;
     org.hl7.fhir.r4b.model.MeasureReport.MeasureReportGroupStratifierComponent tgt = new org.hl7.fhir.r4b.model.MeasureReport.MeasureReportGroupStratifierComponent();
     ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().copyBackboneElement(src, tgt);
-    tgt.addCode(CodeableConcept43_N.convertCodeableConcept(src.getCode()));
+    if (src.hasCode())
+      tgt.addCode(CodeableConcept43_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.model.core.MeasureReport.StratifierGroupComponent t : src.getStratumList())
       tgt.addStratum(convertStratifierGroupComponent(t));
     return tgt;

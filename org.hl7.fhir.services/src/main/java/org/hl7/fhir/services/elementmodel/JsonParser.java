@@ -15,14 +15,15 @@ import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.json.model.*;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 import org.hl7.fhir.utilities.*;
-import org.hl7.fhir.utilities.json.model.*;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -117,7 +118,7 @@ public class JsonParser extends ParserBase {
       nEd.addType().setCode(type);
       nEd.setMax(obj.getProperties().get(0).getValue().isJsonArray() ? "*" : "1"); 
     }
-    Element result = new Element(type, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities())).setFormat(FhirFormat.JSON);
+    Element result = new Element(type, new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.JSON);
     result.setPath(type);
     checkObject(focusFragment.getErrors(), obj, result, path);
     result.setType(type);
@@ -144,6 +145,10 @@ public class JsonParser extends ParserBase {
     JsonObject obj = null;
     
     if (policy == ValidationPolicy.EVERYTHING) {
+      // bytes that aren't UTF-8 were read as U+FFFD, so that's the only case to look at more closely (it's valid content too)
+      if (source.indexOf('\uFFFD') > -1 && !isUtf8(content)) {
+        logError(focusFragment.getErrors(), ValidationMessage.NO_RULE_DATE, -1, -1, null, IssueType.INVALID, context.formatMessage(I18nConstants.JSON_ENCODING_INVALID), IssueSeverity.ERROR);
+      }
       try {
         obj = org.hl7.fhir.utilities.json.parser.JsonParser.parseObject(source, true, true, line); 
       } catch (Exception e) {
@@ -160,6 +165,15 @@ public class JsonParser extends ParserBase {
     res.add(focusFragment);
 
     return res;
+  }
+
+  private boolean isUtf8(byte[] content) {
+    try {
+      StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(content));
+      return true;
+    } catch (java.nio.charset.CharacterCodingException e) {
+      return false;
+    }
   }
 
   public Element parse(List<ValidationMessage> errors, JsonObject object) throws FHIRException {
@@ -217,7 +231,12 @@ public class JsonParser extends ParserBase {
       name = sd.getType();
       path = statedPath == null ? sd.getTypeTail() : statedPath;
     }
-    baseElement = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities())).setFormat(FhirFormat.JSON);
+    if (!sd.hasSnapshot()) {
+      // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(object), col(object), path, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
+      return null;
+    }
+    baseElement = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.JSON);
     baseElement.setResourceDefinition(object.asString("resourceDefinition"));
     checkObject(errors, object, baseElement, path);
     baseElement.markLocation(line(object), col(object));
@@ -278,11 +297,14 @@ public class JsonParser extends ParserBase {
     if (policy != ValidationPolicy.NONE) {
       for (JsonProperty e : children) {
         if (hasResourceType && Utilities.existsInList(e.getName(),"resourceType","resourceDefinition")) {
-          // nothing
+          // not an element, so nothing to do - but if the name is repeated, only the last one is used
+          if (hasLaterPropertyWithName(e, children)) {
+            logError(errors, "2022-11-26", line(e.getValue()), col(e.getValue()), path, IssueType.INVALID, context.formatMessage(I18nConstants.DUPLICATE_JSON_PROPERTY_KEY, e.getName()), IssueSeverity.ERROR);
+          }
         } else if (e.getTag() == 0) {
-          StructureDefinition sd = element.getProperty().isLogical() ? getContextUtilities().fetchByJsonName(e.getName()) : null;
+          StructureDefinition sd = element.getProperty().isLogical() ? StructureDefinitionUtilities.fetchByJsonName(context, e.getName()) : null;
           if (sd != null) {
-            Property property = new Property(context, sd.getSnapshot().getElementFirstRep(), sd, element.getProperty().getUtils(), element.getProperty().getContextUtils());
+            Property property = new Property(context, sd.getSnapshot().getElementFirstRep(), sd);
             parseChildItem(errors, path, children, element, property);
           } else if ("fhir_comments".equals(e.getName()) && (VersionUtilities.isR2BVer(context.getFHIRVersion()) || VersionUtilities.isR2Ver(context.getFHIRVersion()))) {
             if (!e.getValue().isJsonArray()) {
@@ -307,6 +329,18 @@ public class JsonParser extends ParserBase {
         }
       }
     }    
+  }
+
+  private boolean hasLaterPropertyWithName(JsonProperty property, List<JsonProperty> children) {
+    boolean found = false;
+    for (JsonProperty p : children) {
+      if (p == property) {
+        found = true;
+      } else if (found && property.getName().equals(p.getName())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private JsonProperty getFoundJsonPropertyByName(String name, List<JsonProperty> children) {
@@ -354,14 +388,15 @@ public class JsonParser extends ParserBase {
           if (type == null) {
             logError(errors, ValidationMessage.NO_RULE_DATE, line(je), col(je), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE, describeType(je), property.getName(), property.typeSummary()), IssueSeverity.ERROR);
           } else if (property.hasType(type)) {
-            Property np = new Property(property.getContext(), property.getDefinition(), property.getStructure(), property.getUtils(), property.getContextUtils(), type);
+            Property np = new Property(property.getContext(), property.getDefinition(), property.getStructure(), type);
             parseChildPrimitive(errors, jp, getJsonPropertyByName(property.getUnderscoreJsonName(), children), context, np, path, property.getName(), false);
           } else {
             logError(errors, ValidationMessage.NO_RULE_DATE, line(je), col(je), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE_WRONG, describeType(je), property.getName(), type, property.typeSummary()), IssueSeverity.ERROR);
           }
         }
       } else { 
-        String baseName = property.getJsonName().substring(0, property.getName().length()-3);
+        // (a choice that isn't named [x] is an error in the definition; here, the name is used as it is)
+        String baseName = property.getName().endsWith("[x]") ? property.getJsonName().substring(0, property.getName().length()-3) : property.getJsonName();
         // look for the type names, not just the base name: valueSet is not value[x] (#2771)
         for (TypeRefComponent type : property.getDefinition().getTypeList()) {
           String eName = baseName + Utilities.capitalize(type.getWorkingCode());
@@ -483,10 +518,10 @@ public class JsonParser extends ParserBase {
               if (type == null) {
                 logError(errors, ValidationMessage.NO_RULE_DATE, line(pv.getValue()), col(pv.getValue()), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE, describeType(pv.getValue()), propV.getName(), propV.typeSummary()), IssueSeverity.ERROR);
               } else if (propV.hasType(type)) {
-                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getUtils(), propV.getContextUtils(), type);
+                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), type);
                 ok = true;
               } else if (propV.getDefinition().getTypeList().size() == 1 && propV.typeIsConsistent(type)) {
-                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getUtils(), propV.getContextUtils(), propV.getType());
+                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getType());
                 ok = true;
               } else {
                 logError(errors, ValidationMessage.NO_RULE_DATE, line(pv.getValue()), col(pv.getValue()), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE_WRONG, describeType(pv.getValue()), propV.getName(), type, propV.typeSummary()), IssueSeverity.ERROR);
@@ -530,7 +565,14 @@ public class JsonParser extends ParserBase {
       String type = null;
       String cond = null;
       for (StringPair sp : property.getTypeSpecifiers()) {
-        if (fpe.evaluateToBoolean(null, baseElement, baseElement, element, fpe.parse(sp.getName()))) {
+        boolean matches = false;
+        try {
+          matches = fpe.evaluateToBoolean(null, baseElement, baseElement, element, fpe.parse(sp.getName()));
+        } catch (FHIRException ex) {
+          // the condition can't be evaluated. That's an error in the definition, which is reported here, and this type specifier doesn't match
+          logError(errors, ValidationMessage.NO_RULE_DATE, line(e), col(e), npath, IssueType.INVALID, context.formatMessage(I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, sp.getName(), property.getStructure().getVersionedUrl(), property.getDefinition().getPath(), ex.getMessage()), IssueSeverity.ERROR);
+        }
+        if (matches) {
           type = sp.getValue();
           cond = sp.getName();
           break;
@@ -648,10 +690,10 @@ public class JsonParser extends ParserBase {
             } else if (m == null && f == null) {
               if (arrC(arr1) < arrC(arr2)) { // either can be absent (#2806)
                 logError(errors, "2026-05-18", line(arr2), col(arr2), path+"."+name, IssueType.INVALID,
-                  context.formatMessage(I18nConstants.JSON_PROPERTY_INVALID_ARRAY, i), IssueSeverity.ERROR);
+                  context.formatMessage(I18nConstants.JSON_PROPERTY_INVALID_ARRAY, name, Integer.toString(i)), IssueSeverity.ERROR);
               } else {
                 logError(errors, "2026-05-18", line(arr1), col(arr1), path + "." + name, IssueType.INVALID,
-                  context.formatMessage(I18nConstants.JSON_PROPERTY_INVALID_ARRAY, i), IssueSeverity.ERROR);
+                  context.formatMessage(I18nConstants.JSON_PROPERTY_INVALID_ARRAY, name, Integer.toString(i)), IssueSeverity.ERROR);
               }
 
             } else {
@@ -743,8 +785,11 @@ public class JsonParser extends ParserBase {
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, ProfileUtilities.sdNs(name, null), VersionResolutionRules.defaultRule());
       if (sd == null) {
         logError(errors, ValidationMessage.NO_RULE_DATE, line(res), col(res), npath, IssueType.INVALID, context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, name), IssueSeverity.FATAL);			    
+      } else if (!sd.hasSnapshot()) {
+        // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+        logError(errors, ValidationMessage.NO_RULE_DATE, line(res), col(res), npath, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
       } else {
-        parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities()), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
+        parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
         parent.setType(name);
         parseChildren(errors, npath, res, parent, true, null);
       }

@@ -156,6 +156,8 @@ public class TestScript extends CanonicalResource {
         throw new FHIRException("Unknown AssertionDirectionTypeValueSet code '"+codeString+"'");
         }
     public String toCode(AssertionDirectionTypeValueSet code) {
+      if (code == AssertionDirectionTypeValueSet.NULL)
+        return null;
       if (code == AssertionDirectionTypeValueSet.RESPONSE)
         return "response";
       if (code == AssertionDirectionTypeValueSet.REQUEST)
@@ -287,6 +289,8 @@ public class TestScript extends CanonicalResource {
         throw new FHIRException("Unknown AssertionManualCompletionTypeValueSet code '"+codeString+"'");
         }
     public String toCode(AssertionManualCompletionTypeValueSet code) {
+      if (code == AssertionManualCompletionTypeValueSet.NULL)
+        return null;
       if (code == AssertionManualCompletionTypeValueSet.FAIL)
         return "fail";
       if (code == AssertionManualCompletionTypeValueSet.PASS)
@@ -534,6 +538,8 @@ public class TestScript extends CanonicalResource {
         throw new FHIRException("Unknown AssertionOperatorTypeValueSet code '"+codeString+"'");
         }
     public String toCode(AssertionOperatorTypeValueSet code) {
+      if (code == AssertionOperatorTypeValueSet.NULL)
+        return null;
       if (code == AssertionOperatorTypeValueSet.EQUALS)
         return "equals";
       if (code == AssertionOperatorTypeValueSet.NOTEQUALS)
@@ -1245,6 +1251,8 @@ public class TestScript extends CanonicalResource {
         throw new FHIRException("Unknown AssertionResponseTypesValueSet code '"+codeString+"'");
         }
     public String toCode(AssertionResponseTypesValueSet code) {
+      if (code == AssertionResponseTypesValueSet.NULL)
+        return null;
       if (code == AssertionResponseTypesValueSet.CONTINUE)
         return "continue";
       if (code == AssertionResponseTypesValueSet.SWITCHINGPROTOCOLS)
@@ -1502,6 +1510,8 @@ public class TestScript extends CanonicalResource {
         throw new FHIRException("Unknown TestScriptRequestMethodCodeValueSet code '"+codeString+"'");
         }
     public String toCode(TestScriptRequestMethodCodeValueSet code) {
+      if (code == TestScriptRequestMethodCodeValueSet.NULL)
+        return null;
       if (code == TestScriptRequestMethodCodeValueSet.DELETE)
         return "delete";
       if (code == TestScriptRequestMethodCodeValueSet.GET)

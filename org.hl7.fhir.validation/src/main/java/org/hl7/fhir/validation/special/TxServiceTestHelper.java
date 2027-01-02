@@ -124,11 +124,7 @@ public class TxServiceTestHelper {
           newParameters.getParameterList().add(pp);
         }
       }
-      newParameters.clearParameters("includeAlternateCodes");
       for (Parameters.ParametersParameterComponent pp : p.getParameterList()) {
-        if ("includeAlternateCodes".equals(pp.getName())) {
-          newParameters.addParameter(pp.copy(Base.COPY_NOTHING));
-        }
         if ("useSupplement".equals(pp.getName())) {
           newParameters.addParameter(pp.copy(Base.COPY_NOTHING));
         }

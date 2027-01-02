@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.UnknownHostException;
+import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -322,7 +323,13 @@ public class SHLParser extends ParserBase {
               IssueType.STRUCTURE, "key must contain 43 chars", IssueSeverity.ERROR);  
           ok = false;
         } else {
-          key = Base64.getUrlDecoder().decode(p.getValue().asString());
+          try {
+            key = Base64.getUrlDecoder().decode(p.getValue().asString());
+          } catch (IllegalArgumentException e) {
+            logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(),
+                IssueType.STRUCTURE, "key must be base64url encoded: "+e.getMessage(), IssueSeverity.ERROR);
+            ok = false;
+          }
         }
         break;
       case "exp":
@@ -338,12 +345,18 @@ public class SHLParser extends ParserBase {
             v = v.substring(0, v.indexOf("."));
           }
 
-          long epochSecs = Long.valueOf(v);
-          LocalDateTime date = LocalDateTime.ofEpochSecond(epochSecs, 0, ZoneOffset.UTC);
+          LocalDateTime date = null;
+          try {
+            long epochSecs = Long.valueOf(v);
+            date = LocalDateTime.ofEpochSecond(epochSecs, 0, ZoneOffset.UTC);
+          } catch (NumberFormatException | DateTimeException e) {
+            logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(),
+                IssueType.STRUCTURE, "exp must be a valid number", IssueSeverity.ERROR);
+          }
           LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-          Duration duration = Duration.between(date, now);
-        
-          if (date.isBefore(now)) {          
+          Duration duration = date == null ? null : Duration.between(date, now);
+
+          if (date != null && date.isBefore(now)) {
             logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
               IssueType.STRUCTURE, "The content has expired (by "+Utilities.describeDuration(duration)+")", IssueSeverity.WARNING);  
           }
@@ -394,6 +407,7 @@ public class SHLParser extends ParserBase {
         }
         break;
       case "cty" :
+        fCty = true;
         if (!p.getValue().isJsonString()) {
           logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
               IssueType.STRUCTURE, "cty must be a string", IssueSeverity.ERROR);   
@@ -405,12 +419,13 @@ public class SHLParser extends ParserBase {
         }
         break;
       case "v":
-        if (!p.getValue().isJsonString()) {
+        // the specification has v as a number (an integer: "v":1). A string, "1" included, is not that
+        if (!p.getValue().isJsonNumber()) {
           logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
-              IssueType.STRUCTURE, "v must be a string", IssueSeverity.ERROR);   
-        } else if (p.getValue().asString().length() <= 80) {
+              IssueType.STRUCTURE, "v must be a number", IssueSeverity.ERROR);   
+        } else if (!"1".equals(p.getValue().asString())) {
           logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
-              IssueType.STRUCTURE, "if present, v must be '1'", IssueSeverity.ERROR);   
+              IssueType.STRUCTURE, "if present, v must be 1", IssueSeverity.ERROR);   
         }
         break;
       default:

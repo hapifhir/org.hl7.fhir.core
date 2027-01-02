@@ -91,6 +91,7 @@ public class PractitionerRole30_40 {
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyBackboneElement(src,tgt);
     tgt.setDaysOfWeek(src.getDaysOfWeek().stream()
       .map(PractitionerRole30_40::convertDaysOfWeek)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasAllDay())
       tgt.setAllDayElement(Boolean30_40.convertBoolean(src.getAllDayElement()));
@@ -108,6 +109,7 @@ public class PractitionerRole30_40 {
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyBackboneElement(src,tgt);
     tgt.setDaysOfWeek(src.getDaysOfWeek().stream()
       .map(PractitionerRole30_40::convertDaysOfWeek)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasAllDay())
       tgt.setAllDayElement(Boolean30_40.convertBoolean(src.getAllDayElement()));

@@ -244,7 +244,7 @@ public class TxTester implements ITerminologyRequestIdProvider {
     AtomicInteger errCount = new AtomicInteger();
     JsonObject json = new JsonObject();
     List<StringPair> versions = new ArrayList<StringPair>();
-    json.add("date", new SimpleDateFormat("EEE, MMM d, yyyy HH:mmZ", new Locale("en", "US")).format(Calendar.getInstance().getTime()) + timezone());
+    json.add("date", new SimpleDateFormat("EEE, MMM d, yyyy HH:mm", new Locale("en", "US")).format(Calendar.getInstance().getTime()) + timezone());
     try {
       // execute() is the legacy standalone entry point. Use initialise() so
       // both the client and the per-thread ThreadLocal entry get populated
@@ -927,7 +927,7 @@ public class TxTester implements ITerminologyRequestIdProvider {
   private volatile TestRun run;
 
   private class TestRun {
-    private final String date = new SimpleDateFormat("EEE, MMM d, yyyy HH:mmZ", new Locale("en", "US")).format(Calendar.getInstance().getTime()) + timezone();
+    private final String date = new SimpleDateFormat("EEE, MMM d, yyyy HH:mm", new Locale("en", "US")).format(Calendar.getInstance().getTime()) + timezone();
     private final Set<String> modes = new TreeSet<>();
     // suite name -> test name -> failure message (null: passed), in the order first run
     private final Map<String, Map<String, String>> results = new LinkedHashMap<>();

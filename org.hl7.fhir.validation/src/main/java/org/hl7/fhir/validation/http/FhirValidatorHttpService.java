@@ -123,6 +123,8 @@ public class FhirValidatorHttpService {
       // Uses 0.0.0.0 or ::0, which can be accessed outside the local machine (see java.net.InetAddress.anyLocalAddress)
       inetSocketAddress = new InetSocketAddress(port);
       log.warn("Server has been configured to be available on all available network interfaces (loopbackOnly=false). By running in this mode you are assuming responsibility for securing access to this application.");
+      // a caller on the network doesn't get to name a path on this host (as for /loadIG): file: urls in what's validated are not read
+      validationEngine.setNoLocalFileContent(true);
     }
     if (txTestsEnabled && !loopbackOnly) {
       log.warn("The terminology test endpoints (/txTest) are on, and the server is reachable from the network: callers can run tests against the servers configured in fhir-settings and write output files to this machine's temporary directory. They are intended for a build pipeline, not a public server.");

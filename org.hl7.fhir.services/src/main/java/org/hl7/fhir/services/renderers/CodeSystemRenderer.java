@@ -578,7 +578,7 @@ public class CodeSystemRenderer extends TerminologyRenderer {
           if (pcv.hasValue()) {
             if (first) first = false; else td.addText(", ");
             if (pcv.hasValueCoding()) {
-              ResourceWrapper cc = ResourceWrapper.forType(context.getContextUtilities(), pcv.getValueCoding());
+              ResourceWrapper cc = ResourceWrapper.forType(context.getWorker(), pcv.getValueCoding());
               renderCoding(status, td, cc, false);
             } else {
               String pv = pcv.getValue().primitiveValue();

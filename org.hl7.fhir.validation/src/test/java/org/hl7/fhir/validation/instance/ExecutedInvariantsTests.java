@@ -3,11 +3,11 @@ package org.hl7.fhir.validation.instance;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidationFrame.ExecutedInvariant;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -91,7 +91,7 @@ class ExecutedInvariantsTests {
   }
 
   private static ValidationFrame frame() throws Exception {
-    return new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+    return new ValidationFrame(new ValidatorSession(engine.getValidatorSettings()), new ArrayList<>());
   }
 
   private static ValidationFrame validate(Element element) throws Exception {

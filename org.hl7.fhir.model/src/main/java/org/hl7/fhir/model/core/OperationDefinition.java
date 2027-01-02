@@ -152,6 +152,8 @@ public class OperationDefinition extends CanonicalResource {
         throw new FHIRException("Unknown OperationKind code '"+codeString+"'");
         }
     public String toCode(OperationKind code) {
+      if (code == OperationKind.NULL)
+        return null;
       if (code == OperationKind.OPERATION)
         return "operation";
       if (code == OperationKind.QUERY)
@@ -269,6 +271,8 @@ public class OperationDefinition extends CanonicalResource {
         throw new FHIRException("Unknown OperationParameterScope code '"+codeString+"'");
         }
     public String toCode(OperationParameterScope code) {
+      if (code == OperationParameterScope.NULL)
+        return null;
       if (code == OperationParameterScope.INSTANCE)
         return "instance";
       if (code == OperationParameterScope.TYPE)
@@ -388,6 +392,8 @@ public class OperationDefinition extends CanonicalResource {
         throw new FHIRException("Unknown OperationSynchronicityControl code '"+codeString+"'");
         }
     public String toCode(OperationSynchronicityControl code) {
+      if (code == OperationSynchronicityControl.NULL)
+        return null;
       if (code == OperationSynchronicityControl.SYNCHRONOUS)
         return "synchronous";
       if (code == OperationSynchronicityControl.ASYNCHRONOUS)

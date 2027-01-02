@@ -65,7 +65,8 @@ public class Subscription10_40 {
       tgt.setEndpoint(src.getEndpoint());
     if (src.hasPayload())
       tgt.setPayload(src.getPayload());
-    tgt.addHeader(src.getHeader());
+    if (src.hasHeader())
+      tgt.addHeader(src.getHeader());
     return tgt;
   }
 

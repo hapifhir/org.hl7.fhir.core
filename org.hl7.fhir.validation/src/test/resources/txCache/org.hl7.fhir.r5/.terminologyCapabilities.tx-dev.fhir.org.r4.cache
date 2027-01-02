@@ -1,6 +1,13 @@
 {
   "resourceType" : "TerminologyCapabilities",
   "id" : "FhirServer",
+  "extension" : [{
+    "extension" : [{
+      "url" : "translation",
+      "valueBoolean" : false
+    }],
+    "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.closure"
+  }],
   "url" : "https://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
@@ -2973,6 +2980,13 @@
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
+    "uri" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags"
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
     "uri" : "http://hl7.org/fhir/transaction-mode",
     "version" : [{
       "value" : "4.0.1",
@@ -4833,7 +4847,7 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/device-category",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "1.0.1",
       "isDefault" : true
     }]
   },
@@ -5015,7 +5029,7 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "1.1.1",
+      "value" : "1.2.0",
       "isDefault" : true
     }]
   },
@@ -5025,6 +5039,17 @@
       "valueCode" : "complete"
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/diagnosistype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/diagnosticreport-relevant-information-types",
     "version" : [{
       "value" : "1.0.0",
       "isDefault" : true
@@ -5124,6 +5149,61 @@
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-emergency",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-inpatient",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-outpatient",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-reason-use",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
     "uri" : "http://terminology.hl7.org/CodeSystem/encounter-special-arrangements",
     "version" : [{
       "value" : "4.0.1"
@@ -5168,7 +5248,18 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "2.1.1",
+      "value" : "2.2.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/endpoint-environment",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true
     }]
   },
@@ -5985,6 +6076,17 @@
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
       "valueCode" : "complete"
     }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/include-associated-data",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
     "uri" : "http://terminology.hl7.org/CodeSystem/insurance-coverage-type",
     "version" : [{
       "value" : "1.0.0",
@@ -5994,14 +6096,14 @@
   {
     "extension" : [{
       "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
-      "valueCode" : "fragment"
+      "valueCode" : "complete"
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/insurance-plan-type",
     "version" : [{
       "value" : "4.0.1"
     },
     {
-      "value" : "2.0.1",
+      "value" : "2.0.2",
       "isDefault" : true
     }]
   },
@@ -6048,7 +6150,7 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "1.0.1",
+      "value" : "2.0.0",
       "isDefault" : true
     }]
   },
@@ -6104,7 +6206,7 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "2.0.1",
+      "value" : "3.0.0",
       "isDefault" : true
     }]
   },
@@ -6679,7 +6781,7 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/organization-affiliation-role",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true
     }]
   },
@@ -6928,6 +7030,17 @@
     },
     {
       "value" : "1.0.1",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "complete"
+    }],
+    "uri" : "http://terminology.hl7.org/CodeSystem/qualification-status",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true
     }]
   },
@@ -7297,7 +7410,7 @@
     }],
     "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
     "version" : [{
-      "value" : "1.1.1",
+      "value" : "2.0.0",
       "isDefault" : true
     }]
   },
@@ -16477,6 +16590,28 @@
     "uri" : "https://www.iana.org/time-zones",
     "version" : [{
       "value" : "20210124",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "fragment"
+    }],
+    "uri" : "https://www.isbt128.org/uri",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content",
+      "valueCode" : "fragment"
+    }],
+    "uri" : "https://www.isbt128.org/uri/productdescriptioncode",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true
     }]
   },

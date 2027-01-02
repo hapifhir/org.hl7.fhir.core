@@ -3,11 +3,15 @@ package org.hl7.fhir.validation.codesystem;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.CodeValidationRule;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyFilterType;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyOperation;
 import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidationRules;
+import org.hl7.fhir.validation.instance.utils.NodeStack;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -105,7 +109,17 @@ public class LoincChecker extends CodeSystemChecker {
     addName(knownNames, "answers-for");
     addName(knownNames, "answer");
     addName(knownNames, "answer-list");
+    // the filter for who holds the copyright (LOINC or 3rdParty), defined on the FHIR page about LOINC
+    addName(knownNames, "copyright");
+    // tx.fhir.org's own filter for the members of an answer list, which it keeps for backwards compatibility
+    // (the defined filter is answers-for)
+    addName(knownNames, "LIST");
+  }
 
+  @Override
+  public void checkFilterProperty(ValidationFrame frame, NodeStack stack, String property) {
+    // LIST is tx.fhir.org's older name for answers-for: it still works there, and it isn't defined anywhere
+    warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, stack, !"LIST".equals(property), I18nConstants.LOINC_FILTER_LIST_DEPRECATED);
   }
 
   @Override
@@ -121,7 +135,6 @@ public class LoincChecker extends CodeSystemChecker {
         "SYSTEM",
         "SCALE_TYP",
         "METHOD_TYP",
-        "CLASS",
         "answer-list",
         "MAP_TO",
         "analyte",
@@ -165,11 +178,15 @@ public class LoincChecker extends CodeSystemChecker {
         "document-type-of-service",
         "answers-for",
         "answer",
-        "answer-list")) {
+        "answer-list",
+        "LIST")) {
         return new PropertyValidationRules(PropertyFilterType.Code, CodeValidationRule.Error, addToOps(ops, PropertyOperation.Equals, PropertyOperation.Exists, PropertyOperation.RegEx, PropertyOperation.In, PropertyOperation.NotIn)).setChange(true);      
       }
       
+      // CLASS is a string property: its value is the name of the class (PULM). The Part code for the class is
+      // also widely used, and servers take either, so the value is not checked as a code
       if (Utilities.existsInList(property,
+          "CLASS",
           "VersionLastChanged",
           "CHNG_TYPE",
           "DefinitionDescription",

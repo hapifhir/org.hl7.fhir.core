@@ -166,6 +166,8 @@ public class AllergyIntolerance extends DomainResource {
         throw new FHIRException("Unknown AllergyIntoleranceCriticality code '"+codeString+"'");
         }
     public String toCode(AllergyIntoleranceCriticality code) {
+      if (code == AllergyIntoleranceCriticality.NULL)
+        return null;
       if (code == AllergyIntoleranceCriticality.LOW)
         return "low";
       if (code == AllergyIntoleranceCriticality.HIGH)
@@ -285,6 +287,8 @@ public class AllergyIntolerance extends DomainResource {
         throw new FHIRException("Unknown AllergyIntoleranceSeverity code '"+codeString+"'");
         }
     public String toCode(AllergyIntoleranceSeverity code) {
+      if (code == AllergyIntoleranceSeverity.NULL)
+        return null;
       if (code == AllergyIntoleranceSeverity.MILD)
         return "mild";
       if (code == AllergyIntoleranceSeverity.MODERATE)

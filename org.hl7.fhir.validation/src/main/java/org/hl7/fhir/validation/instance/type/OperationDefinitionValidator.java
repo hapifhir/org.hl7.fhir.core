@@ -41,10 +41,12 @@ public class OperationDefinitionValidator extends BaseValidator {
       String base = od.getNamedChildValue("base");
       String last = url;
       OperationDefinition opDef = context.fetchResource(OperationDefinition.class, base, ElementModelUtilities.getVersionResolutionRules(od.getNamedChild("url")));
+      java.util.Set<String> visited = new java.util.HashSet<String>(); // the circle might be among the bases, and not come back to this definition
       while (opDef != null) {
-        if (url.equals(opDef.getUrl())) {
+        boolean self = url != null && url.equals(opDef.getUrl());
+        if (self || !visited.add(opDef.getVersionedUrl())) {
           ok = false;
-          rule(valContext.getFrame(), errors, "2026-01-26", IssueType.UNKNOWN, stack, false, I18nConstants.OPDEF_CIRCULAR_DEFINITION, url, last);
+          rule(valContext.getFrame(), errors, "2026-01-26", IssueType.UNKNOWN, stack, false, I18nConstants.OPDEF_CIRCULAR_DEFINITION, self ? url : opDef.getUrl(), last);
           break;
         }
         last = base;
@@ -75,7 +77,7 @@ public class OperationDefinitionValidator extends BaseValidator {
           DefinitionNavigator nameSlice = slice.childByName("name");
           if (rule(frame, errors, "2025-04-08", IssueType.UNKNOWN, stack, nameSlice != null, I18nConstants.OPDEF_PROFILE_NO_SLICE, use, slice.current().getSliceName())) {
             DataType name = nameSlice.current().hasFixed() ? nameSlice.current().getFixed() : nameSlice.current().getPattern();
-            if (rule(frame, errors, "2025-04-08", IssueType.UNKNOWN, stack, sdt != null, I18nConstants.OPDEF_PROFILE_NO_FIXED, use, slice.current().getSliceName())) {
+            if (rule(frame, errors, "2025-04-08", IssueType.UNKNOWN, stack, name != null, I18nConstants.OPDEF_PROFILE_NO_FIXED, use, slice.current().getSliceName())) {
               String paramName = name.primitiveValue();
               Element param = getParamByName(params, paramName, use);
               if (param == null) {

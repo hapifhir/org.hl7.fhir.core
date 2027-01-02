@@ -206,6 +206,7 @@ public class CodeSystem30_40 {
       tgt.setDescriptionElement(String30_40.convertString(src.getDescriptionElement()));
     tgt.setOperator(src.getOperator().stream()
       .map(CodeSystem30_40::convertFilterOperator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasValue())
       tgt.setValueElement(String30_40.convertString(src.getValueElement()));
@@ -223,6 +224,7 @@ public class CodeSystem30_40 {
       tgt.setDescriptionElement(String30_40.convertString(src.getDescriptionElement()));
     tgt.setOperator(src.getOperator().stream()
       .map(CodeSystem30_40::convertFilterOperator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasValue())
       tgt.setValueElement(String30_40.convertString(src.getValueElement()));

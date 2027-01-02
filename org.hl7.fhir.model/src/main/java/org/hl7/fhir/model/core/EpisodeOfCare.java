@@ -236,6 +236,8 @@ public class EpisodeOfCare extends DomainResource {
         throw new FHIRException("Unknown EpisodeOfCareStatus code '"+codeString+"'");
         }
     public String toCode(EpisodeOfCareStatus code) {
+      if (code == EpisodeOfCareStatus.NULL)
+        return null;
       if (code == EpisodeOfCareStatus.PLANNED)
         return "planned";
       if (code == EpisodeOfCareStatus.WAITLIST)

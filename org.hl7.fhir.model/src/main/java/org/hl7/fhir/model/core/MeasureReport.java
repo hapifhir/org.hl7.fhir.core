@@ -166,6 +166,8 @@ public class MeasureReport extends DomainResource {
         throw new FHIRException("Unknown MeasureReportStatus code '"+codeString+"'");
         }
     public String toCode(MeasureReportStatus code) {
+      if (code == MeasureReportStatus.NULL)
+        return null;
       if (code == MeasureReportStatus.COMPLETE)
         return "complete";
       if (code == MeasureReportStatus.PENDING)
@@ -313,6 +315,8 @@ public class MeasureReport extends DomainResource {
         throw new FHIRException("Unknown MeasureReportType code '"+codeString+"'");
         }
     public String toCode(MeasureReportType code) {
+      if (code == MeasureReportType.NULL)
+        return null;
       if (code == MeasureReportType.INDIVIDUAL)
         return "individual";
       if (code == MeasureReportType.SUBJECTLIST)
@@ -422,6 +426,8 @@ public class MeasureReport extends DomainResource {
         throw new FHIRException("Unknown SubmitDataUpdateType code '"+codeString+"'");
         }
     public String toCode(SubmitDataUpdateType code) {
+      if (code == SubmitDataUpdateType.NULL)
+        return null;
       if (code == SubmitDataUpdateType.INCREMENTAL)
         return "incremental";
       if (code == SubmitDataUpdateType.SNAPSHOT)

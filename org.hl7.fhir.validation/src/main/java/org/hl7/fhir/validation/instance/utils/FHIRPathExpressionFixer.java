@@ -91,9 +91,10 @@ public class FHIRPathExpressionFixer {
         "fullUrl.exists() implies fullUrl.contains('/_history/').not()");
     preEld("name.matches('[A-Z]([A-Za-z0-9_]){0,254}')",
         "name.exists() implies name.matches('^[A-Z]([A-Za-z0-9_]){0,254}$')");
-    // con-3 in R4
+    // con-3 in R4: the expression that R4B has for the same rule (clinicalStatus is expected if the condition is a
+    // problem list item, and is not entered in error)
     preEld("clinicalStatus.exists() or verificationStatus.coding.where(system='http://terminology.hl7.org/CodeSystem/condition-ver-status' and code = 'entered-in-error').exists() or category.select($this='problem-list-item').empty()",
-        "(verificationStatus.coding.where(system='http://terminology.hl7.org/CodeSystem/condition-ver-status' and code = 'entered-in-error').exists() and category.coding.exists(system='http://terminology.hl7.org/CodeSystem/condition-category' and code ='problem-list-item').empty()) implies (clinicalStatus.exists())");
+        "verificationStatus.empty().not() and verificationStatus.coding.where(system='http://terminology.hl7.org/CodeSystem/condition-ver-status' and code='entered-in-error').exists().not() and category.coding.where(system='http://terminology.hl7.org/CodeSystem/condition-category' and code='problem-list-item').exists() implies clinicalStatus.empty().not()");
     // (the R4-only offset rule sits here - see R4_OFFSET_EXPR)
     // R5 ballot
     preEld("url.matches('([^|#])*')",
@@ -124,6 +125,22 @@ public class FHIRPathExpressionFixer {
         "element.all(definition.exists() and min.exists() and max.exists())");
     fix("telecom or endpoint",
         "telecom.exists() or endpoint.exists()");
+    // us-core-13 (US Core 4.0.0 to 6.1.0)
+    fix("practitioner or organization or healthcareService or location",
+        "practitioner.exists() or organization.exists() or healthcareService.exists() or location.exists()");
+    // per-1 before R5: dates of different precision that agree as far as the shorter goes (a start with a time on the
+    // day that is the end) can't be compared with <=, and the definition of Period.end says that is a valid period.
+    // This is the expression that R5 has
+    String per1 = "start.hasValue().not() or end.hasValue().not() or (start.lowBoundary() <= end.highBoundary())";
+    fix("start.hasValue().not() or end.hasValue().not() or (start <= end)", per1); // R4, R4B
+    fix("start.empty() or end.empty() or (start <= end)", per1); // R3
+    // inv-1 on Task has the same problem, in all versions (FHIR-60588)
+    fix("lastModified.exists().not() or authoredOn.exists().not() or lastModified >= authoredOn",
+        "lastModified.exists().not() or authoredOn.exists().not() or lastModified.highBoundary() >= authoredOn.lowBoundary()");
+    // vs-1: the published expression fails for anything but a dateTime, and the rule is only about a dateTime. It's
+    // fixed here, by its text, so that it is fixed in every profile that has it in its snapshot, in every version
+    fix("($this as dateTime).toString().length() >= 8",
+        "$this is dateTime implies $this.toString().length() >= 10");
     fix("searchType implies type = 'string'",
         "searchType.exists() implies type = 'string'");
     fix("abatement.empty() or (abatement as boolean).not()  or clinicalStatus='resolved' or clinicalStatus='remission' or clinicalStatus='inactive'",
@@ -138,6 +155,7 @@ public class FHIRPathExpressionFixer {
 
   private static final int R4 = 1;
   private static final int R5 = 2;
+  private static final int R3_OR_EARLIER = 4;
   private static final Map<String, Integer> VERSION_FLAGS = new ConcurrentHashMap<>();
 
   private static int versionFlags(String version) {
@@ -154,6 +172,9 @@ public class FHIRPathExpressionFixer {
       if (VersionUtilities.isR4Ver(version) || VersionUtilities.isR4BVer(version)) {
         f |= R4;
       }
+      if (VersionUtilities.isR3Ver(version) || VersionUtilities.isR2BVer(version) || VersionUtilities.isR2Ver(version)) {
+        f |= R3_OR_EARLIER;
+      }
       res = f;
       VERSION_FLAGS.put(version, res);
     }
@@ -162,6 +183,10 @@ public class FHIRPathExpressionFixer {
 
   private static boolean isR5(String version) {
     return (versionFlags(version) & R5) != 0;
+  }
+
+  private static boolean isR3OrEarlier(String version) {
+    return (versionFlags(version) & R3_OR_EARLIER) != 0;
   }
 
   private static boolean isR4(String version) {
@@ -186,6 +211,9 @@ public class FHIRPathExpressionFixer {
         case "txt-2":
           return earlyFixOr(expr, TXT2);
         case "que-7":
+          if (isR3OrEarlier(version)) {
+            break; // que-7 is another rule before R4 (enableWhen has an answer or hasAnswer), and it's right as published
+          }
           return earlyFixOr(expr, QUE7);
         case "dom-6":
           return earlyFixOr(expr, DOM6);
@@ -242,7 +270,8 @@ public class FHIRPathExpressionFixer {
       return null;
     }
     if (regex.equals("-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,17})?([eE][+-]?[0-9]{1,9}})?")) {
-      return "-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,17})?([eE](0|[+\\-]?[1-9][0-9]{0,9}))?";
+      // the regex as published has a brace too many. This is it without the brace
+      return "-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,17})?([eE][+-]?[0-9]{1,9})?";
     }
     if (regex.equals("[ \\r\\n\\t\\S]+")) {
       return "^[\\s\\S]+$";

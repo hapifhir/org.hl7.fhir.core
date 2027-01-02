@@ -23,7 +23,8 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReason(src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue().primitiveValue());
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurpose())
-      tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
+      if (!t.isEmpty())
+        tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.r5.model.CoverageEligibilityResponse.CoverageEligibilityResponseEventComponent t : src.getEvent())
@@ -64,7 +65,8 @@ public class CoverageEligibilityResponse50_N {
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getStatusReasonElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurposeList())
-      tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
+      if (!t.isEmpty())
+        tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityResponsePurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.model.core.CoverageEligibilityResponse.CoverageEligibilityResponseEventComponent t : src.getEventList())

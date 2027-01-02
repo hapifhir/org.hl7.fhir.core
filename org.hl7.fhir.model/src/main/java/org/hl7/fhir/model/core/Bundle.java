@@ -266,6 +266,8 @@ public class Bundle extends Resource implements IBaseBundle {
         throw new FHIRException("Unknown BundleType code '"+codeString+"'");
         }
     public String toCode(BundleType code) {
+      if (code == BundleType.NULL)
+        return null;
       if (code == BundleType.DOCUMENT)
         return "document";
       if (code == BundleType.MESSAGE)
@@ -441,6 +443,8 @@ public class Bundle extends Resource implements IBaseBundle {
         throw new FHIRException("Unknown HTTPVerb code '"+codeString+"'");
         }
     public String toCode(HTTPVerb code) {
+      if (code == HTTPVerb.NULL)
+        return null;
       if (code == HTTPVerb.GET)
         return "GET";
       if (code == HTTPVerb.HEAD)
@@ -2204,6 +2208,8 @@ public class Bundle extends Resource implements IBaseBundle {
         throw new FHIRException("Unknown LinkRelationTypes code '"+codeString+"'");
         }
     public String toCode(LinkRelationTypes code) {
+      if (code == LinkRelationTypes.NULL)
+        return null;
       if (code == LinkRelationTypes.ABOUT)
         return "about";
       if (code == LinkRelationTypes.ACL)
@@ -2557,6 +2563,8 @@ public class Bundle extends Resource implements IBaseBundle {
         throw new FHIRException("Unknown SearchEntryMode code '"+codeString+"'");
         }
     public String toCode(SearchEntryMode code) {
+      if (code == SearchEntryMode.NULL)
+        return null;
       if (code == SearchEntryMode.MATCH)
         return "match";
       if (code == SearchEntryMode.INCLUDE)

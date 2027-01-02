@@ -208,6 +208,8 @@ public class Slot extends DomainResource {
         throw new FHIRException("Unknown SlotStatus code '"+codeString+"'");
         }
     public String toCode(SlotStatus code) {
+      if (code == SlotStatus.NULL)
+        return null;
       if (code == SlotStatus.BUSY)
         return "busy";
       if (code == SlotStatus.FREE)

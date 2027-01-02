@@ -626,6 +626,14 @@ public class XhtmlParser {
   {
     XhtmlDocument result = new XhtmlDocument();
     skipWhiteSpaceAndComments(result);
+    if (xmlMode) {
+      // a DOCTYPE before the root element isn't in the element that the caller takes, so nothing else reports it
+      for (XhtmlNode c : result.getChildNodes()) {
+        if (c.getNodeType() == NodeType.DocType) {
+          error(I18nConstants.XHTML_XHTML_DOCTYPE_ILLEGAL, "DOCTYPE");
+        }
+      }
+    }
     if (peekChar() != '<')
       throw new FHIRFormatError("Unable to Parse HTML - does not start with tag. Found '"+peekChar()+"' "+descLoc());
     readChar();
@@ -650,7 +658,34 @@ public class XhtmlParser {
       parseElementInner(root, p, nsm);
       root.setEmptyExpanded(true);
     }
+    checkAfterRoot();
     return result;
+  }
+
+  /**
+   * After the root element, only white space and comments are allowed. Anything else is not read (so it's not in
+   * the document, and nothing checks it), so it's reported as a validation issue: for a narrative in JSON, it's
+   * content outside the div. It's not an exception, so that callers that don't look at the issues read what they
+   * did before
+   */
+  private void checkAfterRoot() throws IOException {
+    String loc = null;
+    try {
+      skipWhiteSpaceInternal();
+      while (startsWithIgnoreCase("<!--")) {
+        readChar();
+        readToCommentEnd(false);
+        skipWhiteSpaceInternal();
+      }
+      if (peekChar() != END_OF_CHARS) {
+        loc = descLoc().trim();
+      }
+    } catch (FHIRFormatError e) {
+      loc = descLoc().trim();
+    }
+    if (loc != null) {
+      error(I18nConstants.XHTML_XHTML_CONTENT_AFTER_ROOT, loc);
+    }
   }
 
   private Location markLocation() {

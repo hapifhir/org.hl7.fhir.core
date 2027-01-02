@@ -9,7 +9,7 @@ import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -337,6 +337,11 @@ public class ValidationService {
     do {
       long start = System.currentTimeMillis();
       Resource resource = validationEngine.validate(validateSourceParameters.sources(), instanceValidatorParameters, refs, records, igLoader, watchParameters.watchMode() == ValidatorWatchMode.ALL, watchParameters.watchSettleTime(), first);
+      if (resource == null && first) {
+        // nothing matched the sources. (In later rounds of watch mode, null only means that nothing changed)
+        log.error("No output from validation - nothing to validate");
+        errorCount++;
+      }
       first = false;
       boolean statusNeeded = false;
       if (resource != null) {
@@ -479,6 +484,21 @@ public class ValidationService {
     transform(validationEngine, new TransformParameters(mapParameters.getMap(), validationEngineParameters.getMapLog(), validationEngineParameters.getTxServer(), sources, outputParameters.getOutput()));
   }
 
+  /**
+   * the definitions that the maps work with need their snapshots. Nothing to do if the context is sealed: it generated
+   * them when it was sealed
+   */
+  private void generateMissingSnapshots(ValidationEngine validationEngine) {
+    if (validationEngine.getContext().isSealed()) {
+      return;
+    }
+    for (StructureDefinition sd : validationEngine.getContext().fetchResourcesByType(StructureDefinition.class)) {
+      if (!sd.hasSnapshot()) {
+        SnapshotGenerator.generate(validationEngine.getContext(), sd);
+      }
+    }
+  }
+
   public void transform(ValidationEngine validationEngine, TransformParameters transformParameters) throws Exception {
     if (transformParameters.sources().size() > 1)
       throw new Exception("Can only have one source when doing a transform (found " + transformParameters.sources() + ")");
@@ -487,13 +507,7 @@ public class ValidationService {
     if (transformParameters.map() == null)
       throw new Exception("Must provide a map when doing a transform");
     try {
-      ContextUtilities cu = new ContextUtilities(validationEngine.getContext());
-      List<StructureDefinition> structures =  cu.allStructures();
-      for (StructureDefinition sd : structures) {
-        if (!sd.hasSnapshot()) {
-          cu.generateSnapshot(sd);
-        }
-      }
+      generateMissingSnapshots(validationEngine);
       validationEngine.setMapLog(transformParameters.mapLog());
       org.hl7.fhir.services.elementmodel.Element r = validationEngine.transform(transformParameters.sources().get(0), transformParameters.map());
       log.info(" ...success");
@@ -528,13 +542,7 @@ public class ValidationService {
     if (output == null)
       throw new Exception("Must provide an output name when compiling a transform");
     try {
-      ContextUtilities cu = new ContextUtilities(validationEngine.getContext());
-      List<StructureDefinition> structures = cu.allStructures();
-      for (StructureDefinition sd : structures) {
-        if (!sd.hasSnapshot()) {
-          cu.generateSnapshot(sd);
-        }
-      }
+      generateMissingSnapshots(validationEngine);
       validationEngine.setMapLog(mapLog);
       StructureMap structureMap = validationEngine.compile(map);
       if (structureMap == null)
@@ -637,6 +645,12 @@ public class ValidationService {
     ValidationEngine validationEngine;
     if (validationEngineParameters.getBaseEngine() != null && hasBaseEngineForKey(validationEngineParameters.getBaseEngine())) {
       validationEngine = new ValidationEngine(getBaseEngine(validationEngineParameters.getBaseEngine()));
+      // A copy of a context isn't sealed (see SimpleWorkerContext.seal()), and nothing more is loaded into this one first.
+      // The language and locale that were asked for go on before it's sealed: they can't be changed afterwards, and
+      // the copy starts with the base engine's
+      validationEngine.setLanguage(validationEngineParameters.getLang());
+      validationEngine.setLocale(validationEngineParameters.getLocale());
+      validationEngine.prepare();
     } else {
       if (definitions == null) {
         throw new IllegalArgumentException("Cannot create a validator engine (definitions == null)");
@@ -675,7 +689,9 @@ public class ValidationService {
       String sv = validationEngineParameters.getStatedFHIRVersion() != null ? validationEngineParameters.getStatedFHIRVersion() : validationEngine.getContext().getFHIRVersion();
       txCacheFolder = sv == null ? null : TerminologyCache.defaultFolder(sv);
     }
-    validationEngine.getContext().initTxCache(new TerminologyCache(new Object(), txCacheFolder, validationEngine.getContext()));
+    TerminologyCache cache = new TerminologyCache(new Object(), txCacheFolder, validationEngine.getContext());
+    cache.setNoCaching(validationEngineParameters.isNoInternalCaching());
+    validationEngine.getContext().initTxCache(cache);
     if (validationEngine.getContext().getTxCache() == null || validationEngine.getContext().getTxCache().getFolder() == null) {
       log.info("  No Terminology Cache");
     } else {
@@ -732,8 +748,6 @@ public class ValidationService {
       validationEngine.getPolicyAdvisor().setPolicyAdvisor(new BasePolicyAdvisorForFullValidation(validationEngine.getPolicyAdvisor() == null ? refpol : validationEngine.getPolicyAdvisor().getReferencePolicy(),
         validationEngine.getCheckReferencesTo()));
     }
-    TerminologyCache.setNoCaching(validationEngineParameters.isNoInternalCaching());
-
 
     validationEngine.prepare(); // generate any missing snapshots
     log.info("  ...go! (" + timeTracker.milestone() + ")");

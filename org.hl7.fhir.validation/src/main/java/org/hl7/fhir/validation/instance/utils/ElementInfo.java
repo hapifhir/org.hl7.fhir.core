@@ -5,6 +5,7 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ElementInfo {
@@ -16,6 +17,7 @@ public class ElementInfo {
   private StructureDefinition structure;
   private ElementDefinition definition;
   private ElementDefinition slice;
+  private List<ElementDefinition> reslicedSlices = new ArrayList<>(); // if the definition is a reslice (phone/work): the slices that it reslices (phone)
   private boolean additionalSlice; // If true, indicates that this element is an additional slice
   private Element element;
   private String name;
@@ -66,6 +68,10 @@ public class ElementInfo {
 
   public ElementDefinition getDefinition() {
     return definition;
+  }
+
+  public List<ElementDefinition> getReslicedSlices() {
+    return reslicedSlices;
   }
 
   public StructureDefinition getStructure() {

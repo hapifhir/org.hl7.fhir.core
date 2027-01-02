@@ -166,6 +166,8 @@ public class Ingredient extends DomainResource {
         throw new FHIRException("Unknown IngredientManufacturerRole code '"+codeString+"'");
         }
     public String toCode(IngredientManufacturerRole code) {
+      if (code == IngredientManufacturerRole.NULL)
+        return null;
       if (code == IngredientManufacturerRole.ALLOWED)
         return "allowed";
       if (code == IngredientManufacturerRole.POSSIBLE)

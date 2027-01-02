@@ -78,6 +78,30 @@ public class XMLUtilTests {
     assertThat(e.getMessage()).contains("DOCTYPE is disallowed");
   }
 
+  // for a parser that has no depth limit of its own to set (see getXXEProtectedXMLReader)
+  @Test
+  public void testDepthLimitingFilterRefusesADocumentThatIsTooDeep() throws Exception {
+    SAXParserFactory spf = XMLUtil.newXXEProtectedSaxParserFactory();
+    spf.setNamespaceAware(true);
+    java.util.List<String> seen = new java.util.ArrayList<>();
+    org.xml.sax.helpers.DefaultHandler handler = new org.xml.sax.helpers.DefaultHandler() {
+      @Override
+      public void startElement(String uri, String localName, String qName, org.xml.sax.Attributes attributes) {
+        seen.add(localName);
+      }
+    };
+
+    XMLReader ok = new XMLUtil.DepthLimitingXMLFilter(XMLUtil.getXXEProtectedXMLReader(spf), 3);
+    ok.setContentHandler(handler);
+    ok.parse(new org.xml.sax.InputSource(new java.io.StringReader("<a><b><c/><c/></b><b><c/></b></a>")));
+    assertThat(seen).containsExactly("a", "b", "c", "c", "b", "c");
+
+    XMLReader tooDeep = new XMLUtil.DepthLimitingXMLFilter(XMLUtil.getXXEProtectedXMLReader(spf), 3);
+    tooDeep.setContentHandler(handler);
+    SAXException e = assertThrows(SAXException.class, () -> tooDeep.parse(new org.xml.sax.InputSource(new java.io.StringReader("<a><b><c><d/></c></b></a>"))));
+    assertThat(e.getMessage()).contains("nested 4 levels deep");
+  }
+
   @Test
   public void testSaxonTransformerFactoryThrowsExceptionForExternalEntity() throws ParserConfigurationException, IOException, SAXException, TransformerException {
     DocumentBuilderFactory factory = XMLUtil.newXXEProtectedDocumentBuilderFactory();

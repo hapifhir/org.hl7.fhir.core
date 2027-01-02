@@ -6,6 +6,7 @@ import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -15,6 +16,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+import org.hl7.fhir.validation.ValidationFrame;
 
 import java.util.*;
 
@@ -35,8 +37,8 @@ public class MatchetypeValidator {
       if (!name.equals(e1.getName()) || !name.equals(e2.getName())) {
         return e1.getIndex() - e2.getIndex();
       } else {
-        String s1 = fpe.evaluateToString(e1, expr);
-        String s2 = fpe.evaluateToString(e2, expr);
+        String s1 = fpe.evaluateToString(null, fhirPathFrame, e1, expr);
+        String s2 = fpe.evaluateToString(null, fhirPathFrame, e2, expr);
         return s1.compareTo(s2);
       }
     }
@@ -52,6 +54,9 @@ public class MatchetypeValidator {
   private Set<String> modes;
   private boolean patternMode; 
   private FHIRPathEngine fpe;
+
+  // the FHIRPath frame of the comparison that's running: see compare()
+  private FHIRPathEvaluationFrame fhirPathFrame;
 
   public MatchetypeValidator(FHIRPathEngine fpe) {
     super();
@@ -94,8 +99,23 @@ public class MatchetypeValidator {
     return this;
   }
 
-  public boolean compare(List<ValidationMessage> messages, String path, Element expectedElement, Element actualElement) {
-  
+  /**
+   * Compare what was produced (actual) with the matchetype (expected).
+   * <p>
+   * A MatchetypeValidator does one comparison at a time: it is made for a comparison (or a series of them, on one
+   * thread), not shared. Neither element is changed: where the matchetype asks for something to be sorted before
+   * it is compared, a copy of the actual element is sorted, since the element may be one that others are reading
+   * (it's usually what the validator has just validated).
+   *
+   * @param frame the frame of the call this comparison is part of. The FHIRPath expressions in the matchetype are
+   *   evaluated with the settings of that call, not whatever the engine's own settings are at the time
+   */
+  public boolean compare(ValidationFrame frame, List<ValidationMessage> messages, String path, Element expectedElement, Element actualElement) {
+    this.fhirPathFrame = frame.newFHIRPathFrame(fpe);
+    if (asksForSort(expectedElement)) {
+      actualElement = actualElement.copy(Base.COPY_ALL);
+    }
+
     String mode = expectedElement.getExtensionString(EXT_OPT_MODE);
     if (mode != null) {
       patternMode = "partial".equals(mode);
@@ -134,6 +154,20 @@ public class MatchetypeValidator {
     return ok;
   }
 
+  /** whether the matchetype asks for anything to be sorted, anywhere in it */
+  private boolean asksForSort(Element expectedElement) {
+    for (Element child : expectedElement.getChildList()) {
+      if ("extension".equals(child.getName()) && EXT_OPT_SORT.equals(child.getNamedChildValue("url"))) {
+        return true;
+      }
+      if (asksForSort(child)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // only ever given the copy that compare() made: see there
   private void doSort(Element actualElement, Element expectedElement) {
     for (Element extension : expectedElement.getChildren("extension")) {
       String url = extension.getNamedChildValue("url");
@@ -173,7 +207,7 @@ public class MatchetypeValidator {
 
   private List<String> listOptionals(Element expectedElement) {
     List<String> res = new ArrayList<>();
-    if (expectedElement.hasExtension(EXT_OPT_PROP)) {
+    if (expectedElement.getExtensionString(EXT_OPT_PROP) != null) {
       //      res.add("$optional-properties$");
       //      res.add("$count-arrays$");
       String[] optProps = expectedElement.getExtensionString(EXT_OPT_PROP).split("\\,");
@@ -186,7 +220,7 @@ public class MatchetypeValidator {
 
   private List<String> listCountOnlys(Element expectedElement) {
     List<String> res = new ArrayList<>();
-    if (expectedElement.hasExtension(EXT_OPT_COUNT)) {
+    if (expectedElement.getExtensionString(EXT_OPT_COUNT) != null) {
       String[] countProps = expectedElement.getExtensionString(EXT_OPT_COUNT).split("\\,");
       for (String s : countProps) {
         res.add(s);
@@ -288,7 +322,13 @@ public class MatchetypeValidator {
     if (expected.isPrimitive() && actual.isPrimitive()) {
       String eValue = expected.primitiveValue();
       String aValue = actual.primitiveValue();
-      if (!matches(aValue, eValue)) {
+      if (eValue == null || aValue == null) {
+        // a primitive with no value (only an id or extensions): it matches only another one
+        if (eValue != null || aValue != null) {
+          notEqualMessage(messages, path, expected, actual.fhirType()+" property values differ at " + path, eValue, aValue);
+          return false;
+        }
+      } else if (!matches(aValue, eValue)) {
         if ("xhtml".equals(expected.fhirType())) {
           // ignore
         } else if ("base64Binary".equals(expected.fhirType())) {
@@ -329,7 +369,7 @@ public class MatchetypeValidator {
 
   private boolean isOptional(Element e, String name, Element parent) {
     Element ex = (Element) e.getExtensionValue(EXT_OPT_PROP);
-    if (ex != null && ("true".equals(ex.primitiveValue()) || passesOptionalFilter(ex.primitiveValue()))) {
+    if (ex != null && ex.primitiveValue() != null && ("true".equals(ex.primitiveValue()) || passesOptionalFilter(ex.primitiveValue()))) {
       return true;
     }
     return false;

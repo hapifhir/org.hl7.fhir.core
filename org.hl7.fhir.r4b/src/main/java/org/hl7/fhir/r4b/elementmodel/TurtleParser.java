@@ -121,7 +121,7 @@ public class TurtleParser extends ParserBase {
   }
 
   private Element parse(Turtle src, TTLComplex cmp) throws FHIRException {
-    TTLObject type = cmp.getPredicates().get("http://www.w3.org/2000/01/rdf-schema#type");
+    TTLObject type = cmp.getPredicates().get(Turtle.RDF_TYPE);
     if (type == null) {
       logError(cmp.getLine(), cmp.getCol(), "(document)", IssueType.INVALID,
           context.formatMessage(I18nConstants.UNKNOWN_RESOURCE_TYPE_MISSING_RDFSTYPE), IssueSeverity.FATAL);
@@ -263,7 +263,7 @@ public class TurtleParser extends ParserBase {
     } else
       throw new FHIRFormatError(context.formatMessage(I18nConstants.WRONG_TYPE_FOR_RESOURCE));
 
-    TTLObject type = obj.getPredicates().get("http://www.w3.org/2000/01/rdf-schema#type");
+    TTLObject type = obj.getPredicates().get(Turtle.RDF_TYPE);
     if (type == null) {
       logError(object.getLine(), object.getCol(), npath, IssueType.INVALID,
           context.formatMessage(I18nConstants.UNKNOWN_RESOURCE_TYPE_MISSING_RDFSTYPE), IssueSeverity.FATAL);

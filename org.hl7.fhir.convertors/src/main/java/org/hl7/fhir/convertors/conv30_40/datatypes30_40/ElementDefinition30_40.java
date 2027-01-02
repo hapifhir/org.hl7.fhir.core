@@ -21,7 +21,7 @@ public class ElementDefinition30_40 {
     org.hl7.fhir.r4.model.ElementDefinition tgt = new org.hl7.fhir.r4.model.ElementDefinition();
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyElement(src, tgt, VersionConvertorConstants.EXT_MODIFIER_REASON_EXTENSION);
     if (src.hasPath()) tgt.setPathElement(String30_40.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition30_40::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition30_40::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String30_40.convertString(src.getSliceNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String30_40.convertString(src.getLabelElement()));
     for (org.hl7.fhir.dstu3.model.Coding t : src.getCode()) tgt.addCode(Coding30_40.convertCoding(t));
@@ -76,7 +76,7 @@ public class ElementDefinition30_40 {
     org.hl7.fhir.dstu3.model.ElementDefinition tgt = new org.hl7.fhir.dstu3.model.ElementDefinition();
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyElement(src, tgt);
     if (src.hasPath()) tgt.setPathElement(String30_40.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition30_40::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition30_40::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String30_40.convertString(src.getSliceNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String30_40.convertString(src.getLabelElement()));
     for (org.hl7.fhir.r4.model.Coding t : src.getCode()) tgt.addCode(Coding30_40.convertCoding(t));

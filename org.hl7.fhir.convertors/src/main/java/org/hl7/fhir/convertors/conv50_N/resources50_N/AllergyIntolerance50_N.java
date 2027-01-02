@@ -26,7 +26,8 @@ public class AllergyIntolerance50_N {
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     for (org.hl7.fhir.r5.model.Enumeration<AllergyIntolerance.AllergyIntoleranceCategory> t : src.getCategory())
-      tgt.getCategoryList().add(convertCategory(t));
+      if (!t.isEmpty())
+        tgt.getCategoryList().add(convertCategory(t));
     if (src.hasCriticality())
       tgt.setCriticalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getCriticalityElement(), convertAllergyIntoleranceCriticality(src.getCriticalityElement()), src.fhirType(), "criticality"));
     if (src.hasCode())
@@ -75,7 +76,8 @@ public class AllergyIntolerance50_N {
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
-      tgt.getCategory().add(convertCategory(t));
+      if (!t.isEmpty())
+        tgt.getCategory().add(convertCategory(t));
     if (src.hasCriticality())
       tgt.setCriticalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getCriticalityElement(), convertAllergyIntoleranceCriticality(src.getCriticalityElement()), src.fhirType(), "criticality"));
     if (src.hasCode())

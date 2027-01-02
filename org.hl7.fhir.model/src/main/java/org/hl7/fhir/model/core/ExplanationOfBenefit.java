@@ -181,6 +181,8 @@ public class ExplanationOfBenefit extends DomainResource {
         throw new FHIRException("Unknown ExplanationOfBenefitStatus code '"+codeString+"'");
         }
     public String toCode(ExplanationOfBenefitStatus code) {
+      if (code == ExplanationOfBenefitStatus.NULL)
+        return null;
       if (code == ExplanationOfBenefitStatus.ACTIVE)
         return "active";
       if (code == ExplanationOfBenefitStatus.CANCELLED)

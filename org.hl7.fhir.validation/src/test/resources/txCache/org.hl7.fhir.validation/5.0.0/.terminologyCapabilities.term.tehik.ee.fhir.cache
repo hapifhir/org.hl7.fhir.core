@@ -4,8 +4,15 @@
     "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
   },
   "text" : {
-    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>TEHIK</td></tr><tr><td>Version</td><td>7.2.2.1798062596929</td></tr><tr><td>Date</td><td>2026-12-23</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/7.2.2/api-fhir.html\">Ontoserver documentation</a></p></div>"
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>TEHIK</td></tr><tr><td>Version</td><td>7.2.2.1798849218698</td></tr><tr><td>Date</td><td>2027-01-02</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/7.2.2/api-fhir.html\">Ontoserver documentation</a></p></div>"
   },
+  "extension" : [{
+    "extension" : [{
+      "url" : "translation",
+      "valueBoolean" : false
+    }],
+    "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.closure"
+  }],
   "url" : "https://term.tehik.ee/fhir/metadata?mode=terminology",
   "name" : "FHIR_Conformance_statement_for_Ontoserver",
   "title" : "FHIR Conformance statement for OntoserverÂ®",
@@ -1305,7 +1312,7 @@
     "uri" : "https://fhir.ee/CodeSystem/e-konsultatsiooni-teenused",
     "version" : [{
       "value" : "7.0.0",
-      "isDefault" : true,
+      "isDefault" : false,
       "compositional" : false
     },
     {
@@ -1321,6 +1328,11 @@
     {
       "value" : "5.0.0",
       "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "8.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -3659,13 +3671,13 @@
       "compositional" : false
     },
     {
-      "value" : "2026v1",
-      "isDefault" : false,
+      "value" : "2027v1",
+      "isDefault" : true,
       "compositional" : false
     },
     {
-      "value" : "2027v1",
-      "isDefault" : true,
+      "value" : "2026v1",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -4359,6 +4371,11 @@
   {
     "uri" : "https://fhir.ee/CodeSystem/tervisekassa-teenuste-loetelu",
     "version" : [{
+      "value" : "61.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
       "value" : "54.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -4410,7 +4427,7 @@
     },
     {
       "value" : "60.0.0",
-      "isDefault" : true,
+      "isDefault" : false,
       "compositional" : false
     },
     {
@@ -4737,30 +4754,35 @@
     "subsumption" : true
   },
   {
-    "uri" : "https://fhir.ee/CodeSystem/haigusjuhu-tyyp",
+    "uri" : "https://fhir.ee/CodeSystem/eelistatud-matmisviis",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "2.2.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
     "subsumption" : true
   },
   {
-    "uri" : "https://fhir.ee/CodeSystem/eelistatud-matmisviis",
+    "uri" : "https://fhir.ee/CodeSystem/haigusjuhu-tyyp",
     "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2.1.0",
+      "value" : "3.0.0",
       "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "2.0.0",
-      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",

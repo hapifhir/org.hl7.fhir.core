@@ -98,6 +98,8 @@ class ValueSetExpanderTests {
 
   private static SimpleWorkerContext txContext() throws IOException {
     SimpleWorkerContext context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
+    // the answers are recorded in the txCache: only contact the server if one is missing
+    context.getTxClientManager().setUseRecordedMetadata(true);
     context.connectToTSServer(new TerminologyClient5R5.TerminologyClientR5Factory(), "https://tx-dev.fhir.org", "ValueSetExpanderTests", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
     return context;
   }

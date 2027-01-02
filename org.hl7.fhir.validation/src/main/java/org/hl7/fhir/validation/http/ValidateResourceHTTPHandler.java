@@ -92,7 +92,7 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
   }
 
   public InstanceValidatorParameters getInstanceValidatorParameters(String httpQueryString) throws IllegalArgumentException{
-    InstanceValidatorParameters params = new InstanceValidatorParameters();
+    InstanceValidatorParameters params = defaultInstanceValidatorParameters();
     if (httpQueryString == null || httpQueryString.isEmpty()) {
       return params;
     }
@@ -103,6 +103,10 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
     List<String> bundleProfiles = new ArrayList<>();
 
     for (NameValuePair pair : pairs) {
+      if (pair.getValue() == null) {
+        // a parameter without a value (?bestPractice): the cases below would fail on null, or quietly read it as false
+        throw new IllegalArgumentException("Unable to process param " + pair.getName() + ": it has no value");
+      }
       switch (pair.getName()) {
         case ParamNames.JURISDICTION:
           params.setJurisdiction(pair.getValue());
@@ -238,6 +242,21 @@ class ValidateResourceHTTPHandler extends BaseHTTPHandler implements HttpHandler
         .setProfile(bundleProfiles.get(i)));
     }
     return params;
+  }
+
+  /**
+   * The instance validator options that the server was started with (-level, -profile, -best-practice...) are the
+   * defaults for every request, so a request starts with a copy of them. The query parameters then override them
+   * (for parameters that repeat, such as profile and extension, they add to them)
+   */
+  private InstanceValidatorParameters defaultInstanceValidatorParameters() {
+    if (fhirValidatorHttpService != null && fhirValidatorHttpService.getValidationEngine() != null) {
+      InstanceValidatorParameters defaults = fhirValidatorHttpService.getValidationEngine().getDefaultInstanceValidatorParameters();
+      if (defaults != null) {
+        return new InstanceValidatorParameters(defaults);
+      }
+    }
+    return new InstanceValidatorParameters();
   }
 
   private static final AtomicBoolean checkDisplayWarned = new AtomicBoolean(false);

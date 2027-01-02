@@ -58,6 +58,7 @@ public class AllergyIntolerance43_N {
       tgt.setType(convertAllergyIntoleranceType(src.getTypeElement()));
     tgt.setCategoryList(src.getCategory().stream()
       .map(AllergyIntolerance43_N::convertAllergyIntoleranceCategory)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasCriticality())
       tgt.setCriticalityElement(convertAllergyIntoleranceCriticality(src.getCriticalityElement()));
@@ -98,6 +99,7 @@ public class AllergyIntolerance43_N {
       tgt.setTypeElement(convertAllergyIntoleranceType(src.getType()));
     tgt.setCategory(src.getCategoryList().stream()
       .map(AllergyIntolerance43_N::convertAllergyIntoleranceCategory)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasCriticality())
       tgt.setCriticalityElement(convertAllergyIntoleranceCriticality(src.getCriticalityElement()));

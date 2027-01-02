@@ -200,6 +200,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         throw new FHIRException("Unknown IssueSeverity code '"+codeString+"'");
         }
     public String toCode(IssueSeverity code) {
+      if (code == IssueSeverity.NULL)
+        return null;
       if (code == IssueSeverity.FATAL)
         return "fatal";
       if (code == IssueSeverity.ERROR)
@@ -743,6 +745,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         throw new FHIRException("Unknown IssueType code '"+codeString+"'");
         }
     public String toCode(IssueType code) {
+      if (code == IssueType.NULL)
+        return null;
       if (code == IssueType.INVALID)
         return "invalid";
       if (code == IssueType.STRUCTURE)

@@ -7,7 +7,6 @@ import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.*;
@@ -15,8 +14,8 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.VersionAlgorithm;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
@@ -76,7 +75,6 @@ public class ValueSetProcessBase {
   }
   
   protected BaseWorkerContext context;
-  private ContextUtilities cu;
   protected TerminologyOperationContext opContext;
   protected List<String> requiredSupplements = new ArrayList<>();
   protected List<String> usedSupplements = new ArrayList<>();
@@ -89,68 +87,6 @@ public class ValueSetProcessBase {
     super();
     this.context = context;
     this.opContext = opContext;
-  }
-
-  public static class AlternateCodesProcessingRules {
-    private boolean all;
-    private List<String> uses = new ArrayList<>();
-    
-    public AlternateCodesProcessingRules(boolean b) {
-      all = b;
-    }
-
-    private void seeParameter(DataType value) {
-      if (value != null) {
-        if (value instanceof BooleanType) {
-          all = ((BooleanType) value).booleanValue();
-          uses.clear();
-        } else if (value.isPrimitive()) {
-          String s = value.primitiveValue();
-          if (!Utilities.noString(s)) {
-            uses.add(s);
-          }
-        }
-      }
-    }
-
-    public void seeParameters(Parameters pp) {
-      for (ParametersParameterComponent p : pp.getParameterList()) {
-        String name = p.getName();
-        if ("includeAlternateCodes".equals(name)) {
-          DataType value = p.getValue();
-          seeParameter(value);
-        }
-      }
-    }
-
-    public void seeValueSet(ValueSet vs) {
-      if (vs != null) {
-        for (Extension ext : vs.getCompose().getExtension()) {
-          if (Utilities.existsInList(ext.getUrl(), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
-            String name = ext.getExtensionString("name");
-            Extension value = ext.getExtensionByUrl("value");
-            if ("includeAlternateCodes".equals(name) && value != null && value.hasValue()) {
-              seeParameter(value.getValue());
-            }
-          }
-        }
-      }
-    }
-
-    public boolean passes(List<Extension> extensions) {
-      if (all) {
-        return true;
-      }
-
-      for (Extension ext : extensions) {
-        if (ExtensionDefinitions.EXT_CS_ALTERNATE_USE.equals(ext.getUrl())) {
-          if (ext.hasValueCoding() && Utilities.existsInList(ext.getValueCoding().getCode(), uses)) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
   }
 
   protected List<OperationOutcomeIssueComponent> makeIssue(IssueSeverity level, IssueType type, String location, String message, OpIssueCode code, String server, String msgId) {
@@ -336,12 +272,6 @@ public class ValueSetProcessBase {
   }
 
                          
-  public ContextUtilities getCu() {
-    if (cu == null) {
-      cu = new ContextUtilities(context);
-    }
-    return cu;
-  }
 
   protected boolean versionsMatch(@Nonnull String system, @Nonnull String candidate, @Nonnull String criteria) {
     if (system == null || candidate == null || criteria == null) {
@@ -517,7 +447,7 @@ public class ValueSetProcessBase {
         // the same goes for a value set it imports
         for (CanonicalType uri : inc.getValueSetList()) {
           // (the version of it the request's default-valueset-version picks, as everywhere else an import is followed)
-          String url = expParams == null ? getCu().pinValueSet(uri.getValue()) : getCu().pinValueSet(uri.getValue(), expParams);
+          String url = ValueSetUtilities.pinValueSet(uri.getValue(), expParams == null ? context.getExpansionParameters() : expParams);
           if (context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
             return true;
           }
@@ -597,8 +527,6 @@ public class ValueSetProcessBase {
     return allErrors;
   }
 
-  protected AlternateCodesProcessingRules altCodeParams = new AlternateCodesProcessingRules(false);
-  protected AlternateCodesProcessingRules allAltCodes = new AlternateCodesProcessingRules(true);
 
   protected String presentVersionList(Collection<String> versions) {
     List<String> list = Utilities.sorted(versions);

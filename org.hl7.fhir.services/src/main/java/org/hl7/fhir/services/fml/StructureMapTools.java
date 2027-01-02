@@ -48,7 +48,7 @@ import org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS;
 import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -88,6 +88,23 @@ import java.util.*;
 
 @Slf4j
 public class StructureMapTools {
+
+  /**
+   * @param url a canonical with a * in it, that stands for any text
+   * @return the maps in the context whose url matches
+   */
+  public static List<StructureMap> listMaps(IWorkerContext context, String url) {
+    List<StructureMap> res = new ArrayList<>();
+    String start = url.substring(0, url.indexOf("*"));
+    String end = url.substring(url.indexOf("*") + 1);
+    for (StructureMap map : context.fetchResourcesByType(StructureMap.class)) {
+      String u = map.getUrl();
+      if (u != null && u.startsWith(start) && u.endsWith(end)) {
+        res.add(map);
+      }
+    }
+    return res;
+  }
 
   public static final String MAP_WHERE_CHECK = "map.where.check";
   public static final String MAP_WHERE_LOG = "map.where.log";
@@ -547,6 +564,8 @@ public class StructureMapTools {
       newFmt = true;
       lexer.take();
       while (!lexer.hasToken(")")) {
+        if (lexer.done())
+          throw lexer.error("premature termination expecting ')' after the inputs of the group");
         parseInput(group, lexer, true);
         if (lexer.hasToken(","))
           lexer.token(",");
@@ -578,7 +597,7 @@ public class StructureMapTools {
       while (!lexer.hasToken("}")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group.getRuleList(), lexer, true);
+        parseRule(result, group.getRuleList(), lexer, true, 1);
       }
     } else {
       while (lexer.hasToken("input"))
@@ -586,7 +605,7 @@ public class StructureMapTools {
       while (!lexer.hasToken("endgroup")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group.getRuleList(), lexer, false);
+        parseRule(result, group.getRuleList(), lexer, false, 1);
       }
     }
     group.addFormatCommentsPost(lexer.getComments());
@@ -617,7 +636,14 @@ public class StructureMapTools {
   }
 
 
-  private void parseRule(StructureMap map, List<StructureMap.StructureMapGroupRuleComponent> list, FHIRLexer lexer, boolean newFmt) throws FHIRException {
+  // The deepest nesting of rules (rule ... then { rule ... then { ... } }) that is read: the same limit as FmlParser has.
+  // The rules are parsed, and then worked on, by recursion, so without a limit deeply nested rules end in a StackOverflowError
+  private static final int MAX_RULE_NESTING = 250;
+
+  private void parseRule(StructureMap map, List<StructureMap.StructureMapGroupRuleComponent> list, FHIRLexer lexer, boolean newFmt, int depth) throws FHIRException {
+    if (depth > MAX_RULE_NESTING) {
+      throw lexer.error("The rules are nested too deeply (more than " + MAX_RULE_NESTING + " levels)");
+    }
     StructureMap.StructureMapGroupRuleComponent rule = new StructureMap.StructureMapGroupRuleComponent();
     if (!newFmt) {
       rule.setName(lexer.takeDottedToken());
@@ -715,7 +741,7 @@ public class StructureMapTools {
           while (!lexer.hasToken("}")) {
             if (lexer.done())
               throw lexer.error("premature termination expecting '}' in nested group");
-            parseRule(map, rule.getRuleList(), lexer, newFmt);
+            parseRule(map, rule.getRuleList(), lexer, newFmt, depth + 1);
           }
           lexer.token("}");
         } else {
@@ -2132,7 +2158,7 @@ public class StructureMapTools {
       if (sd == null) {
         throw new FHIRException("Unable to create type "+tn);
       } else {
-        return Manager.build(worker, sd, profileUtilities);
+        return Manager.build(worker, sd);
       }
     } else {
       return ResourceFactory.createResourceOrType(tn);
@@ -2242,7 +2268,7 @@ public class StructureMapTools {
 
     String su = conceptMapUrl;
     if (conceptMapUrl.equals("http://hl7.org/fhir/ConceptMap/special-oid2uri")) {
-      String uri = new ContextUtilities(worker).oid2Uri(src.getCode());
+      String uri = IOIDServices.codeSystemForOid(worker, src.getCode());
       if (uri == null)
         uri = "urn:oid:" + src.getCode();
       if ("uri".equals(fieldToReturn))

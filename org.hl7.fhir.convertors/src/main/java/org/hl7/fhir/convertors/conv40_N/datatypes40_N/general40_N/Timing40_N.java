@@ -53,9 +53,9 @@ public class Timing40_N {
     if (src.hasPeriod()) tgt.setPeriodElement(Decimal40_N.convertDecimal(src.getPeriodElement()));
     if (src.hasPeriodMax()) tgt.setPeriodMaxElement(Decimal40_N.convertDecimal(src.getPeriodMaxElement()));
     if (src.hasPeriodUnit()) tgt.setPeriodUnitElement(CrossVersionElements40_N.toR6Code(src.getPeriodUnitElement(), convertUnitsOfTime(src.getPeriodUnitElement()), src.fhirType(), "periodUnit"));
-    tgt.setDayOfWeekList(src.getDayOfWeek().stream().map(Timing40_N::convertDayOfWeek).collect(Collectors.toList()));
+    tgt.setDayOfWeekList(src.getDayOfWeek().stream().map(Timing40_N::convertDayOfWeek).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasWhen())
-      tgt.setWhenList(src.getWhen().stream().map(Timing40_N::convertEventTiming).collect(Collectors.toList()));
+      tgt.setWhenList(src.getWhen().stream().map(Timing40_N::convertEventTiming).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.TimeType t : src.getTimeOfDay()) tgt.getTimeOfDayList().add(Time40_N.convertTime(t));
     if (src.hasOffset()) tgt.setOffsetElement(UnsignedInt40_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;
@@ -78,9 +78,9 @@ public class Timing40_N {
     if (src.hasPeriod()) tgt.setPeriodElement(Decimal40_N.convertDecimal(src.getPeriodElement()));
     if (src.hasPeriodMax()) tgt.setPeriodMaxElement(Decimal40_N.convertDecimal(src.getPeriodMaxElement()));
     if (src.hasPeriodUnit()) tgt.setPeriodUnitElement(CrossVersionElements40_N.toR4Code(src.getPeriodUnitElement(), convertUnitsOfTime(src.getPeriodUnitElement()), src.fhirType(), "periodUnit"));
-    tgt.setDayOfWeek(src.getDayOfWeekList().stream().map(Timing40_N::convertDayOfWeek).collect(Collectors.toList()));
+    tgt.setDayOfWeek(src.getDayOfWeekList().stream().map(Timing40_N::convertDayOfWeek).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasWhen())
-      tgt.setWhen(src.getWhenList().stream().map(Timing40_N::convertEventTiming).collect(Collectors.toList()));
+      tgt.setWhen(src.getWhenList().stream().map(Timing40_N::convertEventTiming).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     for (org.hl7.fhir.model.core.TimeType t : src.getTimeOfDayList()) tgt.getTimeOfDay().add(Time40_N.convertTime(t));
     if (src.hasOffset()) tgt.setOffsetElement(UnsignedInt40_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;

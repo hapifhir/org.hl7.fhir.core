@@ -194,6 +194,8 @@ public class SubscriptionStatus extends DomainResource {
         throw new FHIRException("Unknown SubscriptionNotificationType code '"+codeString+"'");
         }
     public String toCode(SubscriptionNotificationType code) {
+      if (code == SubscriptionNotificationType.NULL)
+        return null;
       if (code == SubscriptionNotificationType.HANDSHAKE)
         return "handshake";
       if (code == SubscriptionNotificationType.HEARTBEAT)

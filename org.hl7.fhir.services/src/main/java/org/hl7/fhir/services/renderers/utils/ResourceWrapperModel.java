@@ -6,6 +6,7 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -29,7 +30,7 @@ public class ResourceWrapperModel extends ResourceWrapper {
   
   private ResourceWrapperModel makeChild(String name, int index, ElementKind kind, Element em) {
     ResourceWrapperModel self = new ResourceWrapperModel();
-    self.contextUtils = this.contextUtils;
+    self.worker = this.worker;
     self.parent = this;
     self.name = name;
     self.index = index;
@@ -76,7 +77,7 @@ public class ResourceWrapperModel extends ResourceWrapper {
       return ElementKind.PrimitiveType;
     } else if (child.fhirType().contains("Backbone")) {
       return ElementKind.BackboneElement;
-    } else if (child.getProperty().getContextUtils().isDatatype(child.fhirType())) {
+    } else if (StructureDefinitionUtilities.isDatatype(child.getProperty().getContext(), child.fhirType())) {
       return ElementKind.DataType;
     } else if (!child.isResource()) {
       return ElementKind.BackboneElement;
@@ -107,7 +108,7 @@ public class ResourceWrapperModel extends ResourceWrapper {
     if (!isResource()) {
       return false;
     }
-    return contextUtils.isDomainResource(fhirType()); 
+    return StructureDefinitionUtilities.isDomainResource(worker, fhirType()); 
   }
   
   public XhtmlNode getNarrative() {
@@ -271,7 +272,7 @@ public class ResourceWrapperModel extends ResourceWrapper {
   public String getCodeSystemUri() {
     ElementDefinition pd = model.getProperty().getDefinition(); 
     if (pd != null && pd.hasBinding() && pd.getBinding().hasValueSet()) { 
-      ValueSet vs = contextUtils.getWorker().fetchResource(ValueSet.class, pd.getBinding().getValueSet(), ExtensionUtilities.getVersionResolutionRules(pd.getBinding().getValueSetElement()));
+      ValueSet vs = worker.fetchResource(ValueSet.class, pd.getBinding().getValueSet(), ExtensionUtilities.getVersionResolutionRules(pd.getBinding().getValueSetElement()));
       if (vs != null && vs.hasCompose() && !vs.getCompose().hasExclude() && vs.getCompose().getIncludeList().size() == 1) {
         return vs.getCompose().getIncludeFirstRep().getSystem(); 
       } 

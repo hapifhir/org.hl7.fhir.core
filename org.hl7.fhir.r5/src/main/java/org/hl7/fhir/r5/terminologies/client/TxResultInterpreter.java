@@ -65,6 +65,7 @@ public class TxResultInterpreter {
    * <ul>
    *   <li>no response (a timeout or a network error), a 408, 429, 502, 503 or 504, or a server that lost its cache
    *   twice running: SERVER_ERROR</li>
+   *   <li>the server couldn't be connected to, so the request wasn't made: SERVER_ERROR, whatever status it gave</li>
    *   <li>a 401, 403 or 407: NOSERVICE - we may not use the server (or the proxy to it), which says nothing about the
    *   value set</li>
    *   <li>a 500 or any other 5xx: INTERNAL_ERROR - the server failed rather than answering</li>
@@ -79,6 +80,9 @@ public class TxResultInterpreter {
       return TerminologyServiceErrorClass.SERVER_ERROR;
     }
     for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof TerminologyClientContext.ServerNotConnectedException) {
+        return TerminologyServiceErrorClass.SERVER_ERROR;
+      }
       if (t instanceof EFhirClientException) {
         EFhirClientException fe = (EFhirClientException) t;
         int code = fe.getCode();

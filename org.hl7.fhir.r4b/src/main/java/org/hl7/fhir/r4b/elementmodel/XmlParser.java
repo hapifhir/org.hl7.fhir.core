@@ -800,7 +800,7 @@ public class XmlParser extends ParserBase {
       do {
         b.append((char) i);
         i = stream.read();
-      } while (i != 0x3E);
+      } while (i != 0x3E && i != -1); // -1: the input ends inside the declaration; the XML parser reports that
       String header = b.toString();
       String e = null;
       i = header.indexOf("encoding=\"");

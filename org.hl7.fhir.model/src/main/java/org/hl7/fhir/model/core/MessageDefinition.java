@@ -166,6 +166,8 @@ public class MessageDefinition extends CanonicalResource {
         throw new FHIRException("Unknown MessageSignificanceCategory code '"+codeString+"'");
         }
     public String toCode(MessageSignificanceCategory code) {
+      if (code == MessageSignificanceCategory.NULL)
+        return null;
       if (code == MessageSignificanceCategory.CONSEQUENCE)
         return "consequence";
       if (code == MessageSignificanceCategory.CURRENCY)
@@ -299,6 +301,8 @@ public class MessageDefinition extends CanonicalResource {
         throw new FHIRException("Unknown MessageheaderResponseRequest code '"+codeString+"'");
         }
     public String toCode(MessageheaderResponseRequest code) {
+      if (code == MessageheaderResponseRequest.NULL)
+        return null;
       if (code == MessageheaderResponseRequest.ALWAYS)
         return "always";
       if (code == MessageheaderResponseRequest.ONERROR)

@@ -12,6 +12,11 @@ public enum BindingKind {
   /**
    * The max value set
    */
-  MAX_VS;
+  MAX_VS,
+  
+  /**
+   * An additional binding (ElementDefinition.binding.additional). Which one is given by its purpose
+   */
+  ADDITIONAL;
 
 }

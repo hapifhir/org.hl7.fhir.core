@@ -24,6 +24,8 @@ public class NodeStack {
   private Map<String, Element> ids;
   private boolean resetPoint = false;
   private boolean contained = false; 
+  private boolean noAdvice = false; // true inside a test of content against a profile that an expression asked for (conformsTo()): the policy advisor's rules don't apply to it
+  private java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy; // null: check everything
 
   public NodeStack(IWorkerContext context) {
     this.context = context;
@@ -44,7 +46,7 @@ public class NodeStack {
   }
 
   private String buildPathForElement(Element e, boolean first) {
-    if (e.getParentForValidator() != null) {
+    if (e.getParent() != null) {
       String node = e.getName().contains("/") ? e.getName().substring(e.getName().lastIndexOf("/")+1) : e.getName();
       if (e.hasIndex() && e.getProperty().isList() && e.getSpecial() == null) {
         node = node+"["+Integer.toString(e.getIndex())+"]";
@@ -52,7 +54,7 @@ public class NodeStack {
       if (!first && e.isResource()) {
         node = node +"/*"+e.fhirType()+"/"+e.getIdBase()+"*/";
       }
-      return buildPathForElement(e.getParentForValidator(), false)+"."+node;
+      return buildPathForElement(e.getParent(), false)+"."+node;
     } else {
       return e.getPath();
     }
@@ -126,6 +128,7 @@ public class NodeStack {
     res.element = element;
     res.definition = definition;
     res.contained = contained;
+    res.noAdvice = noAdvice;
     res.literalPath = getLiteralPath() + sep + element.getName();
     if (count > -1)
       res.literalPath = res.literalPath + "[" + Integer.toString(count) + "]";
@@ -245,6 +248,34 @@ public class NodeStack {
     } else {
       return parent.depth()+1;
     }
+  }
+
+  /**
+   * What the policy advisor said to check for this element (this element only, not its children). Code that
+   * validates the element after the advisor was asked finds the advice here
+   */
+  public boolean checks(org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction action) {
+    return elementPolicy == null || elementPolicy.contains(action);
+  }
+
+  public java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> getElementPolicy() {
+    return elementPolicy;
+  }
+
+  public void setElementPolicy(java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy) {
+    this.elementPolicy = elementPolicy;
+  }
+
+  /**
+   * true if this is inside a test of content against a profile that an expression asked for (conformsTo()). The test
+   * checks what the profile says, whatever the policy advisor's rules for elements, invariants and coded content are
+   */
+  public boolean isNoAdvice() {
+    return noAdvice;
+  }
+
+  public void setNoAdvice(boolean noAdvice) {
+    this.noAdvice = noAdvice;
   }
 
   public boolean isContained() {

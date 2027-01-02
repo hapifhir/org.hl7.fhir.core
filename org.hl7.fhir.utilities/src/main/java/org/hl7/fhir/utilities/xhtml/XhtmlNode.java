@@ -210,7 +210,7 @@ public class XhtmlNode extends XhtmlFluent implements IBaseXhtml {
                     "a.charset", "a.type", "a.name", "a.href", "a.hreflang", "a.rel", "a.rev", "a.shape", "a.coords", "img.src",
                     "img.alt", "img.longdesc", "img.height", "img.width", "img.usemap", "img.ismap", "map.name", "area.shape",
                     "area.coords", "area.href", "area.nohref", "area.alt", "table.summary", "table.width", "table.border",
-                    "table.frame", "table.rules", "table.cellspacing", "table.cellpadding", "pre.space", "td.nowrap"
+                    "table.frame", "table.rules", "table.cellspacing", "table.cellpadding", "pre.space", "td.nowrap", "th.nowrap"
                     );
             if (!ok)
               errors.add("Error at "+path+": Found attribute "+name+"."+an+" in a resource");          

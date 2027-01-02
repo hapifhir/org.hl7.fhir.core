@@ -122,7 +122,6 @@ public class NPMPackageGenerator {
   private JsonObject packageManifest;
   private NpmPackageIndexBuilder indexer;
   private String igVersion;
-  private String indexdb;
 
   private final List<String> dependencyWarnings = new ArrayList<>();
 
@@ -191,7 +190,7 @@ public class NPMPackageGenerator {
 
   private void buildPackageJson(String canonical, PackageType kind, String web, Date date, ImplementationGuide ig,
       List<String> fhirVersion, boolean notForPublication) throws FHIRException, IOException {
-    String dtHuman = new SimpleDateFormat("EEE, MMM d, yyyy HH:mmZ", new Locale("en", "US")).format(date);
+    String dtHuman = new SimpleDateFormat("EEE, MMM d, yyyy HH:mm", new Locale("en", "US")).format(date);
     String dt = new SimpleDateFormat("yyyyMMddHHmmss").format(date);
 
     JsonObject npm = new JsonObject();
@@ -522,9 +521,8 @@ public class NPMPackageGenerator {
     bufferedOutputStream = new BufferedOutputStream(OutputStream);
     gzipOutputStream = new GzipCompressorOutputStream(bufferedOutputStream);
     tar = new TarArchiveOutputStream(gzipOutputStream);
-    indexdb = Utilities.path("[tmp]", "tmp-"+UUID.randomUUID().toString()+".db");
     indexer = new NpmPackageIndexBuilder();
-    indexer.start(indexdb);
+    indexer.start();
   }
 
   public void addFile(Category cat, String name, byte[] content) throws IOException {
@@ -565,9 +563,6 @@ public class NPMPackageGenerator {
   private void buildIndexJson() throws IOException {
     byte[] content = FileUtilities.stringToBytes(indexer.build());
     addFile(Category.RESOURCE, ".index.json", content);
-    content = FileUtilities.fileToBytes(indexdb);
-    ManagedFileAccess.file(indexdb).delete();
-    addFile(Category.RESOURCE, ".index.db", content);
   }
 
   public String filename() {

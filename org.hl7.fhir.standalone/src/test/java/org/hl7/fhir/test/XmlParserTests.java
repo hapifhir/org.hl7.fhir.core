@@ -3,7 +3,7 @@ package org.hl7.fhir.test;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -46,7 +46,7 @@ public class XmlParserTests {
     for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
       if (!sd.hasSnapshot()) {
         System.out.println("generate snapshot for " + sd.getUrl());
-        new ContextUtilities(context).generateSnapshot(sd);
+        SnapshotGenerator.generate(context, sd);
       }
     }
   }

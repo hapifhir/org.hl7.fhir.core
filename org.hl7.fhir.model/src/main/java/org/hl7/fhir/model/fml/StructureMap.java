@@ -156,6 +156,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapGroupTypeModeVS code '"+codeString+"'");
         }
     public String toCode(StructureMapGroupTypeModeVS code) {
+      if (code == StructureMapGroupTypeModeVS.NULL)
+        return null;
       if (code == StructureMapGroupTypeModeVS.TYPES)
         return "types";
       if (code == StructureMapGroupTypeModeVS.TYPEANDTYPES)
@@ -259,6 +261,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapInputModeVS code '"+codeString+"'");
         }
     public String toCode(StructureMapInputModeVS code) {
+      if (code == StructureMapInputModeVS.NULL)
+        return null;
       if (code == StructureMapInputModeVS.SOURCE)
         return "source";
       if (code == StructureMapInputModeVS.TARGET)
@@ -390,6 +394,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapModelModeVS code '"+codeString+"'");
         }
     public String toCode(StructureMapModelModeVS code) {
+      if (code == StructureMapModelModeVS.NULL)
+        return null;
       if (code == StructureMapModelModeVS.SOURCE)
         return "source";
       if (code == StructureMapModelModeVS.QUERIED)
@@ -539,6 +545,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapSourceListModeVS code '"+codeString+"'");
         }
     public String toCode(StructureMapSourceListModeVS code) {
+      if (code == StructureMapSourceListModeVS.NULL)
+        return null;
       if (code == StructureMapSourceListModeVS.FIRST)
         return "first";
       if (code == StructureMapSourceListModeVS.NOTFIRST)
@@ -676,6 +684,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapTargetListModeVS code '"+codeString+"'");
         }
     public String toCode(StructureMapTargetListModeVS code) {
+      if (code == StructureMapTargetListModeVS.NULL)
+        return null;
       if (code == StructureMapTargetListModeVS.FIRST)
         return "first";
       if (code == StructureMapTargetListModeVS.SHARE)
@@ -993,6 +1003,8 @@ public class StructureMap extends CanonicalResource {
         throw new FHIRException("Unknown StructureMapTransformVS code '"+codeString+"'");
         }
     public String toCode(StructureMapTransformVS code) {
+      if (code == StructureMapTransformVS.NULL)
+        return null;
       if (code == StructureMapTransformVS.CREATE)
         return "create";
       if (code == StructureMapTransformVS.COPY)

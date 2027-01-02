@@ -166,6 +166,8 @@ public class Coverage extends DomainResource {
         throw new FHIRException("Unknown Kind code '"+codeString+"'");
         }
     public String toCode(Kind code) {
+      if (code == Kind.NULL)
+        return null;
       if (code == Kind.INSURANCE)
         return "insurance";
       if (code == Kind.SELFPAY)

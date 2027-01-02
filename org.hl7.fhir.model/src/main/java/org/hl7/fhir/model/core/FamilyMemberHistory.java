@@ -180,6 +180,8 @@ public class FamilyMemberHistory extends DomainResource {
         throw new FHIRException("Unknown FamilyHistoryStatus code '"+codeString+"'");
         }
     public String toCode(FamilyHistoryStatus code) {
+      if (code == FamilyHistoryStatus.NULL)
+        return null;
       if (code == FamilyHistoryStatus.PARTIAL)
         return "partial";
       if (code == FamilyHistoryStatus.COMPLETED)

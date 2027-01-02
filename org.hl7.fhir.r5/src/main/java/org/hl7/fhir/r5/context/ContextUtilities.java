@@ -253,6 +253,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     if ((!p.hasSnapshot() || isProfileNeedsRegenerate(p))) {
       if (!p.hasBaseDefinition())
         throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___HAS_NO_BASE_AND_NO_SNAPSHOT, p.getName(), p.getUrl()));
+      checkBasesWithoutSnapshot(p);
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, p.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(p.getBaseDefinitionElement()), null, p);
       if (sd == null && "http://hl7.org/fhir/StructureDefinition/Base".equals(p.getBaseDefinitionNoVersion())) {
         sd = ProfileUtilities.makeBaseDefinition(p.getFhirVersion());
@@ -273,6 +274,14 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
         xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
       }
       pu.setXver(xverManager);
+      // an element with no path (or an empty one) can't be placed, and sorting the differential would just leave it
+      // out: the profile would then be used without what that element says. So it's refused here, before anything
+      // is generated, and the profile has no snapshot
+      for (ElementDefinition ed : p.getDifferential().getElement()) {
+        if (!ed.hasPath() || ed.getPath().isEmpty()) {
+          throw new DefinitionException(context.formatMessage(I18nConstants.NO_PATH_ON_ELEMENT_IN_DIFFERENTIAL_IN_, p.getUrl()));
+        }
+      }
       if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
         pu.sortDifferential(sd, p, p.getUrl(), errors, true);
       }
@@ -285,7 +294,10 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
         if ((!ProfileUtilities.isSuppressIgnorableExceptions() && msg.getLevel() == ValidationMessage.IssueSeverity.ERROR) || msg.getLevel() == ValidationMessage.IssueSeverity.FATAL) {
           if (!msg.isIgnorableError()) {
             throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
-          } else {
+          } else if (!(p.hasSourcePackage() && p.getSourcePackage().isCore())) {
+            // not for a profile from a core package: the snapshot is generated anyway, and no one reading the log can
+            // do anything about the profile (e.g. example-composition, which is published without a snapshot, and
+            // whose slices add up to more than the minimum of the element they slice)
             log.error(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
           }
         }
@@ -297,6 +309,35 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     p.setGeneratedSnapshot(true);
   }
 
+
+  // The most profiles without a snapshot that can be based on each other. Real chains of profiles have a handful of
+  // steps (and most of those have a snapshot already); each step here is some levels of recursion
+  private static final int MAX_BASES_WITHOUT_SNAPSHOT = 100;
+
+  /**
+   * A base that has no snapshot gets one when it's fetched, inside the generation of the snapshot of the profile that is
+   * based on it. So a profile that is based on itself - directly, or by way of other profiles - would never get there
+   * (it ends in a StackOverflowError), and so would a very long chain of profiles without snapshots. This follows the
+   * bases without generating anything (fetchResourceRaw), and reports a circle or a chain that is too long
+   */
+  private void checkBasesWithoutSnapshot(StructureDefinition p) throws DefinitionException {
+    List<StructureDefinition> seen = new ArrayList<>();
+    List<String> urls = new ArrayList<>();
+    StructureDefinition sd = p;
+    do {
+      for (StructureDefinition s : seen) {
+        if (s == sd) {
+          throw new DefinitionException(context.formatMessage(I18nConstants.CIRCULAR_SNAPSHOT_REFERENCES_DETECTED_CANNOT_GENERATE_SNAPSHOT_STACK__, urls.toString()));
+        }
+      }
+      seen.add(sd);
+      urls.add(sd.getVersionedUrl());
+      if (seen.size() > MAX_BASES_WITHOUT_SNAPSHOT) {
+        throw new DefinitionException(context.formatMessage(I18nConstants.SNAPSHOT_BASE_CHAIN_TOO_LONG, p.getVersionedUrl(), MAX_BASES_WITHOUT_SNAPSHOT));
+      }
+      sd = sd.hasBaseDefinition() ? context.fetchResourceRaw(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement())) : null;
+    } while (sd != null && !sd.hasSnapshot());
+  }
 
   // work around the fact that some Implementation guides were published with old snapshot generators that left invalid snapshots behind.
   private boolean isProfileNeedsRegenerate(StructureDefinition p) {
@@ -368,7 +409,8 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
 
   public StructureDefinition fetchByJsonName(String key) {
     for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
-      ElementDefinition ed = sd.getSnapshot().getElementFirstRep();
+      // not getElementFirstRep() when there is no snapshot: it would add an empty element to the definition
+      ElementDefinition ed = sd.hasSnapshot() && sd.getSnapshot().hasElement() ? sd.getSnapshot().getElementFirstRep() : null;
       if (/*sd.getKind() == StructureDefinitionKind.LOGICAL && */
         // this is turned off because it's valid to use a FHIR type directly in
         // an extension of this kind, and that can't be a logical model. Any profile on
@@ -407,7 +449,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     String end = url.substring(url.indexOf("*") + 1);
     for (StructureMap map : context.fetchResourcesByType(StructureMap.class)) {
       String u = map.getUrl();
-      if (u.startsWith(start) && u.endsWith(end)) {
+      if (u != null && u.startsWith(start) && u.endsWith(end)) {
         res.add(map);
       }
     }
@@ -433,7 +475,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     }
     List<StructureDefinition> candidates = new ArrayList<>();
     for (StructureDefinition sd : getStructures()) {
-      if (sd.getType().equals(typeName)) {
+      if (typeName != null && typeName.equals(sd.getType())) { // some definitions have no type (Definition, Event and Request in STU3)
         candidates.add(sd);
       }
     }
@@ -501,6 +543,41 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
       }
     }
     return res;
+  }
+
+  /**
+   * @return whether resources of the type are metadata resources: the definition says that it implements
+   *   MetadataResource (directly, or through what it is based on or implements). Before R5 no definition says so,
+   *   and the known list (VersionUtilities.getMetadataResourceNames) is used as well
+   */
+  public boolean isMetadataResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    StructureDefinition sd = context.fetchTypeDefinition(type);
+    if (implementsMetadataResource(sd, new HashSet<>())) {
+      return true;
+    }
+    return (sd == null || !VersionUtilities.isR5Plus(context.getVersion())) && VersionUtilities.getMetadataResourceNames(context.getVersion()).contains(type);
+  }
+
+  private boolean implementsMetadataResource(StructureDefinition sd, Set<String> visited) {
+    while (sd != null && visited.add(sd.getVersionedUrl())) {
+      if ("MetadataResource".equals(sd.getType())) {
+        return true;
+      }
+      for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
+        String implemented = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+        if ("http://hl7.org/fhir/StructureDefinition/MetadataResource".equals(implemented)) {
+          return true;
+        }
+        if (implemented != null && implementsMetadataResource(context.fetchResource(StructureDefinition.class, implemented, IWorkerContext.VersionResolutionRules.defaultRule()), visited)) {
+          return true;
+        }
+      }
+      sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+    }
+    return false;
   }
 
   private boolean isCanonicalResource(StructureDefinition sd, Set<String> visited) {

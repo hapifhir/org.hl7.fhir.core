@@ -294,6 +294,8 @@ public class NarrativeGenerationTests {
     var simpleContext = TestingUtilities.getSharedWorkerContext("6.0.0-snapshot1");
     // the build marker in generated scripts is random - fix it so the IG mode outputs are stable
     org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.uuid = "00000000-0000-0000-0000-000000000000";
+    // the answers are recorded in the txCache: only contact the server if one is missing
+    simpleContext.getTxClientManager().setUseRecordedMetadata(true);
     simpleContext.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), "https://tx-dev.fhir.org", "Instance-Generator", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
     context = simpleContext;
     FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
@@ -302,6 +304,8 @@ public class NarrativeGenerationTests {
   }
   @AfterAll
   static void tearDown() {
+    // the context is shared with other test classes
+    TestingUtilities.getSharedWorkerContext("6.0.0-snapshot1").getTxClientManager().setUseRecordedMetadata(false);
     context = null;
   }
 
@@ -367,7 +371,7 @@ public class NarrativeGenerationTests {
     if (test.genSnapshot && source instanceof StructureDefinition) {
       generateSnapshot(rc, (StructureDefinition) source);
     }
-    XhtmlNode x = new RendererFactory().factory(source, rc).buildNarrative(ResourceWrapper.forResource(rc.getContextUtilities(), source));
+    XhtmlNode x = new RendererFactory().factory(source, rc).buildNarrative(ResourceWrapper.forResource(rc.getWorker(), source));
     String expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("r6", "narrative", "output", test.getId() + ".html"));
     String actual = HEADER+new XhtmlComposer(true, test.pretty).compose(x)+FOOTER;
     String expectedFileName = CompareUtilities.tempFile("narrative6", test.getId() + ".expected.html");
@@ -377,7 +381,7 @@ public class NarrativeGenerationTests {
     String msg = new CompareUtilities().checkXMLIsSame(id, expectedFileName, actualFileName);
     Assertions.assertTrue(msg == null, "Output does not match expected: "+msg);
 
-    String disp = new RendererFactory().factory(source, rc).buildSummary(ResourceWrapper.forResource(rc.getContextUtilities(), source));
+    String disp = new RendererFactory().factory(source, rc).buildSummary(ResourceWrapper.forResource(rc.getWorker(), source));
     expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("r6", "narrative", "output", test.getId() + ".txt"));
     actual = disp;
     expectedFileName = CompareUtilities.tempFile("narrative6", test.getId() + ".expected.txt");
@@ -394,7 +398,7 @@ public class NarrativeGenerationTests {
     //    
 //    if (test.isMeta()) {
 //      org.hl7.fhir.services.elementmodel.Element e = Manager.parseSingle(context, TestingUtilities.loadTestResourceStream("r6", "narrative", test.getId() + ".xml"), FhirFormat.XML); 
-//      x = RendererFactory.factory(source, rc).build(ResourceElement.forResource(rc.getContextUtilities(), rc.getProfileUtilities(), e));
+//      x = RendererFactory.factory(source, rc).build(ResourceElement.forResource(rc.getWorker(), rc.getProfileUtilities(), e));
 //
 //      expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("r6", "narrative", "output", test.getId() + "-meta.html"));
 //      actual = HEADER+new XhtmlComposer(true, true).compose(x)+FOOTER;
@@ -431,7 +435,7 @@ public class NarrativeGenerationTests {
    */
   private void checkStructureDefinitionView(String id, TestDetails test, StructureDefinition sd, String view, RenderingContext rc) throws Exception {
     StructureDefinitionRenderer sdr = new StructureDefinitionRenderer(rc);
-    ResourceWrapper res = ResourceWrapper.forResource(rc.getContextUtilities(), sd);
+    ResourceWrapper res = ResourceWrapper.forResource(rc.getWorker(), sd);
     String corePath = rc.getLink(KnownLinkType.SPEC, false);
     boolean logical = sd.getKind() == StructureDefinition.StructureDefinitionKind.LOGICAL;
     XhtmlNode x;

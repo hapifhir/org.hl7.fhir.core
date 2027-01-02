@@ -10,6 +10,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.TerminologyUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.services.conformance.profile.TypeProfileRootMerger;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ITerminologyClientManager;
@@ -387,6 +388,51 @@ public class CompliesWithChecker {
     }
   }
 
+  /** whether the class of the value (or one it extends) has a toString() of its own, rather than the one Object has */
+  private static boolean hasOwnToString(org.hl7.fhir.model.Base value) {
+    try {
+      return value.getClass().getMethod("toString").getDeclaringClass() != Object.class;
+    } catch (NoSuchMethodException e) {
+      return false; // every class has one
+    }
+  }
+
+  /**
+   * a compact rendering of a fixed value, pattern or other value for messages: the primitive value, or the properties that have values
+   */
+  private static String describeValue(org.hl7.fhir.model.Base value) {
+    if (value == null) {
+      return "null";
+    }
+    if (value.isPrimitive()) {
+      return value.hasPrimitiveValue() ? value.primitiveValue() : "";
+    }
+    // the types that describe themselves (CodeableConcept, Coding, Quantity...) keep their own form. The others have
+    // the toString() of Object, which says nothing
+    if (hasOwnToString(value)) {
+      String s = value.toString();
+      if (s != null) {
+        return s;
+      }
+    }
+    StringBuilder b = new StringBuilder();
+    for (Property p : value.getChildren()) {
+      if (p.hasValues()) {
+        b.append(b.length() == 0 ? "" : ", ").append(p.getName()).append(": ");
+        if (p.getValues().size() == 1) {
+          b.append(describeValue(p.getValues().get(0)));
+        } else {
+          b.append("[");
+          for (int i = 0; i < p.getValues().size(); i++) {
+            b.append(i == 0 ? "" : ", ").append(describeValue(p.getValues().get(i)));
+          }
+          b.append("]");
+        }
+      }
+    }
+    return "{" + b.toString() + "}";
+  }
+
   private boolean checkElementComplies(List<ValidationMessage> messages, String claimeePath, ElementDefinition claimee, ElementDefinition authority, StructureDefinition claimeeProfile, StructureDefinition authorityProfile, boolean inSlice) throws IOException {
     boolean doInner = true;
     if (!inSlice) {
@@ -399,20 +445,20 @@ public class CompliesWithChecker {
     }
     if (authority.hasFixed()) {
       if (!claimee.hasFixed()) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "fixed", authority.getFixed(), null, claimee.getId()), IssueSeverity.ERROR));
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "fixed", describeValue(authority.getFixed()), null,claimee.getId()), IssueSeverity.ERROR));
       } else if (!compliesWith(authority.getFixed(), claimee.getFixed())) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "fixed", authority.getFixed(), claimee.getFixed(), claimee.getId()), IssueSeverity.ERROR));
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "fixed", describeValue(authority.getFixed()), describeValue(claimee.getFixed()),claimee.getId()), IssueSeverity.ERROR));
       }
     } else if (authority.hasPattern()) {
       if (!claimee.hasFixed() && !claimee.hasPattern()) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", authority.getPattern(), null, claimee.getId()), IssueSeverity.ERROR));
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", describeValue(authority.getPattern()), null,claimee.getId()), IssueSeverity.ERROR));
       } else if (claimee.hasFixed()) {
         if (!compliesWith(authority.getPattern(), claimee.getFixed())) {
-          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", authority.getPattern(), claimee.getFixed(), claimee.getId()), IssueSeverity.ERROR));
+          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", describeValue(authority.getPattern()), describeValue(claimee.getFixed()),claimee.getId()), IssueSeverity.ERROR));
         }
       } else { // if (claimee.hasPattern())
         if (!compliesWith(authority.getPattern(), claimee.getPattern())) {
-          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", authority.getPattern(), claimee.getPattern(), claimee.getId()), IssueSeverity.ERROR));
+          messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "pattern", describeValue(authority.getPattern()), describeValue(claimee.getPattern()),claimee.getId()), IssueSeverity.ERROR));
         }
       }
     }
@@ -425,18 +471,14 @@ public class CompliesWithChecker {
       }
     }
     if (authority.hasMinValue()) {
-      if (notGreaterThan(authority.getMinValue(), claimee.getMinValue())) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "minValue", authority.getMinValue(), claimee.getMinValue(), claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "minValue", authority.getMinValue(), claimee.getMinValue(), false, claimee.getId());
     }
     if (authority.hasMaxValue()) {
-      if (notLessThan(authority.getMaxValue(), claimee.getMaxValue())) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxValue", authority.getMaxValue(), claimee.getMaxValue(), claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "maxValue", authority.getMaxValue(), claimee.getMaxValue(), true, claimee.getId());
     }
     if (authority.hasMaxLength()) {
-      if (authority.getMaxLength() < claimee.getMaxLength()) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", authority.getMaxValue(), claimee.getMaxValue(), claimee.getId()), IssueSeverity.ERROR));
+      if (!claimee.hasMaxLength() || authority.getMaxLength() < claimee.getMaxLength()) {
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", Integer.toString(authority.getMaxLength()), claimee.hasMaxLength() ? Integer.toString(claimee.getMaxLength()) : null, claimee.getId()), IssueSeverity.ERROR));
       }
     }
     if (authority.hasMustHaveValue()) {
@@ -580,41 +622,20 @@ public class CompliesWithChecker {
     return false;
   }
 
-  private boolean notLessThan(DataType v1, DataType v2) {
-    if (v2 == null) {
-      return true;
+  /**
+   * A profile that claims to comply with another has to be at least as strict as it. So it's an error if the claimee has 
+   * no limit, or a limit that allows more than the limit of the authority does (a lower minimum, or a higher maximum).
+   * If the two limits can't be compared (e.g. quantities with different units), the claim can't be checked: a warning   
+   */
+  private void checkLimit(List<ValidationMessage> messages, String claimeePath, String name, DataType authority, DataType claimee, boolean max, String claimeeId) {
+    Integer c = claimee == null ? null : TypeProfileRootMerger.compareValues(claimee, authority);
+    if (claimee != null && c == null) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_COMPARABLE, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.WARNING));
+    } else if (claimee == null || (max ? c > 0 : c < 0)) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.ERROR));
     }
-    if (!v1.fhirType().equals(v2.fhirType())) {
-      return true;
-    }
-    switch (v1.fhirType()) {
-    case "date" :
-    case "dateTime":
-    case "instant":
-      return !((DateTimeType) v1).before((DateTimeType) v2);
-    case "time":
-      return v1.primitiveValue().compareTo(v2.primitiveValue()) >= 0;
-    case "decimal":
-      return ((DecimalType) v1).compareTo((DecimalType) v2) >= 0;
-    case "integer":
-    case "integer64":
-    case "positiveInt":
-    case "unsignedInt":
-      int i1 = Integer.parseInt(v1.toString());
-      int i2 = Integer.parseInt(v2.toString());
-      return i1 >= i2; 
-    case "Quantity":
-      Quantity q1 = (Quantity) v1;
-      Quantity q2 = (Quantity) v2;
-      
-    default: 
-      return true;
-    }
-  }
-
-  private boolean notGreaterThan(DataType minValue, DataType minValue2) {
-    // TODO Auto-generated method stub
-    return false;
   }
 
   private boolean hasType(TypeRefComponent tr, List<TypeRefComponent> types) {
@@ -683,7 +704,7 @@ public class CompliesWithChecker {
 
     public String describe() {
       if (value != null) {
-        return value.toString();
+        return describeValue(value);
       } else {
         return vs.present();
       }

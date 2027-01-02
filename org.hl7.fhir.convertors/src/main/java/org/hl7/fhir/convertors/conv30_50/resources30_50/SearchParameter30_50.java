@@ -249,9 +249,11 @@ public class SearchParameter30_50 {
     for (org.hl7.fhir.dstu3.model.CodeType t : src.getTarget()) tgt.getTarget().add(new Enumeration<VersionIndependentResourceTypesAll>(new VersionIndependentResourceTypesAllEnumFactory(), t.getValue()));
     tgt.setComparator(src.getComparator().stream()
       .map(SearchParameter30_50::convertSearchComparator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     tgt.setModifier(src.getModifier().stream()
       .map(SearchParameter30_50::convertSearchModifierCode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.dstu3.model.StringType t : src.getChain()) tgt.addChain(t.getValue());
     for (org.hl7.fhir.dstu3.model.SearchParameter.SearchParameterComponentComponent t : src.getComponent())
@@ -304,9 +306,11 @@ public class SearchParameter30_50 {
     for (Enumeration<VersionIndependentResourceTypesAll> t : src.getTarget()) tgt.getTarget().add(Code30_50.convertCode(t.getCodeType()));
     tgt.setComparator(src.getComparator().stream()
       .map(SearchParameter30_50::convertSearchComparator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     tgt.setModifier(src.getModifier().stream()
       .map(SearchParameter30_50::convertSearchModifierCode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r5.model.StringType t : src.getChain()) tgt.addChain(t.getValue());
     for (org.hl7.fhir.r5.model.SearchParameter.SearchParameterComponentComponent t : src.getComponent())

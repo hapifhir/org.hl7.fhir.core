@@ -34,7 +34,8 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
 
   @Override
   public XVerExtensionStatus status(String url) throws FHIRException {
-    if (url.length() < 54) {
+    if (url.length() < 54 || !matchingUrl(url)) {
+      // not the URL of a cross-version extension at all: the version and the element are read from fixed places in it
       return XVerExtensionStatus.Invalid;
     }
     url = url.replace("%5Bx%5D", "[x]");
@@ -68,6 +69,9 @@ public class XVerExtensionManagerOld extends XVerExtensionManager {
 
   @Override
   public StructureDefinition getDefinition(String url) {
+    if (!matchingUrl(url)) {
+      return null;
+    }
     url = url.replace("%5Bx%5D", "[x]");
     String verSource = url.substring(20, 23);
     String verTarget = VersionUtilities.getMajMin(context.getVersion());

@@ -27,7 +27,7 @@ public class ElementDefinition14_50 {
     org.hl7.fhir.r5.model.ElementDefinition tgt = new org.hl7.fhir.r5.model.ElementDefinition();
     ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().copyElement(src, tgt, VersionConvertorConstants.EXT_MUST_VALUE, VersionConvertorConstants.EXT_VALUE_ALT);
     if (src.hasPathElement()) tgt.setPathElement(String14_50.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_50::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_50::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasName()) tgt.setSliceNameElement(String14_50.convertString(src.getNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String14_50.convertString(src.getLabelElement()));
     for (org.hl7.fhir.dstu2016may.model.Coding t : src.getCode()) tgt.addCode(Coding14_50.convertCoding(t));
@@ -54,6 +54,9 @@ public class ElementDefinition14_50 {
         tgt.setFixed(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getFixed()));
       if (src.hasPattern())
         tgt.setPattern(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getPattern()));
+      // the validator compares these with 2016May content, so the 2016May values are kept with them (and passed on from R5 to R6)
+      org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+      org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
       if (src.hasExample())
         tgt.addExample().setLabel("General").setValue(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getExample()));
       if (src.hasMinValue())
@@ -92,7 +95,7 @@ public class ElementDefinition14_50 {
     ElementDefinition tgt = new ElementDefinition();
     ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().copyElement(src, tgt);
     if (src.hasPathElement()) tgt.setPathElement(String14_50.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_50::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition14_50::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setNameElement(String14_50.convertString(src.getSliceNameElement()));
     if (src.hasLabel()) tgt.setLabelElement(String14_50.convertString(src.getLabelElement()));
     for (org.hl7.fhir.r5.model.Coding t : src.getCode()) tgt.addCode(Coding14_50.convertCoding(t));

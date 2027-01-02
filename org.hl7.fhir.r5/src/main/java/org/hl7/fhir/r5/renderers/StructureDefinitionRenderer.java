@@ -2101,7 +2101,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         }
       }
       if (root) {
-        if (ExtensionUtilities.readBoolExtension(profile, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
+        if (ProfileUtilities.isObligationProfile(profile)) {
           if (!c.getPieces().isEmpty()) {
             c.addPiece(gen.new Piece("br"));
           }
@@ -4336,10 +4336,19 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdCache = new HashMap<String, ElementDefinition>(); 
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
-      for (ElementDefinition e : sd.getSnapshot().getElement()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
-        sdCache.put(e.getId(), e); 
-      } 
+      // The links are rewritten in a copy of each element, and it's the copy that is compared against. The element
+      // itself belongs to a definition that is shared with everything else that renders or validates against it
+      boolean oldCopyUserData = Base.isCopyUserData();
+      Base.setCopyUserData(true);
+      try {
+        for (ElementDefinition e : sd.getSnapshot().getElement()) { 
+          ElementDefinition copy = e.copy();
+          context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, copy, sd, false); 
+          sdCache.put(copy.getId(), copy); 
+        } 
+      } finally {
+        Base.setCopyUserData(oldCopyUserData);
+      }
     } 
     return sdCache.get(id); 
   } 
@@ -4939,10 +4948,10 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     ObligationsRenderer obr = new ObligationsRenderer(corePath, sdx, d.getPath(), context, hostMd, this, true); 
     obr.seeObligations(d.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_CORE, ExtensionDefinitions.EXT_OBLIGATION_TOOLS)); 
     obr.seeRootObligations(d.getId(), sdx.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_CORE, ExtensionDefinitions.EXT_OBLIGATION_TOOLS)); 
-    if (obr.hasObligations() || (root && (sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD) || sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD)))) {
+    if (obr.hasObligations() || (root && (sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD) || sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD)))) {
       XhtmlNode ul = ret.ul(); 
       if (root) { 
-        if (sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
+        if (sdx.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
           ul.li().tx(context.formatPhrase(RenderingI18nContext.STRUC_DEF_OBLIG_ADD));            
         }  
         for (Extension ext : sdx.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD)) {

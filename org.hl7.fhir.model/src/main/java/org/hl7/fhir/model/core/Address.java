@@ -164,6 +164,8 @@ public class Address extends DataType implements ICompositeType {
         throw new FHIRException("Unknown AddressType code '"+codeString+"'");
         }
     public String toCode(AddressType code) {
+      if (code == AddressType.NULL)
+        return null;
       if (code == AddressType.POSTAL)
         return "postal";
       if (code == AddressType.PHYSICAL)
@@ -311,6 +313,8 @@ public class Address extends DataType implements ICompositeType {
         throw new FHIRException("Unknown AddressUse code '"+codeString+"'");
         }
     public String toCode(AddressUse code) {
+      if (code == AddressUse.NULL)
+        return null;
       if (code == AddressUse.HOME)
         return "home";
       if (code == AddressUse.WORK)

@@ -89,7 +89,7 @@ public class MeasureValidator extends BaseValidator {
             ok = validateMeasureCriteria(hostContext, errors, mctxt, crit, nsc) && ok;
           }
           int c2 = 0;
-          List<Element> cpl = group.getChildrenByName("component");
+          List<Element> cpl = st.getChildrenByName("component"); // the components of the stratifier
           for (Element cp : cpl) {
             NodeStack ns3 = ns2.push(cp, c2, null, null);
             warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, cp.line(), cp.col(), ns3.getLiteralPath(), cpl.size() == 1 || cp.hasChild("code", false), I18nConstants.MEASURE_M_GROUP_STRATA_COMP_NO_CODE);
@@ -183,11 +183,11 @@ public class MeasureValidator extends BaseValidator {
           ok = false;
         }
         if (lib != null) {
-          if (warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), lib.hasUserData(MeasureContext.USER_DATA_ELM), I18nConstants.MEASURE_M_CRITERIA_CQL_NO_ELM, lib.getUrl())) {
-            if (lib.getUserData(MeasureContext.USER_DATA_ELM) instanceof String) {
-              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), false, I18nConstants.MEASURE_M_CRITERIA_CQL_ERROR, lib.getUrl(), lib.getUserString(MeasureContext.USER_DATA_ELM)) && ok;            
-            } else if (lib.getUserData(MeasureContext.USER_DATA_ELM) instanceof Document) {
-              org.w3c.dom.Element elm = ((Document)lib.getUserData(MeasureContext.USER_DATA_ELM)).getDocumentElement();
+          if (warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), mctxt.elm(lib) != null, I18nConstants.MEASURE_M_CRITERIA_CQL_NO_ELM, lib.getUrl())) {
+            if (mctxt.elm(lib) instanceof String) {
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), false, I18nConstants.MEASURE_M_CRITERIA_CQL_ERROR, lib.getUrl(), (String) mctxt.elm(lib)) && ok;            
+            } else if (mctxt.elm(lib) instanceof Document) {
+              org.w3c.dom.Element elm = ((Document) mctxt.elm(lib)).getDocumentElement();
               if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), isValidElm(elm), I18nConstants.MEASURE_M_CRITERIA_CQL_ELM_NOT_VALID, lib.getUrl(), cqlRef)) {
                 ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, crit.line(), crit.col(), nsc.getLiteralPath(), hasCqlTarget(elm, cqlRef), I18nConstants.MEASURE_M_CRITERIA_CQL_NOT_FOUND, lib.getUrl(), cqlRef) && ok;
               }
@@ -273,7 +273,7 @@ public class MeasureValidator extends BaseValidator {
   private Measure loadMeasure(Element resource, String id) throws FHIRException {
     try {
       for (Element contained : resource.getChildren("contained")) {
-        if (contained.getIdBase().equals(id)) {
+        if (contained.getIdBase() != null && contained.getIdBase().equals(id)) {
           FhirPublication v = FhirPublication.fromCode(context.getFHIRVersion());
           ByteArrayOutputStream bs = new ByteArrayOutputStream();
           new JsonParser(context).compose(contained, bs, OutputStyle.NORMAL, id);
@@ -299,7 +299,21 @@ public class MeasureValidator extends BaseValidator {
                 return (Measure) rN;
               else
                 return null;
+            case R4B:
+              org.hl7.fhir.r4b.model.Resource r4b = new org.hl7.fhir.r4b.formats.JsonParser().parse(json);
+              rN = org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N.convertResource(r4b);
+              if (rN instanceof Measure)
+                return (Measure) rN;
+              else
+                return null;
             case R5:
+              org.hl7.fhir.r5.model.Resource r5 = new org.hl7.fhir.r5.formats.JsonParser().parse(json);
+              rN = org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N.convertResource(r5);
+              if (rN instanceof Measure)
+                return (Measure) rN;
+              else
+                return null;
+            case R6:
               rN = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).parse(json);
               if (rN instanceof Measure)
                 return (Measure) rN;
@@ -369,13 +383,17 @@ public class MeasureValidator extends BaseValidator {
             mg = getGroupForLinkId(linkId, m.measure());
             ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_LINKID, linkId) && ok;
             if (mg != null) {
-              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, genCC(cc), genCC(mg.getCode())) && ok;
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, linkId, genCC(cc), genCC(mg.getCode())) && ok;
             }
           } else if (id != null) {
             mg = getGroupForId(id, m.measure());
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_LINKID, linkId) && ok;
+            if (mg == null && cc != null) {
+              // the id of an element is not a link to the measure: when it finds nothing, the code still identifies the group
+              mg = getGroupForCode(cc, m.measure());
+            }
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_ID, id) && ok;
             if (mg != null) {
-              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, genCC(cc), genCC(mg.getCode())) && ok;
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, id, genCC(cc), genCC(mg.getCode())) && ok;
             }
           } else {
             mg = getGroupForCode(cc, m.measure());
@@ -443,6 +461,10 @@ public class MeasureValidator extends BaseValidator {
   }
 
   private boolean codesMatch(CodeableConcept cc, CodeableConcept code) {
+    if (!cc.hasCoding() && !code.hasCoding()) {
+      // neither has a code: they are the same if they have the same text
+      return cc.hasText() && cc.getText().equals(code.getText());
+    }
     for (Coding c : cc.getCodingList()) {
       if (code.hasCoding(c)) {
         return true;
@@ -517,6 +539,8 @@ public class MeasureValidator extends BaseValidator {
               BigDecimal dec = new BigDecimal(v.primitiveValue());
               NodeStack nsv = ns.push(v, -1, v.getProperty().getDefinition(), v.getProperty().getDefinition());
               ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, v.line(), v.col(), nsv.getLiteralPath(), dec.compareTo(new BigDecimal(0)) >= 0, I18nConstants.MEASURE_MR_SCORE_VALUE_INVALID_02) && ok;
+            } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+              throw e;
             } catch (Exception e) {
               // nothing - will have caused an error elsewhere
             }
@@ -533,9 +557,11 @@ public class MeasureValidator extends BaseValidator {
               BigDecimal dec = new BigDecimal(v.primitiveValue());
               NodeStack nsv = ns.push(v, -1, v.getProperty().getDefinition(), v.getProperty().getDefinition());
               ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, v.line(), v.col(), nsv.getLiteralPath(), dec.compareTo(new BigDecimal(0)) >= 0 && dec.compareTo(new BigDecimal(1)) <= 0, I18nConstants.MEASURE_MR_SCORE_VALUE_INVALID_01) && ok;
+            } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+              throw e;
             } catch (Exception e) {
               // nothing - will have caused an error elsewhere
-            }            
+            }
           } else {
             ok = false;
           }
@@ -543,11 +569,11 @@ public class MeasureValidator extends BaseValidator {
           //  ratio -  score is a number with no value constraints, and maybe with a unit (perhaps constrained by extension)
           if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, ms.line(), ms.col(), ns.getLiteralPath(), v != null, I18nConstants.MEASURE_MR_SCORE_VALUE_REQUIRED, "ratio")) {
             Element unit = ms.getNamedChild("code", false);
-            Coding c = m.measure().hasExtension(ExtensionDefinitions.EXT_Q_UNIT) ? (Coding) m.measure().getExtensionByUrl(ExtensionDefinitions.EXT_Q_UNIT).getValue() : null;
+            Coding c = getScoreUnit(m.measure());
             if (unit != null) {
               if (c != null) {
                 NodeStack nsc = ns.push(unit, -1, unit.getProperty().getDefinition(), unit.getProperty().getDefinition());
-                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
+                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode() != null && c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
                 Element system = ms.getNamedChild("system", false);
                 if (system == null) {
                   ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, ms.line(), ms.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_SCORE_FIXED, c.getSystem()) && ok;
@@ -567,11 +593,11 @@ public class MeasureValidator extends BaseValidator {
           // continuous-variable - score is a quantity with a unit per the extension
           if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, ms.line(), ms.col(), ns.getLiteralPath(), v != null, I18nConstants.MEASURE_MR_SCORE_VALUE_REQUIRED, "continuous-variable")) {
             Element unit = ms.getNamedChild("code", false);
-            Coding c = m.measure().hasExtension(ExtensionDefinitions.EXT_Q_UNIT) ? (Coding) m.measure().getExtensionByUrl(ExtensionDefinitions.EXT_Q_UNIT).getValue() : null;
+            Coding c = getScoreUnit(m.measure());
             if (unit != null) {
               if (c != null) {
                 NodeStack nsc = ns.push(unit, -1, unit.getProperty().getDefinition(), unit.getProperty().getDefinition());
-                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
+                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode() != null && c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
                 Element system = ms.getNamedChild("system", false);
                 if (system == null) {
                   ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, ms.line(), ms.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_SCORE_FIXED, c.getSystem()) && ok;
@@ -630,10 +656,13 @@ public class MeasureValidator extends BaseValidator {
           }
         } else if (id != null) {
           mgp = getGroupPopForId(id, mg);
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgp != null, I18nConstants.MEASURE_MR_GRP_POP_UNK_LINKID, id) && ok;
+          if (mgp == null && cc != null) {
+            mgp = getGroupPopForCode(cc, mg);
+          }
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgp != null, I18nConstants.MEASURE_MR_GRP_POP_UNK_ID, id) && ok;
           if (mgp != null) {
             ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgp.getCode() == null || codesMatch(cc, mgp.getCode()),
-              I18nConstants.MEASURE_MR_GRP_POP_CODE_MISMATCH, linkId, genCC(cc), genCC(mgp.getCode())) && ok;
+              I18nConstants.MEASURE_MR_GRP_POP_CODE_MISMATCH, id, genCC(cc), genCC(mgp.getCode())) && ok;
           }
         } else {
           mgp = getGroupPopForCode(cc, mg);
@@ -680,6 +709,8 @@ public class MeasureValidator extends BaseValidator {
             hint(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrgp.line(), mrgp.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_GRP_POP_COUNT_CANT_CHECK, c, b.toString());          
           }
         }
+      } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+        throw e;
       } catch (Exception e) {
         // nothing; that'll be because count is not valid, and that's a different error or its missing and we don't care
       }
@@ -704,9 +735,10 @@ public class MeasureValidator extends BaseValidator {
     ResolvedReference rr = ((InstanceValidator) parent).localResolve(valContext.getFrame(), ref, ns, new ArrayList<>(), ns.getLiteralPath(), valContext.getRootResource(), valContext.getGroupingResource(), sr, bh);
     Element tgt;
     if (rr != null) {
-      tgt = rr.getResource();
+      // the target itself (a contained List, say), not the resource that it was found in
+      tgt = rr.getFocus() != null ? rr.getFocus() : rr.getResource();
     } else {
-      tgt = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
+      tgt = fetcher.fetch(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ref);
     }
     if (tgt == null) {
       // we couldn't resolve it, but we'll draw our own conclusion from the literal URL if we can. 
@@ -723,13 +755,13 @@ public class MeasureValidator extends BaseValidator {
         case "Organization":
           return subCount + 1;
         case "List": 
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, "List", ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, "List"));
           return -1; // for now
         case "Group":
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, "Group", ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, "Group"));
           return -1; // for now
         default: 
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, parts[0], ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, parts[0]));
           return -1;
         }
       } else {
@@ -751,10 +783,10 @@ public class MeasureValidator extends BaseValidator {
     case "List": 
       return subCount + tgt.getChildren("entry").size();
     case "Group":
-      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, "Group", ref));
+      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, ref, "Group"));
       return -1; // for now
     default: 
-      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, tgt.fhirType(), ref));
+      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, ref, tgt.fhirType()));
       return -1;
     }
   }
@@ -769,7 +801,7 @@ public class MeasureValidator extends BaseValidator {
     int i = 0;
     for (Element mrgs : slist) {
       NodeStack ns = stack.push(mrgs, i, mrgs.getProperty().getDefinition(), mrgs.getProperty().getDefinition());
-      CodeableConcept cc = ObjectConverter.readAsCodeableConcept(mrgs.getNamedChild("code", false));
+      CodeableConcept cc = ObjectConverter.readAsCodeableConcept(mrgs.getNamedChildSingle("code", false)); // code repeats in R4; the first one is used
       String linkId = mrgs.getNamedChildValue("linkId");
       String id = mrgs.getIdBase();
       if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrgs.line(), mrgs.col(), ns.getLiteralPath(), cc != null || linkId != null || id != null,
@@ -779,17 +811,17 @@ public class MeasureValidator extends BaseValidator {
           mgs = getGroupStratifierForLinkId(linkId, mg);
           ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_LINKID, linkId) && ok;
           if (mgs != null) {
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, genCC(cc), genCC(mgs.getCode())) && ok;              
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, linkId == null ? "" : linkId, genCC(cc), genCC(mgs.getCode())) && ok;              
           }
         } else if (id != null) {
           mgs = getGroupStratifierForId(id, mg);
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_LINKID, id) && ok;
+          if (mgs == null && cc != null) {
+            mgs = getGroupStratifierForCode(cc, mg);
+          }
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_ID, id) && ok;
         } else {
           mgs = getGroupStratifierForCode(cc, mg);
           ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_CODE, genCC(cc)) && ok;
-          if (mgs != null) {
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, genCC(cc), genCC(mgs.getCode())) && ok;
-          }
         }
         if (mgs != null) {
           
@@ -814,7 +846,7 @@ public class MeasureValidator extends BaseValidator {
       if (!strats.contains(mgs)) {
         ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), stack.getLiteralPath(), false, 
             VersionUtilities.isR5Plus(context.getFHIRVersion()) ? I18nConstants.MEASURE_MR_GRP_STRAT_MISSING_BY_CODE_R5 :  I18nConstants.MEASURE_MR_GRP_STRAT_MISSING_BY_CODE,
-                genCC(mgs.getCode()), mg.hasLinkId() ? mgs.getLinkId() : "", mg.hasId() ? mgs.getId() : "") && ok;
+                genCC(mgs.getCode()), mgs.hasLinkId() ? mgs.getLinkId() : "", mgs.hasId() ? mgs.getId() : "") && ok;
       }
     }
     return true;
@@ -913,5 +945,17 @@ public class MeasureValidator extends BaseValidator {
     return null;
   }
 
+  /**
+   * The unit that the measure fixes for the score (the questionnaire-unit extension). Null if the measure doesn't have
+   * the extension, or if its value isn't a Coding (that's an error in the measure, and it is not reported here)
+   */
+  private Coding getScoreUnit(Measure measure) {
+    for (Extension ex : measure.getExtensionList()) {
+      if (ExtensionDefinitions.EXT_Q_UNIT.equals(ex.getUrl()) && ex.getValue() instanceof Coding) {
+        return (Coding) ex.getValue();
+      }
+    }
+    return null;
+  }
 
 }

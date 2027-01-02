@@ -11,8 +11,6 @@ import java.util.*;
 
 public class ValidationContext {
 
-  public static final String INTERNAL_REFERENCES_NAME = "internal.references";
-
   // the frame for the call to the validator that this context is part of. Contexts made from this one get the
   // same frame. There's always a frame; it's where the application's context object is
   private final ValidationFrame frame;
@@ -50,25 +48,13 @@ public class ValidationContext {
     this.resource = element;
     this.rootResource = element;
     this.internalRefs = setupInternalRefs(element);
-    check();
 
     // no groupingResource (Bundle or Parameters)
     dump("creating");
   }
 
   private Set<String> setupInternalRefs(Element element) {
-    Set<String> res = (Set<String>) element.getUserData(INTERNAL_REFERENCES_NAME);
-    if (res == null) {
-      res = new HashSet<String>();
-      element.setUserData(INTERNAL_REFERENCES_NAME, res);       
-    }
-    return res;
-  }
-
-  private void check() {
-    if (!rootResource.hasParentForValidator()) {
-      throw new Error("No parent on root resource");
-    }
+    return frame.getInternalReferences(element);
   }
 
   public ValidationContext(ValidationFrame frame, Element element, Element root) {
@@ -76,7 +62,6 @@ public class ValidationContext {
     this.resource = element;
     this.rootResource = root;
     this.internalRefs = setupInternalRefs(element);
-    check();
     // no groupingResource (Bundle or Parameters)
     dump("creating");
   }
@@ -87,7 +72,6 @@ public class ValidationContext {
     this.rootResource = root;
     this.groupingResource = groupingResource;
     this.internalRefs = setupInternalRefs(element);
-    check();
     dump("creating");
   }
 

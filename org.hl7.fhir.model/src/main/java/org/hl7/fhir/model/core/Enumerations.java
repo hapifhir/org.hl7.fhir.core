@@ -180,6 +180,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionApplicabilityBehavior code '"+codeString+"'");
         }
     public String toCode(ActionApplicabilityBehavior code) {
+      if (code == ActionApplicabilityBehavior.NULL)
+        return null;
       if (code == ActionApplicabilityBehavior.ALL)
         return "all";
       if (code == ActionApplicabilityBehavior.ANY)
@@ -286,6 +288,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionCardinalityBehavior code '"+codeString+"'");
         }
     public String toCode(ActionCardinalityBehavior code) {
+      if (code == ActionCardinalityBehavior.NULL)
+        return null;
       if (code == ActionCardinalityBehavior.SINGLE)
         return "single";
       if (code == ActionCardinalityBehavior.MULTIPLE)
@@ -406,6 +410,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionConditionKind code '"+codeString+"'");
         }
     public String toCode(ActionConditionKind code) {
+      if (code == ActionConditionKind.NULL)
+        return null;
       if (code == ActionConditionKind.APPLICABILITY)
         return "applicability";
       if (code == ActionConditionKind.START)
@@ -528,6 +534,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionGroupingBehavior code '"+codeString+"'");
         }
     public String toCode(ActionGroupingBehavior code) {
+      if (code == ActionGroupingBehavior.NULL)
+        return null;
       if (code == ActionGroupingBehavior.VISUALGROUP)
         return "visual-group";
       if (code == ActionGroupingBehavior.LOGICALGROUP)
@@ -748,6 +756,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionParticipantType code '"+codeString+"'");
         }
     public String toCode(ActionParticipantType code) {
+      if (code == ActionParticipantType.NULL)
+        return null;
       if (code == ActionParticipantType.CARETEAM)
         return "careteam";
       if (code == ActionParticipantType.DEVICE)
@@ -870,6 +880,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionPrecheckBehavior code '"+codeString+"'");
         }
     public String toCode(ActionPrecheckBehavior code) {
+      if (code == ActionPrecheckBehavior.NULL)
+        return null;
       if (code == ActionPrecheckBehavior.YES)
         return "yes";
       if (code == ActionPrecheckBehavior.NO)
@@ -1074,6 +1086,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionRelationshipType code '"+codeString+"'");
         }
     public String toCode(ActionRelationshipType code) {
+      if (code == ActionRelationshipType.NULL)
+        return null;
       if (code == ActionRelationshipType.BEFORE)
         return "before";
       if (code == ActionRelationshipType.BEFORESTART)
@@ -1208,6 +1222,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionRequiredBehavior code '"+codeString+"'");
         }
     public String toCode(ActionRequiredBehavior code) {
+      if (code == ActionRequiredBehavior.NULL)
+        return null;
       if (code == ActionRequiredBehavior.MUST)
         return "must";
       if (code == ActionRequiredBehavior.COULD)
@@ -1372,6 +1388,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActionSelectionBehavior code '"+codeString+"'");
         }
     public String toCode(ActionSelectionBehavior code) {
+      if (code == ActionSelectionBehavior.NULL)
+        return null;
       if (code == ActionSelectionBehavior.ANY)
         return "any";
       if (code == ActionSelectionBehavior.ALL)
@@ -1514,6 +1532,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ActorDefinitionActorType code '"+codeString+"'");
         }
     public String toCode(ActorDefinitionActorType code) {
+      if (code == ActorDefinitionActorType.NULL)
+        return null;
       if (code == ActorDefinitionActorType.PERSON)
         return "person";
       if (code == ActorDefinitionActorType.SYSTEM)
@@ -1652,6 +1672,8 @@ public class Enumerations {
         throw new FHIRException("Unknown AdministrativeGender code '"+codeString+"'");
         }
     public String toCode(AdministrativeGender code) {
+      if (code == AdministrativeGender.NULL)
+        return null;
       if (code == AdministrativeGender.MALE)
         return "male";
       if (code == AdministrativeGender.FEMALE)
@@ -8524,6 +8546,8 @@ public class Enumerations {
         throw new FHIRException("Unknown AllLanguages code '"+codeString+"'");
         }
     public String toCode(AllLanguages code) {
+      if (code == AllLanguages.NULL)
+        return null;
       if (code == AllLanguages.AA)
         return "aa";
       if (code == AllLanguages.AB)
@@ -9644,6 +9668,8 @@ public class Enumerations {
         throw new FHIRException("Unknown BindingStrength code '"+codeString+"'");
         }
     public String toCode(BindingStrength code) {
+      if (code == BindingStrength.NULL)
+        return null;
       if (code == BindingStrength.REQUIRED)
         return "required";
       if (code == BindingStrength.EXTENSIBLE)
@@ -9770,6 +9796,8 @@ public class Enumerations {
         throw new FHIRException("Unknown CapabilityStatementKind code '"+codeString+"'");
         }
     public String toCode(CapabilityStatementKind code) {
+      if (code == CapabilityStatementKind.NULL)
+        return null;
       if (code == CapabilityStatementKind.INSTANCE)
         return "instance";
       if (code == CapabilityStatementKind.CAPABILITY)
@@ -9906,6 +9934,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ClaimProcessingCodes code '"+codeString+"'");
         }
     public String toCode(ClaimProcessingCodes code) {
+      if (code == ClaimProcessingCodes.NULL)
+        return null;
       if (code == ClaimProcessingCodes.QUEUED)
         return "queued";
       if (code == ClaimProcessingCodes.COMPLETE)
@@ -10058,6 +10088,8 @@ public class Enumerations {
         throw new FHIRException("Unknown CodeSystemContentMode code '"+codeString+"'");
         }
     public String toCode(CodeSystemContentMode code) {
+      if (code == CodeSystemContentMode.NULL)
+        return null;
       if (code == CodeSystemContentMode.NOTPRESENT)
         return "not-present";
       if (code == CodeSystemContentMode.EXAMPLE)
@@ -10296,6 +10328,8 @@ public class Enumerations {
         throw new FHIRException("Unknown CompositionStatus code '"+codeString+"'");
         }
     public String toCode(CompositionStatus code) {
+      if (code == CompositionStatus.NULL)
+        return null;
       if (code == CompositionStatus.REGISTERED)
         return "registered";
       if (code == CompositionStatus.PARTIAL)
@@ -10483,6 +10517,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ConceptMapRelationship code '"+codeString+"'");
         }
     public String toCode(ConceptMapRelationship code) {
+      if (code == ConceptMapRelationship.NULL)
+        return null;
       if (code == ConceptMapRelationship.RELATEDTO)
         return "related-to";
       if (code == ConceptMapRelationship.EQUIVALENT)
@@ -13115,6 +13151,8 @@ public class Enumerations {
         throw new FHIRException("Unknown Currencies code '"+codeString+"'");
         }
     public String toCode(Currencies code) {
+      if (code == Currencies.NULL)
+        return null;
       if (code == Currencies.AED)
         return "AED";
       if (code == Currencies.AFN)
@@ -13651,6 +13689,8 @@ public class Enumerations {
         throw new FHIRException("Unknown DaysOfWeek code '"+codeString+"'");
         }
     public String toCode(DaysOfWeek code) {
+      if (code == DaysOfWeek.NULL)
+        return null;
       if (code == DaysOfWeek.MON)
         return "mon";
       if (code == DaysOfWeek.TUE)
@@ -13851,6 +13891,8 @@ public class Enumerations {
         throw new FHIRException("Unknown EventStatus code '"+codeString+"'");
         }
     public String toCode(EventStatus code) {
+      if (code == EventStatus.NULL)
+        return null;
       if (code == EventStatus.PREPARATION)
         return "preparation";
       if (code == EventStatus.INPROGRESS)
@@ -16685,6 +16727,8 @@ public class Enumerations {
         throw new FHIRException("Unknown FHIRTypes code '"+codeString+"'");
         }
     public String toCode(FHIRTypes code) {
+      if (code == FHIRTypes.NULL)
+        return null;
       if (code == FHIRTypes.BASE)
         return "Base";
       if (code == FHIRTypes.ELEMENT)
@@ -18078,6 +18122,8 @@ public class Enumerations {
         throw new FHIRException("Unknown FHIRVersion code '"+codeString+"'");
         }
     public String toCode(FHIRVersion code) {
+      if (code == FHIRVersion.NULL)
+        return null;
       if (code == FHIRVersion._0_01)
         return "0.01";
       if (code == FHIRVersion._0_05)
@@ -18450,6 +18496,8 @@ public class Enumerations {
         throw new FHIRException("Unknown FilterOperator code '"+codeString+"'");
         }
     public String toCode(FilterOperator code) {
+      if (code == FilterOperator.NULL)
+        return null;
       if (code == FilterOperator.EQUAL)
         return "=";
       if (code == FilterOperator.ISA)
@@ -18604,6 +18652,8 @@ public class Enumerations {
         throw new FHIRException("Unknown FinancialResourceStatusCodes code '"+codeString+"'");
         }
     public String toCode(FinancialResourceStatusCodes code) {
+      if (code == FinancialResourceStatusCodes.NULL)
+        return null;
       if (code == FinancialResourceStatusCodes.ACTIVE)
         return "active";
       if (code == FinancialResourceStatusCodes.CANCELLED)
@@ -18854,6 +18904,8 @@ public class Enumerations {
         throw new FHIRException("Unknown ObservationStatus code '"+codeString+"'");
         }
     public String toCode(ObservationStatus code) {
+      if (code == ObservationStatus.NULL)
+        return null;
       if (code == ObservationStatus.REGISTERED)
         return "registered";
       if (code == ObservationStatus.INPROCESS)
@@ -18980,6 +19032,8 @@ public class Enumerations {
         throw new FHIRException("Unknown OperationParameterUse code '"+codeString+"'");
         }
     public String toCode(OperationParameterUse code) {
+      if (code == OperationParameterUse.NULL)
+        return null;
       if (code == OperationParameterUse.IN)
         return "in";
       if (code == OperationParameterUse.OUT)
@@ -19114,6 +19168,8 @@ public class Enumerations {
         throw new FHIRException("Unknown PublicationStatus code '"+codeString+"'");
         }
     public String toCode(PublicationStatus code) {
+      if (code == PublicationStatus.NULL)
+        return null;
       if (code == PublicationStatus.DRAFT)
         return "draft";
       if (code == PublicationStatus.ACTIVE)
@@ -19280,6 +19336,8 @@ public class Enumerations {
         throw new FHIRException("Unknown QuantityComparator code '"+codeString+"'");
         }
     public String toCode(QuantityComparator code) {
+      if (code == QuantityComparator.NULL)
+        return null;
       if (code == QuantityComparator.LESS_THAN)
         return "<";
       if (code == QuantityComparator.LESS_OR_EQUAL)
@@ -19520,6 +19578,8 @@ public class Enumerations {
         throw new FHIRException("Unknown RequestIntent code '"+codeString+"'");
         }
     public String toCode(RequestIntent code) {
+      if (code == RequestIntent.NULL)
+        return null;
       if (code == RequestIntent.PROPOSAL)
         return "proposal";
       if (code == RequestIntent.SOLICITOFFER)
@@ -19672,6 +19732,8 @@ public class Enumerations {
         throw new FHIRException("Unknown RequestPriority code '"+codeString+"'");
         }
     public String toCode(RequestPriority code) {
+      if (code == RequestPriority.NULL)
+        return null;
       if (code == RequestPriority.ROUTINE)
         return "routine";
       if (code == RequestPriority.URGENT)
@@ -19866,6 +19928,8 @@ public class Enumerations {
         throw new FHIRException("Unknown RequestStatus code '"+codeString+"'");
         }
     public String toCode(RequestStatus code) {
+      if (code == RequestStatus.NULL)
+        return null;
       if (code == RequestStatus.DRAFT)
         return "draft";
       if (code == RequestStatus.ACTIVE)
@@ -20082,6 +20146,8 @@ public class Enumerations {
         throw new FHIRException("Unknown SearchComparator code '"+codeString+"'");
         }
     public String toCode(SearchComparator code) {
+      if (code == SearchComparator.NULL)
+        return null;
       if (code == SearchComparator.EQ)
         return "eq";
       if (code == SearchComparator.NE)
@@ -20384,6 +20450,8 @@ public class Enumerations {
         throw new FHIRException("Unknown SearchModifierCode code '"+codeString+"'");
         }
     public String toCode(SearchModifierCode code) {
+      if (code == SearchModifierCode.NULL)
+        return null;
       if (code == SearchModifierCode.MISSING)
         return "missing";
       if (code == SearchModifierCode.EXACT)
@@ -20628,6 +20696,8 @@ public class Enumerations {
         throw new FHIRException("Unknown SearchParamType code '"+codeString+"'");
         }
     public String toCode(SearchParamType code) {
+      if (code == SearchParamType.NULL)
+        return null;
       if (code == SearchParamType.NUMBER)
         return "number";
       if (code == SearchParamType.DATE)
@@ -20792,6 +20862,8 @@ public class Enumerations {
         throw new FHIRException("Unknown SubscriptionStatusCodes code '"+codeString+"'");
         }
     public String toCode(SubscriptionStatusCodes code) {
+      if (code == SubscriptionStatusCodes.NULL)
+        return null;
       if (code == SubscriptionStatusCodes.REQUESTED)
         return "requested";
       if (code == SubscriptionStatusCodes.ACTIVE)
@@ -20918,6 +20990,8 @@ public class Enumerations {
         throw new FHIRException("Unknown Use code '"+codeString+"'");
         }
     public String toCode(Use code) {
+      if (code == Use.NULL)
+        return null;
       if (code == Use.CLAIM)
         return "claim";
       if (code == Use.PREAUTHORIZATION)

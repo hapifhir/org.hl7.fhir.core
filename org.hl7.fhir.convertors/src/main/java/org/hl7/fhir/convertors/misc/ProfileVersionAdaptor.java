@@ -11,8 +11,8 @@ import org.hl7.fhir.model.core.StructureDefinition.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -45,7 +45,6 @@ public class ProfileVersionAdaptor {
   private IWorkerContext sCtxt;
   private IWorkerContext tCtxt;
   private ProfileUtilities tpu;
-  private ContextUtilities tcu;
   private List<StructureDefinition> snapshotQueue = new ArrayList<>();
 
   public ProfileVersionAdaptor(IWorkerContext sourceContext, IWorkerContext targetContext) {
@@ -57,8 +56,7 @@ public class ProfileVersionAdaptor {
     } else if (VersionUtilities.compareVersions(sourceContext.getFHIRVersion(), targetContext.getFHIRVersion()) < 1) {
       throw new DefinitionException("Only converts backwards - cannot do "+sourceContext.getFHIRVersion()+" to "+targetContext.getFHIRVersion());
     }
-    tcu = new ContextUtilities(tCtxt);
-    tpu = new ProfileUtilities(tCtxt, null, tcu);
+    tpu = new ProfileUtilities(tCtxt, null, null);
 
   }
 
@@ -125,12 +123,12 @@ public class ProfileVersionAdaptor {
       if (ed.getPath().contains(".value")) {
         Map<String, ElementDefinition> children = loadValueChildren(sd.getDifferential(), ed, i);
         if (ed.getTypeList().size() > 1) {
-          if (ed.getTypeList().removeIf(tr -> !tcu.isDatatype(tr.getWorkingCode()))) {
+          if (ed.getTypeList().removeIf(tr -> !StructureDefinitionUtilities.isDatatype(tCtxt, tr.getWorkingCode()))) {
             log.add(new ConversionMessage("Remove types from the element " + ed.getIdOrPath(), ConversionMessageStatus.WARNING));
           }
         } else if (ed.getTypeList().size() == 1) {
           TypeRefComponent tr = ed.getTypeFirstRep();
-          if (!tcu.isDatatype(tr.getWorkingCode()) || !isValidExtensionType(tr.getWorkingCode())) {
+          if (!StructureDefinitionUtilities.isDatatype(tCtxt, tr.getWorkingCode()) || !isValidExtensionType(tr.getWorkingCode())) {
             if (ed.hasBinding()) {
               if (!"CodeableReference".equals(tr.getWorkingCode())) {
                 throw new DefinitionException("not handled: Unknown type " + tr.getWorkingCode() + " has a binding");
@@ -324,12 +322,12 @@ public class ProfileVersionAdaptor {
     for (int i = 0; i < sd.getDifferential().getElementList().size(); i++) {
       ElementDefinition ed = sd.getDifferential().getElementList().get(i);
       if (ed.getTypeList().size() > 1) {
-        if (ed.getTypeList().removeIf(tr -> !tcu.isDatatype(tr.getWorkingCode()))) {
+        if (ed.getTypeList().removeIf(tr -> !StructureDefinitionUtilities.isDatatype(tCtxt, tr.getWorkingCode()))) {
           log.add(new ConversionMessage("Remove types from the element " + ed.getIdOrPath(), ConversionMessageStatus.WARNING));
         }
       } else if (ed.getTypeList().size() == 1) {
         TypeRefComponent tr = ed.getTypeFirstRep();
-        if (!tcu.isDatatype(tr.getWorkingCode()) && !isValidLogicalType(tr.getWorkingCode())) {
+        if (!StructureDefinitionUtilities.isDatatype(tCtxt, tr.getWorkingCode()) && !isValidLogicalType(tr.getWorkingCode())) {
           log.add(new ConversionMessage("Illegal type "+tr.getWorkingCode(), ConversionMessageStatus.ERROR));
           return null;
         }
@@ -435,7 +433,7 @@ public class ProfileVersionAdaptor {
       } else {
         return adopt(tr).setCode(dt);
       }
-    } else if (tcu.isDatatype(tr.getWorkingCode())) {
+    } else if (StructureDefinitionUtilities.isDatatype(tCtxt, tr.getWorkingCode())) {
       return adopt(tr);
     } else {
       return null;
@@ -564,7 +562,7 @@ public class ProfileVersionAdaptor {
     // todo: translate resource types
     res.getBaseList().removeIf(t -> {
       String rt = t.asStringValue();
-      boolean r = !tcu.isResource(rt);
+      boolean r = !tCtxt.typeServices().isResource(rt);
       if (r) {
         log.add(new ConversionMessage("Remove search base "+rt, ConversionMessageStatus.WARNING));
       }

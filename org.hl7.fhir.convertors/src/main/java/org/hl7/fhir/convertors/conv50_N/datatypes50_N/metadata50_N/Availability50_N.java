@@ -45,7 +45,8 @@ public class Availability50_N {
     org.hl7.fhir.model.core.Availability.AvailabilityAvailableTimeComponent tgt = new org.hl7.fhir.model.core.Availability.AvailabilityAvailableTimeComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.DaysOfWeek> t : src.getDaysOfWeek())
-      tgt.getDaysOfWeekList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
+      if (!t.isEmpty())
+        tgt.getDaysOfWeekList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
     if (src.hasAllDay())
       tgt.setAllDayElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAllDayElement()));
     if (src.hasAvailableStartTime())
@@ -61,7 +62,8 @@ public class Availability50_N {
     org.hl7.fhir.r5.model.Availability.AvailabilityAvailableTimeComponent tgt = new org.hl7.fhir.r5.model.Availability.AvailabilityAvailableTimeComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> t : src.getDaysOfWeekList())
-      tgt.getDaysOfWeek().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
+      if (!t.isEmpty())
+        tgt.getDaysOfWeek().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
     if (src.hasAllDay())
       tgt.setAllDayElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAllDayElement()));
     if (src.hasAvailableStartTime())

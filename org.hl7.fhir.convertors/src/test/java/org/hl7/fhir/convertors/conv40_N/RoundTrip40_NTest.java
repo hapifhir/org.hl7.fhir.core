@@ -66,6 +66,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  *   <li>synthetic-[type]-[n].json: resources that populate nearly every element of each type</li>
  *   <li>choice-[type]-[n].json: resources that between them use every type of every choice element of each type</li>
  *   <li>case-[name].json: hand written cases for particular problems</li>
+ *   <li>cleanup-[name].json: hand written sources that have something in them that the convertors are meant to
+ *     drop - an empty entry in a list of codes, say ("purpose" : [null, "benefits"]). These can't come back as they
+ *     started, so for them the first check is not made: the converted and returned files say what is dropped</li>
  *   <li>elements-[case].json: synthetic and choice cases with an id and an extension on every primitive element, made by
  *   {@link RoundTrip40_NSeeder} (elements): they show a convertor that moves a primitive's value but not its element</li>
  * </ul> All of them must be resources the convertors support: the types they don't
@@ -85,6 +88,9 @@ class RoundTrip40_NTest {
 
   /** the system property that says to write missing converted files instead of failing */
   static final String WRITE_PROPERTY = "roundtrip40_N.write";
+
+  /** the prefix of the test cases whose source is not expected to come back from the round trip unchanged */
+  static final String CLEANUP_PREFIX = "cleanup-";
 
   /**
    * The R4 resource types the convertors don't handle. The test cases can't exercise these, so this list is what
@@ -316,6 +322,9 @@ class RoundTrip40_NTest {
    * what came back must be exactly what the source was
    */
   private static Executable roundTrip(Path folder, String name, String returned) throws IOException {
+    if (name.startsWith(CLEANUP_PREFIX)) {
+      return () -> { }; // the source has something in it that is meant to be dropped: see the class documentation
+    }
     String source = new String(Files.readAllBytes(folder.resolve("resource").resolve(name)), StandardCharsets.UTF_8);
     return () -> assertEquals(normalise(source), normalise(returned), name + ": the round trip doesn't return the source");
   }

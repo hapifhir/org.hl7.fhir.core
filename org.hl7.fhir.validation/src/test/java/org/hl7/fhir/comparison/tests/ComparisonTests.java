@@ -163,7 +163,7 @@ public class ComparisonTests {
       String xml2 = new XhtmlComposer(true).compose(cs.renderConcepts(csc, "", ""));
       FileUtilities.stringToFile(HEADER + hd("Messages") + xmle + BREAK + hd("Metadata") + xml1 + BREAK + hd("Concepts") + xml2 + FOOTER, Utilities.path("[tmp]", "comparison", name + ".html"));
       checkOutcomes(csc.getMessages(), content);
-      new CodeSystemRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getContextUtilities(), right));
+      new CodeSystemRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getWorker(), right));
       checkOutput(id, content.getJsonObject("version").asString("filename"), right);
     } else if (left instanceof ValueSet && right instanceof ValueSet) {
       ValueSetComparer cs = new ValueSetComparer(session);
@@ -177,7 +177,7 @@ public class ComparisonTests {
       String xml3 = new XhtmlComposer(true).compose(cs.renderExpansion(csc, "", ""));
       FileUtilities.stringToFile(HEADER + hd("Messages") + xmle + BREAK + hd("Metadata") + xml1 + BREAK + hd("Definition") + xml2 + BREAK + hd("Expansion") + xml3 + FOOTER, Utilities.path("[tmp]", "comparison", name + ".html"));
       checkOutcomes(csc.getMessages(), content);
-      new ValueSetRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getContextUtilities(), right));
+      new ValueSetRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getWorker(), right));
       checkOutput(id, content.getJsonObject("version").asString("filename"), right);
     } else if (left instanceof StructureDefinition && right instanceof StructureDefinition) {
       ProfileUtilities utils = new ProfileUtilities(context, null, null);
@@ -197,11 +197,11 @@ public class ComparisonTests {
       
 
       lrc.setStructureMode(StructureDefinitionRendererMode.DATA_DICT);
-      new StructureDefinitionRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getContextUtilities(), right));
+      new StructureDefinitionRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getWorker(), right));
       checkOutput(id, content.getJsonObject("version").asString("filename-dd"), right);
       
       lrc.setStructureMode(StructureDefinitionRendererMode.SUMMARY);
-      new StructureDefinitionRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getContextUtilities(), right));
+      new StructureDefinitionRenderer(lrc).renderResource(ResourceWrapper.forResource(lrc.getWorker(), right));
       checkOutput(id, content.getJsonObject("version").asString("filename-tree"), right);
     } else if (left instanceof CapabilityStatement && right instanceof CapabilityStatement) {
       CapabilityStatementComparer pc = new CapabilityStatementComparer(session);

@@ -37,7 +37,7 @@ public class ElementDefinition40_N {
         VersionConvertorConstants.EXT_MUST_VALUE, 
         VersionConvertorConstants.EXT_VALUE_ALT);
     if (src.hasPath()) tgt.setPathElement(String40_N.convertString(src.getPathElement()));
-    tgt.setRepresentationList(src.getRepresentation().stream().map(ElementDefinition40_N::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentationList(src.getRepresentation().stream().map(ElementDefinition40_N::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String40_N.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
       tgt.setSliceIsConstrainingElement(Boolean40_N.convertBoolean(src.getSliceIsConstrainingElement()));
@@ -65,6 +65,9 @@ public class ElementDefinition40_N {
     CrossVersionElements40_N.choiceToR6(src, src.getExtension(), src.fhirType(), "fixed", tgt, tgt.getExtension());
     // the types R4 and R6 allow differ: a value of a type the other version doesn't allow is an extension
     CrossVersionElements40_N.choiceToR6(src, src.getExtension(), src.fhirType(), "pattern", tgt, tgt.getExtension());
+    // the validator compares these with R4 content, so the R4 values are kept with them
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.r4.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.addExample(convertElementDefinitionExampleComponent(t));
     // the types R4 and R6 allow differ: a value of a type the other version doesn't allow is an extension
@@ -99,7 +102,7 @@ public class ElementDefinition40_N {
     org.hl7.fhir.r4.model.ElementDefinition tgt = new org.hl7.fhir.r4.model.ElementDefinition();
     BackboneElement40_N.copyBackboneElement(src, tgt);
     if (src.hasPath()) tgt.setPathElement(String40_N.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentationList().stream().map(ElementDefinition40_N::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentationList().stream().map(ElementDefinition40_N::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setSliceNameElement(String40_N.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
       tgt.setSliceIsConstrainingElement(Boolean40_N.convertBoolean(src.getSliceIsConstrainingElement()));
@@ -403,7 +406,7 @@ public class ElementDefinition40_N {
       tgt.getProfileList().add(Canonical40_N.convertCanonical(t));
     for (org.hl7.fhir.r4.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfileList().add(Canonical40_N.convertCanonical(t));
-    tgt.setAggregationList(src.getAggregation().stream().map(ElementDefinition40_N::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregationList(src.getAggregation().stream().map(ElementDefinition40_N::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(CrossVersionElements40_N.toR6Code(src.getVersioningElement(), convertReferenceVersionRules(src.getVersioningElement()), src.fhirType(), "versioning"));
     return tgt;
   }
@@ -417,7 +420,7 @@ public class ElementDefinition40_N {
       tgt.getProfile().add(Canonical40_N.convertCanonical(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getTargetProfileList())
       tgt.getTargetProfile().add(Canonical40_N.convertCanonical(t));
-    tgt.setAggregation(src.getAggregationList().stream().map(ElementDefinition40_N::convertAggregationMode).collect(Collectors.toList()));
+    tgt.setAggregation(src.getAggregationList().stream().map(ElementDefinition40_N::convertAggregationMode).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasVersioning()) tgt.setVersioningElement(CrossVersionElements40_N.toR4Code(src.getVersioningElement(), convertReferenceVersionRules(src.getVersioningElement()), src.fhirType(), "versioning"));
     return tgt;
   }

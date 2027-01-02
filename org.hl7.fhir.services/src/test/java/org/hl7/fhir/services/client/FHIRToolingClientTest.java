@@ -54,6 +54,8 @@ class FHIRToolingClientTest {
   HTTPHeader agentHeader = new HTTPHeader("User-Agent", "fhir/test-cases");
 
   private Client mockClient;
+  /** the pauses the client asked for before trying a metadata fetch again */
+  private final List<Long> retryPauses = new ArrayList<>();
   private FHIRToolingClient toolingClient;
 
   @Captor
@@ -85,7 +87,13 @@ class FHIRToolingClientTest {
     Mockito.when(mockClient.executeBundleRequest(Mockito.any(HTTPRequest.class), Mockito.anyString(),
         ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyLong()))
       .thenReturn(generateBundle());
-    toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases", CONTEXT);
+    retryPauses.clear();
+    toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases", CONTEXT) {
+      @Override
+      protected void pauseBeforeRetry(long millis) {
+        retryPauses.add(millis); // recorded, not waited
+      }
+    };
     toolingClient.setClient(mockClient);
   }
 
@@ -326,6 +334,48 @@ class FHIRToolingClientTest {
     assertSame(unreachable, e.getCause());
     assertEquals(1, formatsAskedFor(f, 1).size(), "the other format isn't tried");
     assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+    assertTrue(retryPauses.isEmpty(), "only a server that can't be found or connected to is tried again");
+  }
+
+  /** a name that doesn't resolve (or a refused connection) is usually momentary: the fetch is tried again, in the same format */
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataIsFetchedAgainWhenTheServerCantBeFound(MetadataFetch f) throws IOException {
+    whenMetadataFetched(f).thenThrow(new java.net.UnknownHostException("tx.fhir.org: No address associated with hostname"))
+      .thenThrow(new java.net.ConnectException("Connection refused")).thenReturn(metadata(f));
+
+    toolingClient.setClientHeaders(getHeaders());
+    assertNotNull(fetch(f));
+    List<String> formats = formatsAskedFor(f, 3);
+    assertEquals(formats.get(0), formats.get(2), "the same format every time");
+    assertEquals(Arrays.asList(2000L, 5000L), retryPauses);
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+  }
+
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataFetchGivesUpOnAServerThatStaysUnfindable(MetadataFetch f) throws IOException {
+    java.net.UnknownHostException unknown = new java.net.UnknownHostException("tx.fhir.org");
+    whenMetadataFetched(f).thenThrow(unknown);
+
+    toolingClient.setClientHeaders(getHeaders());
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertSame(unknown, e.getCause());
+    assertEquals(4, formatsAskedFor(f, 4).size(), "the first attempt and three more");
+    assertEquals(Arrays.asList(2000L, 5000L, 10000L), retryPauses);
+  }
+
+  /** a timeout has already been a long wait, and the server may well be there: it isn't tried again */
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataIsntFetchedAgainAfterATimeout(MetadataFetch f) throws IOException {
+    java.net.SocketTimeoutException timeout = new java.net.SocketTimeoutException("timeout");
+    whenMetadataFetched(f).thenThrow(timeout).thenReturn(metadata(f));
+
+    toolingClient.setClientHeaders(getHeaders());
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertSame(timeout, e.getCause());
+    assertTrue(retryPauses.isEmpty());
   }
 
   @ParameterizedTest

@@ -26,7 +26,7 @@ import org.hl7.fhir.model.utilities.SnomedUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -35,7 +35,6 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -69,6 +68,7 @@ import org.hl7.fhir.validation.IgLoader;
 import org.hl7.fhir.validation.IgLoader.IDirectPackageProvider;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.instance.InstanceValidator;
@@ -112,14 +112,31 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   @Parameters(name = "{0} (#{index})")
   public static Iterable<Object[]> data() throws IOException {
-    String contents = TestingUtilities.loadTestResource("validator", "manifest.json");
+    return loadManifest("manifest.json");
+  }
+
+  /**
+   * The test cases in a manifest in the validator folder of the test cases. There is more than one manifest (see
+   * AdvisorValidationTests): they all have the same format, and this class runs the tests in any of them
+   */
+  protected static Iterable<Object[]> loadManifest(String manifestName) throws IOException {
+    String contents = TestingUtilities.loadTestResource("validator", manifestName);
 
     Map<String, JsonObject> examples = new HashMap<String, JsonObject>();
     Map<String, String> suites = new HashMap<String, String>();
     Map<String, String> versions = new HashMap<String, String>();
-    manifest = (JsonObject) new com.google.gson.JsonParser().parse(contents);
-    thoVersion = manifest.getAsJsonObject("versions").get("terminology").getAsString();
-    extensionsVersion = manifest.getAsJsonObject("versions").get("extensions").getAsString();
+    JsonObject manifest = (JsonObject) new com.google.gson.JsonParser().parse(contents);
+    // more than one test class loads a manifest (and may do so before the tests of any of them run), so nothing
+    // that is particular to one manifest is kept in a single static
+    MANIFESTS.put(manifestName, manifest);
+    String tho = manifest.getAsJsonObject("versions").get("terminology").getAsString();
+    String ext = manifest.getAsJsonObject("versions").get("extensions").getAsString();
+    if ((thoVersion != null && !thoVersion.equals(tho)) || (extensionsVersion != null && !extensionsVersion.equals(ext))) {
+      // the validation engines are shared by the test classes, and are loaded with these versions
+      throw new FHIRException("The validator manifest " + manifestName + " has different versions of terminology and extensions to the other validator manifests");
+    }
+    thoVersion = tho;
+    extensionsVersion = ext;
     for (JsonElement se : manifest.getAsJsonArray("suites")) {
       JsonObject suite = (JsonObject) se;
       String suiteName = JsonUtilities.str(suite, "name");
@@ -146,6 +163,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
             throw new FHIRException("Duplicate test case name in the validator manifest: " + id);
           }
           examples.put(id, o);
+          MANIFEST_OF_TEST.put(o, manifestName);
           suites.put(id, suiteName);
           versions.put(id, version);
         }
@@ -174,7 +192,9 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     return objects;
   }
 
-  private static JsonObject manifest;
+  /** the manifests that have been loaded, by name, and the name of the manifest that each test case came from */
+  private static final Map<String, JsonObject> MANIFESTS = new LinkedHashMap<>();
+  private static final Map<JsonObject, String> MANIFEST_OF_TEST = new IdentityHashMap<>();
   private JsonObject content;
   private String suite;
   private String suiteVersion;
@@ -215,6 +235,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   private static InstanceValidator reusedOldValidator;
   private static ValidatorSettings reusedOldSettings;
   private static ValidatorSession reusedSession;
+  /** the settings of the shared session: the settings of each test are copied into them, as for reusedOldSettings */
+  private static ValidatorSettings reusedSessionSettings;
 
   private static void dropReusedValidators() {
     reusedEngine = null;
@@ -225,6 +247,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       reusedSession.close();
     }
     reusedSession = null;
+    reusedSessionSettings = null;
   }
 
   public ValidationTests(String name, JsonObject content, String suite, String suiteVersion) throws IOException {
@@ -275,15 +298,18 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   public static void cleanup() throws IOException {
     // the last test's setting would otherwise leak into the test classes that run after this one
     XVerExtensionManagerFactory.setNewLoader(false);
-    String content = new GsonBuilder().setPrettyPrinting().create().toJson(manifest);
-    FileUtilities.stringToFile(content, Utilities.path("[tmp]", "validator-produced-manifest.json"));
+    // one file per manifest. (All the manifests that are loaded are written, as this runs for each test class)
+    for (Entry<String, JsonObject> m : MANIFESTS.entrySet()) {
+      String content = new GsonBuilder().setPrettyPrinting().create().toJson(m.getValue());
+      FileUtilities.stringToFile(content, Utilities.path("[tmp]", "validator-produced-" + m.getKey()));
+    }
 
     saveTerminologyCache();
 
     dropReusedValidators();
     currentEngine = null;
+    currentVersion = null; // the engine for it has gone: the next test class that runs in this JVM builds its own
     igLoader = null;
-    manifest = null;
     TerminologyClientContext.setCanUseCacheId(false); // don't leak the static into other suites
     ManagedWebAccess.loadFromFHIRSettings();
     System.gc();
@@ -312,6 +338,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       saveTerminologyCache();
       dropReusedValidators(); // they belong to the engine that is going
       currentEngine = buildVersionEngine(version, txLog);
+      // The engine that every test of this version starts from is sealed: everything in it is frozen, as it would be in
+      // a server. Each test gets a copy of its context, which isn't sealed (see SimpleWorkerContext.seal()), loads what
+      // the test needs into it, and seals that before it validates: see sealBeforeValidating()
+      currentEngine.prepare();
       currentVersion = version;
     }
     vCurr = CLONE ? new ValidationEngine(currentEngine) : currentEngine;
@@ -333,7 +363,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     InstanceValidator val = vCurr.getValidator(fmt);
     settings = vCurr.getValidatorSettings();
-    session = new ValidatorSession(); // one for the test, as the validator once had
+    session = new ValidatorSession(settings); // one for the test, as the validator once had
     settings.setWantCheckSnapshotUnchanged(true);
     settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
     settings.setDebug(false);
@@ -419,6 +449,9 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
     }
     settings.setForPublication(content.has("for-publication") && "true".equals(content.get("for-publication").getAsString()));
+    if (content.has("status-warnings-once-per-session")) {
+      settings.setStatusWarningsOncePerSession(content.get("status-warnings-once-per-session").getAsBoolean());
+    }
     if (content.has("suppress-draft-warnings-for-package")) {
       // the IG publisher's suppress-draft-warnings-for-package parameter: package ids (optionally #version) whose draft
       // resources aren't reported as draft
@@ -446,27 +479,22 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
     if (content.has("packages")) {
       for (JsonElement e : content.getAsJsonArray("packages")) {
-        String n = e.getAsString();
-        logOutput("load package " + n);
-        InputStream cnt = n.endsWith(".tgz") ? TestingUtilities.loadTestResourceStream("validator", n) : null;
-        if (cnt != null) {
-          igLoader.loadPackage(NpmPackage.fromPackage(cnt), true);
-        } else {
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), n, true);
-        }
+        loadTestPackage(e.getAsString());
       }
     }
     if (content.has("crumb-trail")) {
       settings.setCrumbTrails(content.get("crumb-trail").getAsBoolean());
     }
     if (content.has("supporting")) {
+      List<CanonicalResource> supporting = new ArrayList<>();
       for (JsonElement e : content.getAsJsonArray("supporting")) {
         String filename = e.getAsString();
         String contents = TestingUtilities.loadTestResource("validator", filename);
         CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
         logOutput("load resource " + mr.getUrl());
-        val.getContext().getManager().cacheResource(mr);
+        supporting.add(mr);
       }
+      val.getContext().getManager().cacheResources(supporting);
     }
     if (content.has("supporting5")) {
       for (JsonElement e : content.getAsJsonArray("supporting5")) {
@@ -574,9 +602,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     if (content.has("logical") == false) {
       settings.setAssumeValidRestReferences(content.has("assumeValidRestReferences") ? content.get("assumeValidRestReferences").getAsBoolean() : false);
       logOutput(String.format("Start Validating (%d to set up)", (System.nanoTime() - setup) / 1000000));
-      ValidationFrame frame = new ValidationFrame(settings, session, errors);
+      ValidationFrame frame = new ValidationFrame(session, errors);
       // the content is an example (e.g. an example in an IG): what IResourceValidator.setExample says
       frame.setExample(content.has("example") && "true".equals(content.get("example").getAsString()));
+      sealBeforeValidating();
       Element res = val.validate(frame, new ByteArrayInputStream(testCaseContent), fmt);
       logOutput(frame.reportTimes());
       List<String> baseMessages = isMultiMode() ? signatures(errors) : null; // before checkOutcomes gets to them
@@ -592,16 +621,17 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         Element exp = Manager.parseSingle(val.getContext(), new ByteArrayInputStream(cnt), fmt);
         MatchetypeValidator mv = new MatchetypeValidator(val.getFHIRPathEngine());
         List<ValidationMessage> mtErrors = new ArrayList<ValidationMessage>();
-        mv.compare(mtErrors, "$", exp, res);
+        mv.compare(frame, mtErrors, "$", exp, res);
         checkOutcomes(mtErrors, mtInfo, "matchetype", null, name, suppress);
       }
       if (content.has("scoring")) {
         JsonObject scoring = content.getAsJsonObject("scoring");
         StructureDefinition profile = val.getContext().fetchResource(StructureDefinition.class, scoring.get("profile").getAsString(), VersionResolutionRules.defaultRule());
         List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-        Element scoringRes = val.validate(new ValidationFrame(settings, session, errorsProfile), new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
+        ValidationFrame scoringFrame = new ValidationFrame(session, errorsProfile);
+        Element scoringRes = val.validate(scoringFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
         ScoringEngine engine = new ScoringEngine(val.getContext(), val.getFHIRPathEngine());
-        ScoreOutcome score = engine.generateScores(profile, scoringRes);
+        ScoreOutcome score = engine.generateScores(scoringFrame, profile, scoringRes);
         for (RuleScore rule : score.getRules()) {
           System.out.println(rule.summary());
         }
@@ -618,21 +648,24 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       if (profile.has("packages")) {
         for (JsonElement e : profile.getAsJsonArray("packages")) {
-          logOutput("load package " + e.getAsString());
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), e.getAsString(), true);
+          loadTestPackage(e.getAsString());
         }
       }
       if (profile.has("debug")) {
         settings.setDebug(profile.get("debug").getAsBoolean());
       }
       if (profile.has("supporting")) {
+        // these go into a context that the base validation has sealed, and they can depend on each other, in any order:
+        // they are added as a set
+        List<CanonicalResource> supporting = new ArrayList<>();
         for (JsonElement e : profile.getAsJsonArray("supporting")) {
           String filename = e.getAsString();
           String contents = TestingUtilities.loadTestResource("validator", filename);
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           logOutput("load resource " + mr.getUrl());
-          val.getContext().getManager().cacheResource(mr);
+          supporting.add(mr);
         }
+        val.getContext().getManager().cacheResources(supporting);
       }
       if (content.has("suppress")) {
         for (JsonElement c : content.getAsJsonArray("suppress")) {
@@ -651,7 +684,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       settings.setAssumeValidRestReferences(profile.has("assumeValidRestReferences") ? profile.get("assumeValidRestReferences").getAsBoolean() : false);
       List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-      ValidationFrame profileFrame = new ValidationFrame(settings, session, errorsProfile);
+      ValidationFrame profileFrame = new ValidationFrame(session, errorsProfile);
+      sealBeforeValidating();
       val.validate(profileFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(sd));
       logOutput(profileFrame.reportTimes());
       checkOutcomes(errorsProfile, profile, "profile", filename, name, suppress);
@@ -667,7 +701,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
           String contents = TestingUtilities.loadTestResource("validator", filename);
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           if (mr instanceof StructureDefinition) {
-            new ContextUtilities(val.getContext()).generateSnapshot((StructureDefinition) mr);
+            SnapshotGenerator.generate(val.getContext(), (StructureDefinition) mr);
           }
           logOutput("load resource " + mr.getUrl());
           val.getContext().getManager().cacheResource(mr);
@@ -675,8 +709,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       if (logical.has("packages")) {
         for (JsonElement e : logical.getAsJsonArray("packages")) {
-          logOutput("load package " + e.getAsString());
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), e.getAsString(), true);
+          loadTestPackage(e.getAsString());
         }
       }
       List<StructureDefinition> profiles = new ArrayList<>();
@@ -689,7 +722,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         }
       }
       List<ValidationMessage> errorsLogical = new ArrayList<ValidationMessage>();
-      Element le = val.validate(new ValidationFrame(settings, session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
+      sealBeforeValidating();
+      Element le = val.validate(new ValidationFrame(session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
       if (logical.has("expressions")) {
         FHIRPathEngine fp = new FHIRPathEngine(val.getContext());
         for (JsonElement e : logical.getAsJsonArray("expressions")) {
@@ -700,6 +734,33 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       checkOutcomes(errorsLogical, logical, "logical", "logical", name, suppress);
     }
     logger.verifyHasNoRequests();
+  }
+
+  /**
+   * Loads a package that a test names: id#version (the version is optional), or the name of a .tgz package file in the
+   * validator test folder. The same in every section of a test, whether or not the context has been sealed by then
+   */
+  private void loadTestPackage(String n) throws Exception {
+    logOutput("load package " + n);
+    InputStream cnt = n.endsWith(".tgz") ? TestingUtilities.loadTestResourceStream("validator", n) : null;
+    if (cnt != null) {
+      igLoader.loadPackage(NpmPackage.fromPackage(cnt), true);
+    } else {
+      igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), n, true);
+    }
+  }
+
+  /**
+   * Seals the test's context, if it isn't yet: every validation is against a sealed context, in which everything is
+   * frozen, so anything in the validator that tries to change a definition fails here.
+   *
+   * It's sealed by the first validation the test does, after everything the test said to load for that validation.
+   * What a later section of the test loads (a profile section's packages and supporting resources, after the base
+   * validation) goes into a sealed context, and has to arrive ready: that's the path a server takes for what it
+   * loads on the fly
+   */
+  private void sealBeforeValidating() {
+    vCurr.prepare();
   }
 
   private boolean isMultiMode() {
@@ -757,7 +818,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     List<String> failures = new ArrayList<>();
 
     // a new validator, used through the old API: it holds the settings and the session
-    InstanceValidator oldVal = new InstanceValidator(vCurr.getContext(), null, null, new ValidatorSession(), settings);
+    InstanceValidator oldVal = new InstanceValidator(vCurr.getContext(), null, null, null, settings);
     setUpValidator(oldVal, fetcher, advisor);
     List<ValidationMessage> oldErrors = new ArrayList<>();
     oldVal.validate(null, oldErrors, new ByteArrayInputStream(testCaseContent), fmt);
@@ -773,13 +834,13 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
     setUpValidator(reusedValidator, fetcher, advisor);
     List<ValidationMessage> reusedErrors = new ArrayList<>();
-    reusedValidator.validate(new ValidationFrame(settings, new ValidatorSession(), reusedErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    reusedValidator.validate(new ValidationFrame(new ValidatorSession(settings), reusedErrors), new ByteArrayInputStream(testCaseContent), fmt);
     compareModes(failures, "reused", baseMessages, reusedErrors);
 
     // the shared validator that is used through the old API: one validator, one session, for all the tests
     if (reusedOldValidator == null) {
       reusedOldSettings = new ValidatorSettings();
-      reusedOldValidator = new InstanceValidator(reusedEngine.getContext(), null, null, new ValidatorSession(), reusedOldSettings);
+      reusedOldValidator = new InstanceValidator(reusedEngine.getContext(), null, null, null, reusedOldSettings);
     }
     copySettings(settings, reusedOldSettings);
     setUpValidator(reusedOldValidator, fetcher, advisor);
@@ -789,10 +850,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     // the shared validator, with the session that all the tests share
     if (reusedSession == null) {
-      reusedSession = new ValidatorSession();
+      reusedSessionSettings = new ValidatorSettings();
+      reusedSession = new ValidatorSession(reusedSessionSettings);
     }
+    copySettings(settings, reusedSessionSettings);
     List<ValidationMessage> sessionErrors = new ArrayList<>();
-    reusedValidator.validate(new ValidationFrame(settings, reusedSession, sessionErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    reusedValidator.validate(new ValidationFrame(reusedSession, sessionErrors), new ByteArrayInputStream(testCaseContent), fmt);
     compareModes(failures, "reused-session", baseMessages, sessionErrors);
 
     if (!failures.isEmpty()) {
@@ -1069,11 +1132,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       logOutput("========================================================");
       logOutput("");
       if (BUILD_NEW) {
-        File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", "manifest.new.json"));
+        String manifestName = MANIFEST_OF_TEST.get(content);
+        File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", manifestName.replace(".json", ".new.json")));
         if (!newManifestFile.getParentFile().exists()) {
           newManifestFile.getParentFile().mkdir();
         }
-        JsonTrackingParser.write(manifest, newManifestFile);
+        JsonTrackingParser.write(MANIFESTS.get(manifestName), newManifestFile);
       }
       Assertions.fail("\r\n" + String.join("\r\n", fails));
     }
@@ -1279,7 +1343,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     InstanceValidator val = new InstanceValidator(vCurr.getContext(), null, null);
     List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
     if (item instanceof Resource) {
-      val.validate(new ValidationFrame(settings, session, appContext, valerrors), (Resource) item, url);
+      val.validate(new ValidationFrame(session, appContext, valerrors), (Resource) item, url);
       boolean ok = true;
       for (ValidationMessage v : valerrors)
         ok = ok && !v.getLevel().isError();

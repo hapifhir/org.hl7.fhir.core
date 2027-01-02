@@ -25,7 +25,8 @@ public class CoverageEligibilityRequest50_N {
     if (src.hasPriority())
       tgt.setPriority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPriority()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CoverageEligibilityRequest.EligibilityRequestPurpose> t : src.getPurpose())
-      tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
+      if (!t.isEmpty())
+        tgt.getPurposeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.r5.model.CoverageEligibilityRequest.CoverageEligibilityRequestEventComponent t : src.getEvent())
@@ -64,7 +65,8 @@ public class CoverageEligibilityRequest50_N {
     if (src.hasPriority())
       tgt.setPriority(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getPriority()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityRequest.EligibilityRequestPurpose> t : src.getPurposeList())
-      tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
+      if (!t.isEmpty())
+        tgt.getPurpose().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEligibilityRequestPurpose(t), src.fhirType(), "purpose"));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getPatient()));
     for (org.hl7.fhir.model.core.CoverageEligibilityRequest.CoverageEligibilityRequestEventComponent t : src.getEventList())

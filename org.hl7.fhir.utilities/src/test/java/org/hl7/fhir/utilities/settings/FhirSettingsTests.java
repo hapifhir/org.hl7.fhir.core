@@ -114,4 +114,18 @@ class FhirSettingsTests implements ResourceLoaderTests {
     assertEquals("http://dummy2.com", servers.get(1).url);
 
   }
+
+  @Test
+  void testThreadsIsANumberOrAStar() throws IOException {
+    assertEquals("4", threadsIn("{ \"threads\" : 4 }"));
+    assertEquals("4", threadsIn("{ \"threads\" : \"4\" }"));
+    assertEquals("*", threadsIn("{ \"threads\" : \"*\" }"));
+    assertNull(threadsIn("{ }"));
+  }
+
+  private String threadsIn(String json) throws IOException {
+    Path path = Files.createTempFile("fhir-settings", "json").toAbsolutePath();
+    Files.writeString(path, json);
+    return FhirSettings.getFhirSettingsPOJO(path.toString()).getThreads();
+  }
 }
