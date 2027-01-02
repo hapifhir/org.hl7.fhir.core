@@ -34,14 +34,27 @@ public class POSource {
   }
 
   public static POSource loadPOFile(InputStream source) throws FileNotFoundException, IOException {
-    return loadPOFile(FileUtilities.streamToLines(source));
+    return loadPOFile(source, false);
   }
   
+  /**
+   * Loads PO strings, optionally decoding escapes and preserving whitespace inside quotes.
+   * Decoded strings are for translation import, not for writing back with {@link #savePOFile}.
+   * Existing overloads retain the representation used by POGenerator and RuntimePOLoader.
+   */
+  public static POSource loadPOFile(InputStream source, boolean decodeEscapes) throws IOException {
+    return loadPOFile(FileUtilities.streamToLines(source), decodeEscapes);
+  }
+
   public static POSource loadPOFile(String dest) throws FileNotFoundException, IOException {
     return loadPOFile(FileUtilities.fileToLines(ManagedFileAccess.file(dest)));
   }
   
   private static POSource loadPOFile(String[] lines) throws FileNotFoundException, IOException {
+    return loadPOFile(lines, false);
+  }
+
+  private static POSource loadPOFile(String[] lines, boolean decodeEscapes) throws IOException {
     POSource poSource = new POSource();
     POObject poObject = null;
     int i = 0;
@@ -82,21 +95,21 @@ public class POSource {
         // retired use of #| because it caused problems with the tools
         String s = line.substring(2).trim();
         if (s.startsWith("msgid ")) {
-          s = POUtilities.trimQuotes(s.substring(6));
+          s = readQuotedString(s.substring(6), decodeEscapes);
         }
         while (i < lines.length-1 && lines[i+1].startsWith("\"")) {
           i++;
-          s += POUtilities.trimQuotes(lines[i]);
+          s += readQuotedString(lines[i], decodeEscapes);
         }
         poObject.setOldMsgId(s);
       } else if (line.startsWith("msgid ")) {
-        String s = POUtilities.trimQuotes(line.substring(5).trim());
+        String s = readQuotedString(line.substring(5).trim(), decodeEscapes);
         if (s.endsWith("("+poObject.getId()+")")) {
           s = s.substring(0, s.length() - (poObject.getId().length()+3));
         }
         while (i < lines.length-1 && lines[i+1].startsWith("\"")) {
           i++;
-          s += POUtilities.trimQuotes(lines[i]);
+          s += readQuotedString(lines[i], decodeEscapes);
         }
         if (poObject.getMsgid() != null) {
           // a second msgid for the same entry: what we read so far was a standard
@@ -107,17 +120,17 @@ public class POSource {
         }
         poObject.setMsgid(s);
       } else if (line.startsWith("msgid_plural ")) {
-        String s = POUtilities.trimQuotes(line.substring(12).trim());
+        String s = readQuotedString(line.substring(12).trim(), decodeEscapes);
         while (i < lines.length-1 && lines[i+1].startsWith("\"")) {
           i++;
-          s += POUtilities.trimQuotes(lines[i]);
+          s += readQuotedString(lines[i], decodeEscapes);
         }
         poObject.setMsgidPlural(s);
       } else if (line.startsWith("msgstr ")) {
-        String s = POUtilities.trimQuotes(line.substring(6).trim());
+        String s = readQuotedString(line.substring(6).trim(), decodeEscapes);
         while (i < lines.length-1 && lines[i+1].startsWith("\"")) {
           i++;
-          s += POUtilities.trimQuotes(lines[i]);
+          s += readQuotedString(lines[i], decodeEscapes);
         }
         poObject.getMsgstr().add(s);
       } else if (line.startsWith("msgctxt ")) {
@@ -126,10 +139,10 @@ public class POSource {
         String s = line.substring(7);
         int ii = s.indexOf("]");
         int c = Integer.valueOf(s.substring(0, ii));
-        s = POUtilities.trimQuotes(s.substring(ii+1).trim());
+        s = readQuotedString(s.substring(ii+1).trim(), decodeEscapes);
         while (i < lines.length-1 && lines[i+1].startsWith("\"")) {
           i++;
-          s += POUtilities.trimQuotes(lines[i]);
+          s += readQuotedString(lines[i], decodeEscapes);
         }
         while (isOutdated(s)) {
           s = s.substring(2);
@@ -147,6 +160,41 @@ public class POSource {
     return poSource;
   }
 
+
+  private static String readQuotedString(String value, boolean decodeEscapes) throws IOException {
+    if (!decodeEscapes) {
+      return POUtilities.trimQuotes(value);
+    }
+    String quoted = value.trim();
+    if (quoted.length() < 2 || !quoted.startsWith("\"") || !quoted.endsWith("\"")) {
+      throw new IOException("Expected a quoted PO string: " + value);
+    }
+    StringBuilder result = new StringBuilder();
+    for (int i = 1; i < quoted.length() - 1; i++) {
+      char c = quoted.charAt(i);
+      if (c != '\\') {
+        result.append(c);
+        continue;
+      }
+      if (++i >= quoted.length() - 1) {
+        throw new IOException("Incomplete escape in PO string: " + value);
+      }
+      char escaped = quoted.charAt(i);
+      switch (escaped) {
+      case 'n': result.append('\n'); break;
+      case 'r': result.append('\r'); break;
+      case 't': result.append('\t'); break;
+      case 'b': result.append('\b'); break;
+      case 'f': result.append('\f'); break;
+      case 'a': result.append((char) 7); break;
+      case 'v': result.append((char) 11); break;
+      case '\\': result.append('\\'); break;
+      case '"': result.append('"'); break;
+      default: throw new IOException("Unsupported PO escape: \\" + escaped);
+      }
+    }
+    return result.toString();
+  }
 
   public int savePOFile(String poFilePath, int numberOfPlurals, int noTrans) throws IOException {
     // source.prefixes.clear();

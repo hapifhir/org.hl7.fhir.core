@@ -70,7 +70,7 @@ public class PoGetTextProducer extends LanguageFileProducer {
 
     @Override
     public void entry(TextUnit unit) {
-      POObject po = new POObject(unit.getId(), unit.getSrcText(), unit.getTgtText());
+      POObject po = new POObject(unit.getId(), escapePoString(unit.getSrcText()), escapePoString(unit.getTgtText()));
       po.setComment(unit.getContext());
       source.getPOObjects().add(po);
     }
@@ -86,7 +86,7 @@ public class PoGetTextProducer extends LanguageFileProducer {
   @Override
   public List<TranslationUnit> loadSource(InputStream source) throws IOException {
     List<TranslationUnit> list = new ArrayList<>();
-    POSource polist = POSource.loadPOFile(source);
+    POSource polist = POSource.loadPOFile(source, true);
     for (POObject po : polist.getPOObjects()) {
       TranslationUnit tu = new TranslationUnit(srcLang == null ? polist.getLang() : srcLang, po.getId(), null, po.getMsgid(), po.getMsgstr().isEmpty() ? null : po.getMsgstrFirst());
       if (tu.getId() != null) {
@@ -117,12 +117,36 @@ public class PoGetTextProducer extends LanguageFileProducer {
     POSource source = new POSource();
     
     for (TranslationUnit unit : translations) {
-      POObject po = new POObject(unit.getId(), unit.getSrcText(), unit.getTgtText());
+      POObject po = new POObject(unit.getId(), escapePoString(unit.getSrcText()), escapePoString(unit.getTgtText()));
       po.setComment(unit.getContext());
-      po.setOldMsgId(unit.getOriginal());
+      po.setOldMsgId(escapePoString(unit.getOriginal()));
       source.getPOObjects().add(po);
     }
     source.savePOFile(getFileName(id, baseLang, targetLang)+".po", 1, 0);      
+  }
+
+  // POSource's legacy writer expects PO-escaped text. Encode once at the export boundary.
+  private static String escapePoString(String value) {
+    if (value == null) {
+      return null;
+    }
+    StringBuilder result = new StringBuilder();
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      switch (c) {
+      case '\n': result.append("\\n"); break;
+      case '\r': result.append("\\r"); break;
+      case '\t': result.append("\\t"); break;
+      case '\b': result.append("\\b"); break;
+      case '\f': result.append("\\f"); break;
+      case 7: result.append("\\a"); break;
+      case 11: result.append("\\v"); break;
+      case '\\': result.append("\\\\"); break;
+      case '"': result.append("\\\""); break;
+      default: result.append(c);
+      }
+    }
+    return result.toString();
   }
 
   private String stripEoln(String s) {
