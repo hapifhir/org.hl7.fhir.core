@@ -19,6 +19,7 @@
 
 ## Other code changes
 
+* PO translation export/import escapes and decodes strings once, preserving line breaks, literal backslashes and whitespace in continued strings; existing PO catalog generation and runtime loading keep their current representation
 * FHIRPath (r4, r4b, r5, R6): date and time arithmetic in one shared implementation; Integer power(); times compared by their parts; conversions of strings and empty collections; matches() and matchesFull() agree on empty input
 * FHIRPath (dstu2, dstu2016may, dstu3): values of types that don't convert to one another are not equal
 * Terminology: the internal validator and expander follow tx.fhir.org for fragments, versions that are not known, property filters, excludes of several value sets and stored expansions
