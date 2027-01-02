@@ -79,10 +79,6 @@ public interface IResourceValidator {
 
   IResourceValidator setFetcher(IValidatorResourceFetcher value);
 
-  IValidationPolicyAdvisor getPolicyAdvisor();
-
-  IResourceValidator setPolicyAdvisor(IValidationPolicyAdvisor advisor);
-
   boolean isNoBindingMsgSuppressed();
 
   IResourceValidator setNoBindingMsgSuppressed(boolean noBindingMsgSuppressed);

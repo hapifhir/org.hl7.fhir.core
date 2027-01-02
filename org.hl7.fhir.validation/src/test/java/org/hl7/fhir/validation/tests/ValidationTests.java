@@ -112,14 +112,31 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   @Parameters(name = "{0} (#{index})")
   public static Iterable<Object[]> data() throws IOException {
-    String contents = TestingUtilities.loadTestResource("validator", "manifest.json");
+    return loadManifest("manifest.json");
+  }
+
+  /**
+   * The test cases in a manifest in the validator folder of the test cases. There is more than one manifest (see
+   * AdvisorValidationTests): they all have the same format, and this class runs the tests in any of them
+   */
+  protected static Iterable<Object[]> loadManifest(String manifestName) throws IOException {
+    String contents = TestingUtilities.loadTestResource("validator", manifestName);
 
     Map<String, JsonObject> examples = new HashMap<String, JsonObject>();
     Map<String, String> suites = new HashMap<String, String>();
     Map<String, String> versions = new HashMap<String, String>();
-    manifest = (JsonObject) new com.google.gson.JsonParser().parse(contents);
-    thoVersion = manifest.getAsJsonObject("versions").get("terminology").getAsString();
-    extensionsVersion = manifest.getAsJsonObject("versions").get("extensions").getAsString();
+    JsonObject manifest = (JsonObject) new com.google.gson.JsonParser().parse(contents);
+    // more than one test class loads a manifest (and may do so before the tests of any of them run), so nothing
+    // that is particular to one manifest is kept in a single static
+    MANIFESTS.put(manifestName, manifest);
+    String tho = manifest.getAsJsonObject("versions").get("terminology").getAsString();
+    String ext = manifest.getAsJsonObject("versions").get("extensions").getAsString();
+    if ((thoVersion != null && !thoVersion.equals(tho)) || (extensionsVersion != null && !extensionsVersion.equals(ext))) {
+      // the validation engines are shared by the test classes, and are loaded with these versions
+      throw new FHIRException("The validator manifest " + manifestName + " has different versions of terminology and extensions to the other validator manifests");
+    }
+    thoVersion = tho;
+    extensionsVersion = ext;
     for (JsonElement se : manifest.getAsJsonArray("suites")) {
       JsonObject suite = (JsonObject) se;
       String suiteName = JsonUtilities.str(suite, "name");
@@ -146,6 +163,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
             throw new FHIRException("Duplicate test case name in the validator manifest: " + id);
           }
           examples.put(id, o);
+          MANIFEST_OF_TEST.put(o, manifestName);
           suites.put(id, suiteName);
           versions.put(id, version);
         }
@@ -174,7 +192,9 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     return objects;
   }
 
-  private static JsonObject manifest;
+  /** the manifests that have been loaded, by name, and the name of the manifest that each test case came from */
+  private static final Map<String, JsonObject> MANIFESTS = new LinkedHashMap<>();
+  private static final Map<JsonObject, String> MANIFEST_OF_TEST = new IdentityHashMap<>();
   private JsonObject content;
   private String suite;
   private String suiteVersion;
@@ -278,15 +298,18 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   public static void cleanup() throws IOException {
     // the last test's setting would otherwise leak into the test classes that run after this one
     XVerExtensionManagerFactory.setNewLoader(false);
-    String content = new GsonBuilder().setPrettyPrinting().create().toJson(manifest);
-    FileUtilities.stringToFile(content, Utilities.path("[tmp]", "validator-produced-manifest.json"));
+    // one file per manifest. (All the manifests that are loaded are written, as this runs for each test class)
+    for (Entry<String, JsonObject> m : MANIFESTS.entrySet()) {
+      String content = new GsonBuilder().setPrettyPrinting().create().toJson(m.getValue());
+      FileUtilities.stringToFile(content, Utilities.path("[tmp]", "validator-produced-" + m.getKey()));
+    }
 
     saveTerminologyCache();
 
     dropReusedValidators();
     currentEngine = null;
+    currentVersion = null; // the engine for it has gone: the next test class that runs in this JVM builds its own
     igLoader = null;
-    manifest = null;
     TerminologyClientContext.setCanUseCacheId(false); // don't leak the static into other suites
     ManagedWebAccess.loadFromFHIRSettings();
     System.gc();
@@ -1109,11 +1132,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       logOutput("========================================================");
       logOutput("");
       if (BUILD_NEW) {
-        File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", "manifest.new.json"));
+        String manifestName = MANIFEST_OF_TEST.get(content);
+        File newManifestFile = ManagedFileAccess.file(Utilities.path("[tmp]", "validator", manifestName.replace(".json", ".new.json")));
         if (!newManifestFile.getParentFile().exists()) {
           newManifestFile.getParentFile().mkdir();
         }
-        JsonTrackingParser.write(manifest, newManifestFile);
+        JsonTrackingParser.write(MANIFESTS.get(manifestName), newManifestFile);
       }
       Assertions.fail("\r\n" + String.join("\r\n", fails));
     }

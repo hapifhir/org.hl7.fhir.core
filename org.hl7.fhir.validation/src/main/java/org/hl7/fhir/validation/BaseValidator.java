@@ -236,7 +236,7 @@ public class BaseValidator {
     return doingLevel(frame, IssueSeverity.ERROR);
   }
 
-  private boolean doingWarnings(ValidationFrame frame) {
+  protected boolean doingWarnings(ValidationFrame frame) {
     return doingLevel(frame, IssueSeverity.WARNING);
   }
 
@@ -247,6 +247,66 @@ public class BaseValidator {
   protected String urlRegex;
   // urlRegex, compiled once: it's checked for every bundle entry and reference
   protected Pattern urlPattern;
+
+  /** the messages that say that a code is not in a value set, or that this couldn't be confirmed */
+  private static final Set<String> VS_CHECK_MESSAGES = Set.of(
+      I18nConstants.TERMINOLOGY_TX_CONFIRM_1_CC, I18nConstants.TERMINOLOGY_TX_CONFIRM_2_CC, I18nConstants.TERMINOLOGY_TX_CONFIRM_3_CC,
+      I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, I18nConstants.TERMINOLOGY_TX_CONFIRM_6,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_1_CC, I18nConstants.TERMINOLOGY_TX_NOVALID_2_CC, I18nConstants.TERMINOLOGY_TX_NOVALID_3_CC,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_4, I18nConstants.TERMINOLOGY_TX_NOVALID_5, I18nConstants.TERMINOLOGY_TX_NOVALID_6,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_7, I18nConstants.TERMINOLOGY_TX_NOVALID_8, I18nConstants.TERMINOLOGY_TX_NOVALID_9,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_10, I18nConstants.TERMINOLOGY_TX_NOVALID_11, I18nConstants.TERMINOLOGY_TX_NOVALID_12,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_13, I18nConstants.TERMINOLOGY_TX_NOVALID_14, I18nConstants.TERMINOLOGY_TX_NOVALID_15,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_16, I18nConstants.TERMINOLOGY_TX_NOVALID_17, I18nConstants.TERMINOLOGY_TX_NOVALID_18);
+
+  /**
+   * Whether the policy advisor said not to make the check that this terminology message reports, for the coded
+   * content that is being checked now (see IValidationPolicyAdvisor.policyForCodedContent). A check that isn't made
+   * has passed
+   */
+  protected boolean notCheckedForCodedContent(ValidationFrame frame, String messageId) {
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = frame.getCodedPolicy();
+    if (policy == null || messageId == null) {
+      return false;
+    }
+    if (VS_CHECK_MESSAGES.contains(messageId)) {
+      // the code is not in the value set (or that couldn't be confirmed)
+      return !policy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.VSCheck);
+    }
+    if (messageId.startsWith("UNKNOWN_CODESYSTEM")) {
+      return !policy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.NotFound);
+    }
+    return false;
+  }
+
+  /** as notCheckedForCodedContent, for an issue that the terminology service returned, by its tx-issue-type */
+  protected boolean notCheckedForCodedContent(ValidationFrame frame, OperationOutcome.OperationOutcomeIssueComponent issue) {
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = frame.getCodedPolicy();
+    if (policy == null || !issue.hasDetails()) {
+      return false;
+    }
+    for (Coding c : issue.getDetails().getCodingList()) {
+      if ("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type".equals(c.getSystem()) && c.hasCode()) {
+        IValidationPolicyAdvisor.CodedContentValidationAction action = null;
+        switch (c.getCode()) {
+        case "not-in-vs": action = IValidationPolicyAdvisor.CodedContentValidationAction.VSCheck; break;
+        case "not-found": action = IValidationPolicyAdvisor.CodedContentValidationAction.NotFound; break;
+        case "invalid-code": action = IValidationPolicyAdvisor.CodedContentValidationAction.InvalidCode; break;
+        case "invalid-display":
+        case "display-comment": action = IValidationPolicyAdvisor.CodedContentValidationAction.InvalidDisplay; break;
+        case "cannot-infer": action = IValidationPolicyAdvisor.CodedContentValidationAction.CannotInfer; break;
+        case "code-rule": action = IValidationPolicyAdvisor.CodedContentValidationAction.CodeRule; break;
+        case "vs-invalid": action = IValidationPolicyAdvisor.CodedContentValidationAction.VSInvalid; break;
+        case "status-check": action = IValidationPolicyAdvisor.CodedContentValidationAction.StatusCheck; break;
+        default: break; // anything else is always reported
+        }
+        if (action != null && !policy.contains(action)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 
   protected boolean isSuppressedValidationMessage(String path, String theMessage, Object... theMessageArguments) {
     if (policyAdvisor == null) {
@@ -361,6 +421,9 @@ public class BaseValidator {
   }
 
   protected boolean txHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && notCheckedForCodedContent(frame, theMessage)) {
+      return true;
+    }
     if (!thePass && doingHints(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
       addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, Source.TerminologyEngine, theMessage).setTxLink(txLink).setDiagnostics(diagnostics);
@@ -443,6 +506,9 @@ public class BaseValidator {
   }
 
   protected boolean txRule(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
+    if (!thePass && notCheckedForCodedContent(frame, theMessage)) {
+      return true;
+    }
     if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
       ValidationMessage vm = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, message, IssueSeverity.ERROR).setMessageId(idForMessage(theMessage, message));
@@ -783,6 +849,9 @@ public class BaseValidator {
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
   protected boolean txWarning(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && notCheckedForCodedContent(frame, msg)) {
+      return true;
+    }
     if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setMessageId(idForMessage(msg, nmsg)).setDiagnostics(diagnostics);
@@ -980,6 +1049,9 @@ public class BaseValidator {
    * @return Returns <code>thePass</code> (in other words, returns <code>true</code> if the rule did not fail validation)
    */
   protected boolean txWarningForLaterRemoval(ValidationFrame frame, Object location, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String msg, Object... theMessageArguments) {
+    if (!thePass && notCheckedForCodedContent(frame, msg)) {
+      return true;
+    }
     if (!thePass && doingWarnings(frame) && !isSuppressedValidationMessage(path, msg, theMessageArguments)) {
       String nmsg = context.formatMessage(msg, theMessageArguments);
       ValidationMessage vmsg = new ValidationMessage(Source.TerminologyEngine, type, line, col, path, nmsg, IssueSeverity.WARNING).setTxLink(txLink).setDiagnostics(diagnostics).setMessageId(msg);

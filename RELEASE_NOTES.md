@@ -11,6 +11,11 @@
 * StructureDefinitions: obligation profiles are recognised by the published flag, and can name slices of their base; a constraint key used elsewhere in the specification is a warning (an error for publication); a definition with a snapshot and no differential gets a warning that it can't be fully validated
 * Narrative, Questionnaire, Measure and Parameters: valid HTML that was refused is accepted; language and anchor checks; attachment sizes; measure groups, populations and stratifiers matched by id, linkId or code; operation parameter types by FHIR version
 * Invariants: corrected replacements for per-1 (before R5), Task inv-1, vs-1, con-3 (R4), que-7 (not before R4), us-core-13 and the R5 decimal regex
+* Advisor files (`-advisor-file`): rules that control what validation runs (resource, element, invariant, coded, reference, contained, special) are read from both the text and json formats, and the validator acts on all of them; a file with a rule that can't be used is refused when it is loaded; comments are allowed after a suppression in the text format, and json files are read as JSON5. See documentation/advisor-framework.md
+* Advisor files: `*` inside a path segment and `**` for any number of segments; a resource rule without `base` also turns off the checks for particular types of resource in contained resources and Bundle entries
+* Advisor rules don't apply inside `conformsTo()`, and the `cardinality` option of an element rule also covers how often an extension's definition allows it
+* StructureDefinition: warning for slices whose names differ only by case
+* Policy advisor (`IValidationPolicyAdvisor`): new `policyForInvariant`, and forms of `policyForReference` (with the profile and element, asked for contained and internal references too) and `policyForContained` (with the contained resource), all default methods; `ElementValidationAction.Fixed`; more `AdditionalBindingPurpose` values; `policyForContained` is given the type and id of the containing resource
 
 ## Other code changes
 
@@ -23,6 +28,12 @@
 
 ## Breaking changes
 
+* Advisor files: rule lines and `rules` entries that were ignored before are now acted on, and a file that has a line, rule or property that can't be used stops the validator from starting
+* Removed `IValidationPolicyAdvisor` from r4, r4b and r5 (and `getPolicyAdvisor`/`setPolicyAdvisor` from their `IResourceValidator`): the validator only uses `org.hl7.fhir.services.validation.IValidationPolicyAdvisor`
+* Removed `CodedContentValidationAction.VSCheckThisCode` (it never had any effect)
+* Advisor files: regular expressions (`^`) are no longer supported in suppression paths; use `*` and `**` in the path instead
+* `BindingKind.ADDITIONAL`: `policyForCodedContent` is given it for an additional binding (it was `PRIMARY` with a purpose)
+* Policy advisors: the validator now acts on everything `policyForResource`, `policyForElement` and `policyForCodedContent` return, and asks `policyForCodedContent` for every coded element. An implementation that returns only some of the actions (rather than `EnumSet.allOf`) turns the others off - including `ElementValidationAction.Fixed`, which is new
 * FHIRPath equality (all versions, and so FML and Liquid): `1 = '1'`, `birthDate = '1974-12-25'` and `active = 'true'` are now false. Values are only equal if they are of the same type, or one converts implicitly to the other
 * Alternate codes are no longer codes: a code that is only the alternateCode of a concept is not valid, and `includeAlternateCodes` on $expand is ignored. Removed: `CodeSystemUtilities.findCodeOrAltCode`, `ValueSetProcessBase.AlternateCodesProcessingRules`, and the protected `altCodeParams` and `allAltCodes`
 * Snapshot generation: weakening any binding, or lowering the minimum of an inherited slice, is now an error (only a change from a required binding was before). Published profiles that do this will report it

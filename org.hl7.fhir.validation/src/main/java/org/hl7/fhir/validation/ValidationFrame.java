@@ -376,6 +376,36 @@ public class ValidationFrame implements IValidationFrame {
   @Getter
   private final List<TrackedLocationRelatedMessage> trackedMessages = new ArrayList<>();
 
+  // what the policy advisor said to check for the coded content that is being checked now. Null: everything
+  private java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.CodedContentValidationAction> codedPolicy;
+
+  public java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.CodedContentValidationAction> getCodedPolicy() {
+    return codedPolicy;
+  }
+
+  // resources that were validated against their type because the profiles the caller asked for were not checked
+  private final Set<Object> validatedAgainstTypeOnly = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /** @return true the first time this is called for the resource */
+  public boolean noteValidatedAgainstTypeOnly(Object resource) {
+    return validatedAgainstTypeOnly.add(resource);
+  }
+
+  // the definition of the element whose coded content is being checked now
+  private org.hl7.fhir.model.core.ElementDefinition codedDefinition;
+
+  public org.hl7.fhir.model.core.ElementDefinition getCodedDefinition() {
+    return codedDefinition;
+  }
+
+  public void setCodedDefinition(org.hl7.fhir.model.core.ElementDefinition codedDefinition) {
+    this.codedDefinition = codedDefinition;
+  }
+
+  public void setCodedPolicy(java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.CodedContentValidationAction> codedPolicy) {
+    this.codedPolicy = codedPolicy;
+  }
+
   /**
    * what the check of a code with no binding said (as the base definition of Extension checks the value of an
    * extension). It is withdrawn when a binding checks the same element: the binding decides which version of

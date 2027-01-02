@@ -90,9 +90,6 @@ public interface IResourceValidator {
   IValidatorResourceFetcher getFetcher();
   IResourceValidator setFetcher(IValidatorResourceFetcher value);
 
-  IValidationPolicyAdvisor getPolicyAdvisor();
-  void setPolicyAdvisor(IValidationPolicyAdvisor advisor);
-
   IValidationProfileUsageTracker getTracker();
   IResourceValidator setTracker(IValidationProfileUsageTracker value);
 

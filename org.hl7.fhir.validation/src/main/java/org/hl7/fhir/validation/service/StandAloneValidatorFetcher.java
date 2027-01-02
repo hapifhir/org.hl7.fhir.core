@@ -547,6 +547,26 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
+                                                      StructureDefinition structure, ElementDefinition element,
+                                                      String path, String url, ReferenceDestinationType destinationType) {
+    return policyAdvisor.policyForReference(validator, frame, appContext, structure, element, path, url, destinationType);
+  }
+
+  @Override
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
+      Element.SpecialElement containingResourceType, Element resource, String path, String url) {
+    return policyAdvisor.policyForContained(validator, frame, appContext, structure, element, containerType, containerId, containingResourceType, resource, path, url);
+  }
+
+  @Override
+  public InvariantValidationAction policyForInvariant(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure, ElementDefinition element, String path, String key) {
+    return policyAdvisor.policyForInvariant(validator, frame, appContext, structure, element, path, key);
+  }
+
+  @Override
   public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
     return policyAdvisor.policyForSpecialValidation(validator, frame, appContext, rule, stackPath, resource, element);
   }

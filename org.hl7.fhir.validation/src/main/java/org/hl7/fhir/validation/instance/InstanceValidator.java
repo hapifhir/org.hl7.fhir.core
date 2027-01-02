@@ -1100,7 +1100,22 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   // public API
-  private boolean checkCode(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack) throws TerminologyServiceException {
+  private boolean checkCode(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack, ElementDefinition definition, StructureDefinition profile) throws TerminologyServiceException {
+    // there's no binding here: the policy advisor is asked with no value set
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, definition, profile, BindingKind.PRIMARY, null, null, systemsOf(new Coding().setSystem(system).setVersion(version)));
+    if (policy.isEmpty()) {
+      return true;
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    frame.setCodedPolicy(policy);
+    try {
+      return checkCodeInner(frame, errors, element, path, code, system, version, display, checkDisplay, stack);
+    } finally {
+      frame.setCodedPolicy(saved);
+    }
+  }
+
+  private boolean checkCodeInner(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack) throws TerminologyServiceException {
     boolean ok = true;
     long t = System.nanoTime();
     SystemSupportInformation txSupportInfo = context.getTxSupportInfo(system, version);
@@ -1146,7 +1161,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         CodeSystem cs = getCodeSystem(frame, system);
         if (rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, cs != null, I18nConstants.TERMINOLOGY_TX_SYSTEM_UNKNOWN, system)) {
           ConceptDefinitionComponent def = getCodeDefinition(cs, code);
-          if (warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path+".system", def != null, I18nConstants.UNKNOWN_CODESYSTEM, system, code))
+          if (txWarning(frame, errors, NO_RULE_DATE, null, null, IssueType.CODEINVALID, element.line(), element.col(), path+".system", def != null, I18nConstants.UNKNOWN_CODESYSTEM, system, code) && def != null)
             return warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, display == null || display.equals(def.getDisplay()), I18nConstants.TERMINOLOGY_TX_DISPLAY_WRONG, def.getDisplay()) && ok;
         }
         return false;
@@ -1178,7 +1193,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (!frame.getSettings().isAllowExamplesInReferences() || !Utilities.startsWithInList(system, "http://example.org", "https://example.org")) {
           CodeSystem cs = context.fetchCodeSystem(system, VersionResolutionRules.defaultRule());
           if (cs == null) {
-            hint(frame, errors, NO_RULE_DATE, IssueType.UNKNOWN, element.line(), element.col(), path+".system", done, I18nConstants.UNKNOWN_CODESYSTEM, system);
+            txHint(frame, errors, NO_RULE_DATE, null, null, IssueType.UNKNOWN, element.line(), element.col(), path+".system", done, I18nConstants.UNKNOWN_CODESYSTEM, system);
           } else if (version != null && context.fetchCodeSystem(system, VersionResolutionRules.defaultRule(), version, null) == null) {
             // the code system is known, but not in the version the coding names: that is why it can't be used, and
             // the check of the code has said so
@@ -1353,7 +1368,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             BindingStrength strength = binding.getStrength();
             Extension maxVS = ExtensionUtilities.getExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET); // the first, if the profile has more than one (getExtensionByUrl would throw)
             
-            checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, bh, checkDisp, checked, cc, binding.getValueSetElement(), valueset, strength, maxVS, true, null);
+            checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, bh, checkDisp, checked, cc, binding.getValueSetElement(), valueset, strength, maxVS, true, null, theElementCntext, null);
 //          } else if (binding.hasValueSet()) {
 //            hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
           } else if (!valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
@@ -1361,12 +1376,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
+            if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.AdditionalBindings) && isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
               String vsRef = ab.getValueSet();
               ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
               
-              checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, bh, checkDisp, checked, cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && checkDisp;
+              checkDisp = validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, bh, checkDisp, checked, cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString(), theElementCntext, ab) && checkDisp;
             }
           }
           if (checked.ok()) {
@@ -1388,11 +1403,19 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         // (with more than one coding, the binding may only have looked at the one it accepted: the others are still checked here)
         boolean baseExtension = isBaseExtension(profile) && cc.getCodingList().size() == 1;
-        if (cc.hasCoding() && !(baseExtension && valContext.getFrame().getElementsCheckedByBinding().contains(element))) {
+        // there's no binding to check against here: the policy advisor is asked with no value set
+        EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = cc.hasCoding() ? codedPolicy(valContext.getFrame(), stack, theElementCntext, profile, BindingKind.PRIMARY, null, null, systemsOf(cc)) : null;
+        if (cc.hasCoding() && !policy.isEmpty() && !(baseExtension && valContext.getFrame().getElementsCheckedByBinding().contains(element))) {
           long t = System.nanoTime();
           int count = errors.size();
-          ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, null, cc, null);
-          bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, null, null));
+          EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = valContext.getFrame().getCodedPolicy();
+          valContext.getFrame().setCodedPolicy(policy);
+          try {
+            ValidationResult vr = checkCodeOnServer(valContext.getFrame(), stack, null, cc, null);
+            bh.see(calculateSeverityForTxIssuesAndUpdateErrors(valContext.getFrame(), errors, vr, element, path, false, null, null));
+          } finally {
+            valContext.getFrame().setCodedPolicy(saved);
+          }
           if (baseExtension) {
             trackUnboundCodeMessages(valContext.getFrame(), errors, count, element);
           }
@@ -1636,6 +1659,62 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } 
   }
 
+  /**
+   * What the policy advisor wants checked for one part of a binding: the binding itself, its max value set, or one
+   * of its additional bindings (or, with no value set, for coded content that is checked without a binding)
+   */
+  private EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> codedPolicy(ValidationFrame frame, NodeStack stack, ElementDefinition definition, StructureDefinition profile,
+      BindingKind kind, IValidationPolicyAdvisor.AdditionalBindingPurpose purpose, ValueSet valueset, List<String> systems) {
+    if (definition == null || stack.isNoAdvice()) {
+      // the advisor is always told which element it is being asked about. Where that isn't known, everything is checked.
+      // And everything is checked in a test that an expression asked for (conformsTo())
+      return EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
+    }
+    // an additional binding is one that has a purpose
+    return policyAdvisor.policyForCodedContent(resourceValidator(), frame, frame.getAppContext(), stack.getLiteralPath(), definition, profile, purpose != null ? BindingKind.ADDITIONAL : kind, purpose, valueset, systems);
+  }
+
+  private List<String> systemsOf(Coding c) {
+    List<String> res = new ArrayList<>();
+    if (c != null && c.hasSystem()) {
+      res.add(c.hasVersion() ? c.getSystem() + "|" + c.getVersion() : c.getSystem());
+    }
+    return res;
+  }
+
+  private List<String> systemsOf(CodeableConcept cc) {
+    List<String> res = new ArrayList<>();
+    for (Coding c : cc.getCodingList()) {
+      res.addAll(systemsOf(c));
+    }
+    return res;
+  }
+
+  /** the purpose of an additional binding, for the policy advisor. Null if it's not an additional binding */
+  private IValidationPolicyAdvisor.AdditionalBindingPurpose purposeOf(ElementDefinitionBindingAdditionalComponent ab) {
+    if (ab == null) {
+      return null;
+    }
+    if (ab.getPurpose() == null) {
+      return IValidationPolicyAdvisor.AdditionalBindingPurpose.Required;
+    }
+    switch (ab.getPurpose()) {
+    case MAXIMUM: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Maximum;
+    case MINIMUM: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Minimum;
+    case EXTENSIBLE: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Extensible;
+    case CANDIDATE: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Candidate;
+    case CURRENT: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Current;
+    case CURRENTEXTENSIBLE: return IValidationPolicyAdvisor.AdditionalBindingPurpose.CurrentExtensible;
+    case BESTPRACTICE: return IValidationPolicyAdvisor.AdditionalBindingPurpose.BestPractice;
+    case OPEN: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Open;
+    case PREFERRED: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Preferred;
+    case UI: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Ui;
+    case STARTER: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Starter;
+    case COMPONENT: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Component;
+    default: return IValidationPolicyAdvisor.AdditionalBindingPurpose.Required;
+    }
+  }
+
   private BindingStrength convertPurposeToStrength(AdditionalBindingPurposeVS purpose) {
     switch (purpose) {
     case MAXIMUM: return BindingStrength.REQUIRED;
@@ -1713,6 +1792,34 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean validateBindingCodeableConcept(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition definition, NodeStack stack, BooleanHolder bh, boolean checkDisp, BooleanHolder checked,
+      CodeableConcept cc, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension maxVS, boolean base, String usageNote, ElementDefinition elementDefn, ElementDefinitionBindingAdditionalComponent ab) throws CheckCodeOnServerException {
+    if (valueset == null) {
+      // there's nothing to ask the policy advisor about: the missing value set is reported
+      return validateBindingCodeableConceptInner(valContext, errors, path, element, profile, definition, stack, bh, checkDisp, checked, cc, vsRef, valueset, strength, maxVS, base, usageNote);
+    }
+    ValidationFrame frame = valContext.getFrame();
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, elementDefn, profile, BindingKind.PRIMARY, purposeOf(ab), valueset, systemsOf(cc));
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    ElementDefinition savedDefn = frame.getCodedDefinition();
+    frame.setCodedPolicy(policy);
+    frame.setCodedDefinition(elementDefn);
+    try {
+      if (policy.isEmpty()) {
+        // the binding is not checked, so it's not known whether the content is in it. The max value set is a
+        // required binding in its own right (the policy advisor is asked about it separately), so it is checked
+        if (maxVS != null && strength != BindingStrength.REQUIRED) {
+          bh.see(checkMaxValueSet(frame, errors, path, element, profile, ExtensionUtilities.readStringFromExtension(maxVS), cc, stack));
+        }
+        return checkDisp;
+      }
+      return validateBindingCodeableConceptInner(valContext, errors, path, element, profile, definition, stack, bh, checkDisp, checked, cc, vsRef, valueset, strength, maxVS, base, usageNote);
+    } finally {
+      frame.setCodedPolicy(saved);
+      frame.setCodedDefinition(savedDefn);
+    }
+  }
+
+  private boolean validateBindingCodeableConceptInner(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition definition, NodeStack stack, BooleanHolder bh, boolean checkDisp, BooleanHolder checked,
       CodeableConcept cc, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension maxVS, boolean base, String usageNote) throws CheckCodeOnServerException {
     if (valueset == null) {
       CodeSystem cs = context.fetchCodeSystem(vsRef.primitiveValue(), ExtensionUtilities.getVersionResolutionRules(vsRef));
@@ -1890,7 +1997,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     boolean noErrorsFound = true;
     for (OperationOutcomeIssueComponent issue : validationResult.getIssues()) {
-      if (!isIgnoredTxIssueType(frame, issue, ignoreCantInfer)) {
+      if (!isIgnoredTxIssueType(frame, issue, ignoreCantInfer) && !notCheckedForCodedContent(frame, issue)) {
         OperationOutcomeIssueComponent issueWithCalculatedSeverity = getTxIssueWithCalculatedSeverity(frame, issue, bindingStrength, vsurl, validationResult.getUnknownSystems());
         var validationMessage = buildValidationMessage(validationResult.getTxLink(), validationResult.getDiagnostics(), element.line(), element.col(), path, issueWithCalculatedSeverity);
         if (!isSuppressedValidationMessage(validationMessage.getLocation(), validationMessage.getMessageId()) && !hasMessage(errors, validationMessage)) {
@@ -2077,7 +2184,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             BindingStrength strength = binding.getStrength();
             Extension vsMax = ExtensionUtilities.getExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET); // the first, if the profile has more than one (getExtensionByUrl would throw)
             
-            validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, ok, false, new BooleanHolder(), cc, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+            validateBindingCodeableConcept(valContext, errors, path, element, profile, theElementCntext, stack, ok, false, new BooleanHolder(), cc, binding.getValueSetElement(), valueset, strength, vsMax, true, null, theElementCntext, null);
 
             // special case: if the logical model has both CodeableConcept and Coding mappings, we'll also check the first coding.
             if (getMapping("http://hl7.org/fhir/terminology-pattern", logical, logical.getSnapshot().getElementFirstRep()).contains("Coding")) {
@@ -2090,11 +2197,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
           for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-            if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
+            if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.AdditionalBindings) && isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
               String vsRef = ab.getValueSet();
               ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
               BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
-              validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, ok, false, new BooleanHolder(), cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString());
+              validateBindingCodeableConcept(valContext, errors, path, element, profile, null, stack, ok, false, new BooleanHolder(), cc, ab.getValueSetElement(), valueset, strength, null, false, b.toString(), theElementCntext, ab);
             }
           }
         }
@@ -2118,7 +2225,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (system != null && code != null && !valContext.getFrame().getSettings().isNoTerminologyChecks()) {
       ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !isValueSet(system), I18nConstants.TERMINOLOGY_TX_SYSTEM_VALUESET2, system) && ok;
       try {
-        if (checkCode(valContext.getFrame(), errors, element, path, code, system, version, display, checkDisplay, stack)) {
+        if (checkCode(valContext.getFrame(), errors, element, path, code, system, version, display, checkDisplay, stack, theElementCntext, profile)) {
           if (theElementCntext != null && theElementCntext.hasBinding()) {
             ElementDefinitionBindingComponent binding = theElementCntext.getBinding();
             if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, binding != null, I18nConstants.TERMINOLOGY_TX_BINDING_MISSING2, path)) {
@@ -2128,7 +2235,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                 BindingStrength strength = binding.getStrength();
                 Extension vsMax = ExtensionUtilities.getExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET); // the first, if the profile has more than one (getExtensionByUrl would throw)
                 
-                ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, theElementCntext, stack, ok, c, code, system, display, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+                ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, theElementCntext, stack, ok, c, code, system, display, binding.getValueSetElement(), valueset, strength, vsMax, true, null, theElementCntext, null);
               } else if (binding.hasValueSet()) {
                 hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
               } else if (!inCodeableConcept && !valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
@@ -2136,11 +2243,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               }
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
+                if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.AdditionalBindings) && isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
                   String vsRef = ab.getValueSet();
                   ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
-                  ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, null, stack, ok, c, code, system, display, ab.getValueSetElement(), valueset, strength, null, true, b.toString()) && ok;
+                  ok = validateBindingTerminologyCoding(valContext, errors, path, element, profile, null, stack, ok, c, code, system, display, ab.getValueSetElement(), valueset, strength, null, true, b.toString(), theElementCntext, ab) && ok;
                 }
               }
             }
@@ -2158,6 +2265,35 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean validateBindingTerminologyCoding(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
+      StructureDefinition profile, ElementDefinition definition, NodeStack stack, boolean ok, Coding c, String code, String system, String display,
+      UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote, ElementDefinition elementDefn, ElementDefinitionBindingAdditionalComponent ab) {
+    if (valueset == null) {
+      // there's nothing to ask the policy advisor about: the missing value set is reported
+      return validateBindingTerminologyCodingInner(valContext, errors, path, element, profile, definition, stack, ok, c, code, system, display, vsRef, valueset, strength, vsMax, base, usageNote);
+    }
+    ValidationFrame frame = valContext.getFrame();
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, elementDefn, profile, BindingKind.PRIMARY, purposeOf(ab), valueset, systemsOf(c));
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    ElementDefinition savedDefn = frame.getCodedDefinition();
+    frame.setCodedPolicy(policy);
+    frame.setCodedDefinition(elementDefn);
+    try {
+      if (policy.isEmpty()) {
+        // the binding is not checked, so it's not known whether the content is in it. The max value set is a
+        // required binding in its own right (the policy advisor is asked about it separately), so it is checked
+        if (vsMax != null && strength != BindingStrength.REQUIRED) {
+          ok = checkMaxValueSet(frame, errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+        }
+        return ok;
+      }
+      return validateBindingTerminologyCodingInner(valContext, errors, path, element, profile, definition, stack, ok, c, code, system, display, vsRef, valueset, strength, vsMax, base, usageNote);
+    } finally {
+      frame.setCodedPolicy(saved);
+      frame.setCodedDefinition(savedDefn);
+    }
+  }
+
+  private boolean validateBindingTerminologyCodingInner(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
       StructureDefinition profile, ElementDefinition definition, NodeStack stack, boolean ok, Coding c, String code, String system, String display,
       UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote) {
     if (valueset == null) {
@@ -2310,6 +2446,24 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, CodeableConcept cc, NodeStack stack) {
+    ValueSet maxVS = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
+    if (maxVS == null) {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, cc, stack);
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, frame.getCodedDefinition(), profile, BindingKind.MAX_VS, null, maxVS, systemsOf(cc));
+    if (policy.isEmpty()) {
+      return true;
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    frame.setCodedPolicy(policy);
+    try {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, cc, stack);
+    } finally {
+      frame.setCodedPolicy(saved);
+    }
+  }
+
+  private boolean checkMaxValueSetInner(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, CodeableConcept cc, NodeStack stack) {
     boolean ok = true;
     ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
@@ -2349,6 +2503,24 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 //  }
 
   private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, Coding c, NodeStack stack) {
+    ValueSet maxVS = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
+    if (maxVS == null) {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, c, stack);
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, frame.getCodedDefinition(), profile, BindingKind.MAX_VS, null, maxVS, systemsOf(c));
+    if (policy.isEmpty()) {
+      return true;
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    frame.setCodedPolicy(policy);
+    try {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, c, stack);
+    } finally {
+      frame.setCodedPolicy(saved);
+    }
+  }
+
+  private boolean checkMaxValueSetInner(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, Coding c, NodeStack stack) {
     boolean ok = true;
     ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
@@ -2380,6 +2552,24 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean checkMaxValueSet(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, String value, NodeStack stack) {
+    ValueSet maxVS = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
+    if (maxVS == null) {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, value, stack);
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, frame.getCodedDefinition(), profile, BindingKind.MAX_VS, null, maxVS, new ArrayList<>());
+    if (policy.isEmpty()) {
+      return true;
+    }
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    frame.setCodedPolicy(policy);
+    try {
+      return checkMaxValueSetInner(frame, errors, path, element, profile, maxVSUrl, value, stack);
+    } finally {
+      frame.setCodedPolicy(saved);
+    }
+  }
+
+  private boolean checkMaxValueSetInner(ValidationFrame frame, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, String maxVSUrl, String value, NodeStack stack) {
     boolean ok = true;
     ValueSet valueset = resolveBindingReference(frame, profile, maxVSUrl, null, profile.getUrl(), profile);
     if (valueset == null) {
@@ -2501,7 +2691,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                 BindingStrength strength = binding.getStrength();
                 Extension vsMax = ExtensionUtilities.getExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET); // the first, if the profile has more than one (getExtensionByUrl would throw)
                 
-                ok = validateBindingCodedElement(valContext, errors, path, element, profile, theElementCntext, stack, theCode, theSystem, ok, checked, c, binding.getValueSetElement(), valueset, strength, vsMax, true, null);
+                ok = validateBindingCodedElement(valContext, errors, path, element, profile, theElementCntext, stack, theCode, theSystem, ok, checked, c, binding.getValueSetElement(), valueset, strength, vsMax, true, null, theElementCntext, null);
 //              } else if (binding.hasValueSet()) {
 //                hint(errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_BINDING_CANTCHECK);
                 
@@ -2511,12 +2701,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
               for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
                 CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-                if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
+                if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.AdditionalBindings) && isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
                   String vsRef = ab.getValueSet();
                   ValueSet valueset = resolveBindingReference(valContext.getFrame(), profile, vsRef, ab.getValueSetElement(), profile.getUrl(), profile);
                   BindingStrength strength = convertPurposeToStrength(ab.getPurpose());
                   
-                  ok = validateBindingCodedElement(valContext, errors, path, element, profile, null, stack, theCode, theSystem, ok, checked, c, ab.getValueSetElement(), valueset, strength, null, false, b.toString()) && ok;
+                  ok = validateBindingCodedElement(valContext, errors, path, element, profile, null, stack, theCode, theSystem, ok, checked, c, ab.getValueSetElement(), valueset, strength, null, false, b.toString(), theElementCntext, ab) && ok;
                 }
               }
             } catch (Exception e) {
@@ -2536,7 +2726,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         boolean baseExtension = isBaseExtension(profile);
         if (ok && !(baseExtension && valContext.getFrame().getElementsCheckedByBinding().contains(element))) {
           int count = errors.size();
-          ok = checkCode(valContext.getFrame(), errors, element, path, theCode, theSystem, theVersion, theDisplay, checkDisplay, stack);
+          ok = checkCode(valContext.getFrame(), errors, element, path, theCode, theSystem, theVersion, theDisplay, checkDisplay, stack, theElementCntext, profile);
           if (baseExtension) {
             trackUnboundCodeMessages(valContext.getFrame(), errors, count, element);
           }
@@ -2596,6 +2786,35 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean validateBindingCodedElement(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
+      StructureDefinition profile, ElementDefinition definition, NodeStack stack, String theCode, String theSystem, boolean ok, BooleanHolder checked,
+      Coding c, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote, ElementDefinition elementDefn, ElementDefinitionBindingAdditionalComponent ab) {
+    if (valueset == null) {
+      // there's nothing to ask the policy advisor about: the missing value set is reported
+      return validateBindingCodedElementInner(valContext, errors, path, element, profile, definition, stack, theCode, theSystem, ok, checked, c, vsRef, valueset, strength, vsMax, base, usageNote);
+    }
+    ValidationFrame frame = valContext.getFrame();
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> policy = codedPolicy(frame, stack, elementDefn, profile, BindingKind.PRIMARY, purposeOf(ab), valueset, systemsOf(c));
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = frame.getCodedPolicy();
+    ElementDefinition savedDefn = frame.getCodedDefinition();
+    frame.setCodedPolicy(policy);
+    frame.setCodedDefinition(elementDefn);
+    try {
+      if (policy.isEmpty()) {
+        // the binding is not checked, so it's not known whether the content is in it. The max value set is a
+        // required binding in its own right (the policy advisor is asked about it separately), so it is checked
+        if (vsMax != null && strength != BindingStrength.REQUIRED) {
+          ok = checkMaxValueSet(frame, errors, path, element, profile, ExtensionUtilities.readStringFromExtension(vsMax), c, stack) && ok;
+        }
+        return ok;
+      }
+      return validateBindingCodedElementInner(valContext, errors, path, element, profile, definition, stack, theCode, theSystem, ok, checked, c, vsRef, valueset, strength, vsMax, base, usageNote);
+    } finally {
+      frame.setCodedPolicy(saved);
+      frame.setCodedDefinition(savedDefn);
+    }
+  }
+
+  private boolean validateBindingCodedElementInner(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element,
       StructureDefinition profile, ElementDefinition definition, NodeStack stack, String theCode, String theSystem, boolean ok, BooleanHolder checked,
       Coding c, UriType vsRef, ValueSet valueset, BindingStrength strength, Extension vsMax, boolean base, String usageNote) {
     if (valueset == null) {
@@ -2814,8 +3033,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (!rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", "Extension".equals(ex.getType()), I18nConstants.EXTENSION_EXT_NOT_EXTENSION, ex.getVersionedUrl(), ex.getType())) {
         return false;
       }
-      // the definition says how many times the extension can be on an element
-      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", !exceedsExtensionMax(container, element, url, ex),
+      // the definition says how many times the extension can be on an element. In a profile, that's reported in the differential, where
+      // it was introduced, and not again in the snapshot - or in the snapshot of every profile derived from it, whose author didn't write it
+      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", inDerivedSnapshot(resource, stack) || !stack.checks(IValidationPolicyAdvisor.ElementValidationAction.Cardinality) || !exceedsExtensionMax(container, element, url, ex),
           I18nConstants.EXTENSION_EXT_MAX_EXCEEDED, ex.getVersionedUrl(), ex.getSnapshot().getElementFirstRep().getMax()) && ok;
       // check internal definitions are coherent
       if (isModifier) {
@@ -2826,7 +3046,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
       // 1. can this extension be used here?
       ok = checkExtensionContext(errors, resource, container, ex, containerStack, valContext, isModifier) && ok;
-      ok = checkDefinitionStatus(valContext.getFrame(), errors, element, path, ex, profile, context.formatMessage(I18nConstants.MSG_DEPENDS_ON_EXTENSION)) && ok;
+      if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.StatusCheck)) {
+        ok = checkDefinitionStatus(valContext.getFrame(), errors, element, path, ex, profile, context.formatMessage(I18nConstants.MSG_DEPENDS_ON_EXTENSION)) && ok;
+      }
 
       if (isModifier)
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", ex.getSnapshot().getElementList().get(0).getIsModifier(), I18nConstants.EXTENSION_EXT_MODIFIER_Y, url) && ok;
@@ -3720,6 +3942,21 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return ok;
   }
 
+  /**
+   * What the policy advisor wants done with a canonical reference. For one that points outside the resource, it is
+   * told which element in which profile the reference is validated against. For one that points to a contained
+   * resource, it is asked as it always has been: the default for references to contained resources (validate them)
+   * is for references, not for canonicals
+   */
+  private ReferenceValidationPolicy policyForCanonical(ValidationContext valContext, StructureDefinition profile, ElementDefinition definition, String path, String url,
+      IValidationPolicyAdvisor.ReferenceDestinationType refType) {
+    if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.EXTERNAL) {
+      return policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, definition, path, url, refType);
+    } else {
+      return policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, url, refType);
+    }
+  }
+
   private boolean checkPrimitive(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition context, Element e, StructureDefinition profile,
                                  NodeStack node, NodeStack parentNode, Element resource) throws FHIRException {
     boolean ok = true;
@@ -4141,7 +4378,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, passesCodeWhitespaceRules(elementValue), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CODE_WS, elementValue) && ok;
       }
 
-      if (context.hasBinding()) {
+      if (context.hasBinding() && node.checks(IValidationPolicyAdvisor.ElementValidationAction.Bindings)) {
         // special cases
         if ("StructureDefinition.type".equals(context.getPath()) && "http://hl7.org/fhir/StructureDefinition/StructureDefinition".equals(profile.getUrl())) {
           ok = checkTypeValue(valContext.getFrame(), errors, path, e, parentNode.getElement());
@@ -4170,10 +4407,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
       }
 
-      if (context.hasFixed()) {
+      if (context.hasFixed() && node.checks(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
         ok = checkFixedValue(valContext.getFrame(), errors, path, e, context.getFixed(), profile.getVersionedUrl(), context.getSliceName(), null, false, profile.getVersionedUrl()+"#"+context.getId()) && ok;
       }
-      if (context.hasPattern()) {
+      if (context.hasPattern() && node.checks(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
         ok = checkFixedValue(valContext.getFrame(), errors, path, e, context.getPattern(), profile.getVersionedUrl(), context.getSliceName(), null, true, profile.getVersionedUrl()+"#"+context.getId()) && ok;
       }
 
@@ -4472,7 +4709,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (isExampleUrl(url) && valContext.getFrame().getSettings().isAllowExamplesInReferences()) {
             // nothing - these do need to resolve
           } else {
-            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, url, refType);
+            ReferenceValidationPolicy rp = policyForCanonical(valContext, sd, context, path, url, refType);
             if (rp == ReferenceValidationPolicy.CHECK_EXISTS || rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || internal) {
               ok = warningOrError(valContext.getFrame(), isKnownSpace(url), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url) && ok;
             } else if (isExampleUrl(url)) {
@@ -4500,7 +4737,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
       } else {
         if (type.equals("canonical")) {
-          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, url, refType);
+          ReferenceValidationPolicy rp = policyForCanonical(valContext, sd, context, path, url, refType);
           url = checkManifest(url);
           if (rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || rp == ReferenceValidationPolicy.CHECK_TYPE_IF_EXISTS || rp == ReferenceValidationPolicy.CHECK_VALID) {
             try {
@@ -4990,7 +5227,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       primary = checkPrimitiveBindingValue(valContext, errors, path, elementContext, element, profile, stack, value,
           binding.getValueSet(), binding.getValueSetElement(), binding.getStrength(),
           binding.hasExtension(ExtensionDefinitions.EXT_MAX_VALUESET) ? ExtensionUtilities.readStringExtension(binding, ExtensionDefinitions.EXT_MAX_VALUESET) : null,
-          BindingContext.BASE, null, true, null, bh);
+          BindingContext.BASE, null, true, null, bh, null);
     } else if (!valContext.getFrame().getSettings().isNoBindingMsgSuppressed()) {
       hint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, !type.equals("code"), I18nConstants.TERMINOLOGY_TX_BINDING_NOSOURCE, path, profile);
     }
@@ -5006,10 +5243,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     // the caller declared (-usage), or on the content of the resource
     for (ElementDefinitionBindingAdditionalComponent ab : binding.getAdditionalList()) {
       CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(", ");
-      if (isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
+      if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.AdditionalBindings) && isTestableBinding(ab) && isInScope(valContext.getFrame(), errors, path, element, ab, profile, stack, b) && !handledAsAnyBinding(valContext, errors, path, element, stack, profile, ab, b.toString())) {
         checkPrimitiveBindingValue(valContext, errors, path, elementContext, element, profile, stack, value,
             ab.getValueSet(), ab.getValueSetElement(), convertPurposeToStrength(ab.getPurpose()), null,
-            BindingContext.ADDITIONAL, b.toString(), false, system, bh);
+            BindingContext.ADDITIONAL, b.toString(), false, system, bh, ab);
       }
     }
     return bh.ok();
@@ -5051,7 +5288,23 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private ValidationResult checkPrimitiveBindingValue(ValidationContext valContext, List<ValidationMessage> errors, String path,
       ElementDefinition elementContext, Element element, StructureDefinition profile, NodeStack stack, String value,
       String vsRef, CanonicalType vsRefElement, BindingStrength strength, String maxVSUrl, BindingContext bc, String usageNote, boolean primary,
-      String system, BooleanHolder bh) {
+      String system, BooleanHolder bh, ElementDefinitionBindingAdditionalComponent ab) {
+    // the policy advisor is asked once the value set is known; what it says applies until this binding is done with
+    EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> saved = valContext.getFrame().getCodedPolicy();
+    ElementDefinition savedDefn = valContext.getFrame().getCodedDefinition();
+    valContext.getFrame().setCodedDefinition(elementContext);
+    try {
+      return checkPrimitiveBindingValueInner(valContext, errors, path, elementContext, element, profile, stack, value, vsRef, vsRefElement, strength, maxVSUrl, bc, usageNote, primary, system, bh, ab);
+    } finally {
+      valContext.getFrame().setCodedPolicy(saved);
+      valContext.getFrame().setCodedDefinition(savedDefn);
+    }
+  }
+
+  private ValidationResult checkPrimitiveBindingValueInner(ValidationContext valContext, List<ValidationMessage> errors, String path,
+      ElementDefinition elementContext, Element element, StructureDefinition profile, NodeStack stack, String value,
+      String vsRef, CanonicalType vsRefElement, BindingStrength strength, String maxVSUrl, BindingContext bc, String usageNote, boolean primary,
+      String system, BooleanHolder bh, ElementDefinitionBindingAdditionalComponent ab) {
     boolean ok = true;
     if (strength == null) {
       return null;
@@ -5069,9 +5322,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = false;
       }
     } else {
-      EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> validationPolicy = primary ?
-          policyAdvisor.policyForCodedContent(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
-          EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
+      EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> validationPolicy = codedPolicy(valContext.getFrame(), stack, elementContext, profile, BindingKind.PRIMARY, purposeOf(ab), vs,
+          system == null ? new ArrayList<>() : new ArrayList<>(List.of(system)));
+      valContext.getFrame().setCodedPolicy(validationPolicy);
 
       if (!validationPolicy.isEmpty()) {
         long t = System.nanoTime();
@@ -5141,6 +5394,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             txWarning(valContext.getFrame(), errors, "2023-07-04", vr.getTxLink(), vr.getDiagnostics(), IssueType.INFORMATIONAL, element.line(), element.col(), path, false, I18nConstants.TERMINOLOGY_TX_WARNING, value, vr.getMessage());
           }
         }
+      } else if (maxVSUrl != null && strength != BindingStrength.REQUIRED) {
+        // the binding is not checked, so it's not known whether the value is in it. The max value set is a
+        // required binding in its own right (the policy advisor is asked about it separately), so it is checked
+        ok = checkMaxValueSet(valContext.getFrame(), errors, path, element, profile, maxVSUrl, value, stack) && ok;
       }
     }
     bh.see(ok);
@@ -5221,7 +5478,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           bindingDefinition = typeDefinition.getSnapshot().getElementFirstRep();
         }
       }
-      ok = checkCodedElement(valContext, errors, path, element, bindingProfile, bindingDefinition, false, false, theStack, code, system, null, unit) && ok;
+      if (theStack.checks(IValidationPolicyAdvisor.ElementValidationAction.Bindings)) {
+        ok = checkCodedElement(valContext, errors, path, element, bindingProfile, bindingDefinition, false, false, theStack, code, system, null, unit) && ok;
+      }
     }
 
     if (code != null && "http://unitsofmeasure.org".equals(system)) {
@@ -5779,8 +6038,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     Element concept = element.getNamedChild("concept", false);
     if (concept != null && definition.hasBinding()) {
       BooleanHolder bh = new BooleanHolder();
-      checkCodeableConcept(valContext, checkBindings ? errors : new ArrayList<>(), path + ".concept", concept, profile, definition, stack.push(concept, -1, null, null), bh);
-      ok = (bh.ok() || !checkBindings) && ok;
+      if (checkBindings) {
+        NodeStack conceptStack = stack.push(concept, -1, null, null);
+        conceptStack.setElementPolicy(stack.getElementPolicy());
+        checkCodeableConcept(valContext, errors, path + ".concept", concept, profile, definition, conceptStack, bh);
+        ok = bh.ok() && ok;
+      }
     }
     Element reference = element.getNamedChild("reference", false);
     TypeRefComponent type = definition.getType("CodeableReference");
@@ -5872,12 +6135,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.BUSINESSRULE, element.line(), element.col(), path, !versioned, I18nConstants.REFERENCE_REF_VERSION_PROHIBITED, ref) && ok;
       }
     }
-    ReferenceValidationPolicy pol;
-    if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
-      pol = ReferenceValidationPolicy.CHECK_VALID;
-    } else {
-      pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, ref, refType);
-    }
+    // the policy advisor is asked about every reference. Unless it says otherwise, references to contained resources
+    // and to other resources in what is being validated are fully validated
+    ReferenceValidationPolicy pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, container, path, ref, refType);
 
     if (conditional) {
       boolean test = isSearchUrl(context, ref);
@@ -7665,6 +7925,22 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     // resourceDefinition names the definition of the resource itself, so for a profile check it against the
     // specialization that the profile constrains, not against the profile
     StructureDefinition resourceDefn = getResourceSpecialization(defn);
+
+    // what the policy advisor wants checked for this resource. It is only asked when the resource itself is being
+    // validated: when the resource is tested against a profile (a slice, a reference target, conformsTo()), the
+    // test is against that profile
+    boolean validating = mode.getReason() == ValidationInformation.ValidationReason.Validation;
+    EnumSet<IValidationPolicyAdvisor.ResourceValidationAction> resourcePolicy = validating
+        ? policyAdvisor.policyForResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), resourceDefn, stack.getLiteralPath())
+        : EnumSet.allOf(IValidationPolicyAdvisor.ResourceValidationAction.class);
+    boolean validateDefn;
+    if (defn.getDerivation() != TypeDerivationRule.CONSTRAINT) {
+      validateDefn = resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType);
+    } else {
+      // a profile that the caller asked for. Profiles that come from anywhere else (the profile of the resource
+      // that contains this one, say) always apply
+      validateDefn = mode.getSource() != ValidationInformation.ProfileSource.ConfigProfile || resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.StatedProfiles);
+    }
     if (ExtensionUtilities.readBoolExtension(resourceDefn, ExtensionDefinitions.EXT_ADDITIONAL_RESOURCE) && resourceDefn.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
       if (Utilities.noString(element.getResourceDefinition())) {
         rule(valContext.getFrame(), errors, "2025-09-30", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_ADDITIONAL_RESOURCE_ABSENT, resourceDefn.getVersionedUrl());
@@ -7699,21 +7975,31 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       log.debug("Resolve Bundle Entries "+valContext.getFrame().time());
       resolveBundleReferences(valContext.getFrame(), element);
     }
-    ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials(), pct, mode, fromContained) && ok;
+    if (validateDefn) {
+      // the checks that are specific to the type of the resource are part of validating it against its type
+      ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials() && resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType), pct, mode, fromContained) && ok;
+    } else if (defn.getDerivation() == TypeDerivationRule.CONSTRAINT && resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType)
+        && valContext.getFrame().noteValidatedAgainstTypeOnly(element)) {
+      // the profile that the caller asked for is not checked, but the resource is still validated against its
+      // type: once, however many profiles the caller asked for
+      ok = startInner(valContext, errors, resource, element, resourceDefn, stack, valContext.isCheckSpecials(), pct, mode.withSource(ValidationInformation.ProfileSource.BaseDefinition), fromContained) && ok;
+    }
     if (pctOwned) {
       pct.done();
     }
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
  
-    ok = validateImposedProfiles(valContext, errors, resource, element, defn, stack, stack.getLiteralPath(), pctOwned, elementCount, pct, mode, fromContained, new HashSet<>()) && ok;
+    if (validateDefn) {
+      ok = validateImposedProfiles(valContext, errors, resource, element, defn, stack, stack.getLiteralPath(), pctOwned, elementCount, pct, mode, fromContained, new HashSet<>()) && ok;
+    }
   
   
     // The profiles the resource declares (meta.profile) are applied when the resource itself is validated. When it
     // is only being tested against a profile - whether the target of a reference conforms to an allowed profile,
     // whether a resource fits a slice, or conformsTo() in an expression - what matters is that profile alone: an
     // error against a profile of its own is reported at the resource, and is not a failure of that test
-    Element meta = mode.getReason() == ValidationInformation.ValidationReason.Validation ? element.getNamedChild(META, false) : null;
+    Element meta = validating && resourcePolicy.contains(IValidationPolicyAdvisor.ResourceValidationAction.MetaProfiles) ? element.getNamedChild(META, false) : null;
     if (meta != null) {
       List<Element> profiles = new ArrayList<Element>();
       meta.getNamedChildren("profile", profiles);
@@ -7971,7 +8257,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         trackUsage(defn, valContext, element);
         boolean finished = false;
         try {
-          ok = validateElement(valContext, localErrors, defn, defn.getSnapshot().getElementList().get(0), null, null, resource, element, element.getName(), stack, false, true, null, pct, mode) && ok;
+          // the root of the resource: what the policy advisor wants checked for it is on the stack while it is validated
+          EnumSet<IValidationPolicyAdvisor.ElementValidationAction> stackPolicy = stack.getElementPolicy();
+          stack.setElementPolicy(elementPolicy(valContext, stack, defn, defn.getSnapshot().getElementList().get(0), stack.getLiteralPath()));
+          try {
+            ok = validateElement(valContext, localErrors, defn, defn.getSnapshot().getElementList().get(0), null, null, resource, element, element.getName(), stack, false, true, null, pct, mode) && ok;
+          } finally {
+            stack.setElementPolicy(stackPolicy);
+          }
           finished = true;
         }
         catch (TimeoutException te) {
@@ -8330,7 +8623,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else {
       SpecialElement special = element.getSpecial();
 
-      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
+      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), parentProfile, child,
+          resource == null ? null : resource.fhirType(), resource == null ? null : resource.getIdBase(), special, element, path, parentProfile.getUrl());
 
       if (containedValidationPolicy.ignore()) {
         return ok;
@@ -8400,7 +8694,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             }
           }
           
-          checkSpecials(valContext, errors, element, stack, ok, pct, mode, true, ok);
+          // the checks that are specific to the type of the resource are part of validating it against its type,
+          // so they aren't made if the policy advisor says not to do that
+          if (checksBaseType(hc, element, stack, mode)) {
+            checkSpecials(valContext, errors, element, stack, ok, pct, mode, true, ok);
+          }
+
+          // the profile for this resource doesn't come from the caller, whatever the profile of the resource
+          // that it is in came from
+          mode = mode.withSource(typeForResource.getProfileList().isEmpty() ? ValidationInformation.ProfileSource.BaseDefinition : ValidationInformation.ProfileSource.ProfileDependency);
 
           if (typeForResource.getProfileList().size() == 1) {
             long t = System.nanoTime();
@@ -8569,10 +8871,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       valContext.getFrame().startValidatingRoot(element, definition);
     }
     
-    if (definition.getFixed() != null) {
+    if (definition.getFixed() != null && stack.checks(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
       ok = checkFixedValue(valContext.getFrame(), errors, stack.getLiteralPath(), element, definition.getFixed(), profile.getVersionedUrl(), definition.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
     } 
-    if (definition.getPattern() != null) {
+    if (definition.getPattern() != null && stack.checks(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
       ok = checkFixedValue(valContext.getFrame(), errors, stack.getLiteralPath(), element, definition.getPattern(), profile.getVersionedUrl(), definition.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
     }
     
@@ -8608,7 +8910,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
 
-    ok = checkCardinalities(valContext.getFrame(), errors, profile, element, stack, childDefinitions, children, problematicPaths) && ok;
+    ok = checkCardinalities(valContext, valContext.getFrame(), errors, profile, element, stack, childDefinitions, children, problematicPaths) && ok;
     // 4. check order if any slices are ordered. (todo)
         
     // 5. inspect each child for validity
@@ -8617,7 +8919,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
 
     // check type invariants (after we've sliced the children)
-    ok = checkInvariants(valContext, errors, profile, definition, resource, element, stack, false) && ok;
+    if (stack.checks(IValidationPolicyAdvisor.ElementValidationAction.Invariants)) {
+      ok = checkInvariants(valContext, errors, profile, definition, resource, element, stack, false) && ok;
+    }
 
     // Snapshot expansion can replace a contentReference with BackboneElement while
     // retaining contentReferenceProfile. Apply these additional constraints in both
@@ -8908,7 +9212,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+valContext.getFrame().time());
 
-    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
+    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = elementPolicy(valContext, localStack, profile, ei.getDefinition(), localStack.getLiteralPath());
+    // the checks that are made when the content of the element is validated find the advice on the stack
+    localStack.setElementPolicy(actionSet);
     
     String localStackLiteralPath = localStack.getLiteralPath();
     String eiPath = ei.getPath();
@@ -8935,25 +9241,29 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (isPrimitiveType(type)) {
         ok = checkPrimitive(valContext, errors, ei.getPath(), type, checkDefn, ei.getElement(), profile, localStack, stack, valContext.getRootResource()) && ok;
       } else {
-        if (checkDefn.hasFixed()) {
+        if (checkDefn.hasFixed() && actionSet.contains(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
           ok = checkFixedValue(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn.getFixed(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, false, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
         }
-        if (checkDefn.hasPattern()) {
+        if (checkDefn.hasPattern() && actionSet.contains(IValidationPolicyAdvisor.ElementValidationAction.Fixed)) {
           ok = checkFixedValue(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn.getPattern(), profile.getVersionedUrl(), checkDefn.getSliceName(), null, true, profile.getVersionedUrl()+"#"+definition.getId()) && ok;
         }
       }
       if (type.equals("Identifier")) {
         ok = checkIdentifier(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn) && ok;
       } else if (type.equals("Coding")) {
-        ok = (checkCoding(valContext, checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) || !checkBindings) && ok;
+        if (checkBindings) {
+          ok = checkCoding(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) && ok;
+        }
       } else if (Utilities.existsInList(type, QUANTITY_TYPES)) { // Quantity, and the types that specialize it
         ok = checkQuantity(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, type, localStack) && ok;
       } else if (type.equals("Attachment")) {
         ok = checkAttachment(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) && ok;
       } else if (type.equals("CodeableConcept")) {
-        BooleanHolder bh = new BooleanHolder();
-        checkDisplay = checkCodeableConcept(valContext, checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, localStack, bh);
-        ok = (bh.ok() || !checkBindings) && ok;
+        if (checkBindings) {
+          BooleanHolder bh = new BooleanHolder();
+          checkDisplay = checkCodeableConcept(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack, bh);
+          ok = bh.ok() && ok;
+        }
         thisIsCodeableConcept = true;
       } else if (type.equals("Narrative")) {
         ok = checkNarrative(valContext, errors, ei.getPath(), ei.getElement(), resource, profile, checkDefn, actualType, localStack, pct, mode) && ok;
@@ -8997,7 +9307,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           String style = ExtensionUtilities.readStringExtension(defn, ExtensionDefinitions.EXT_BINDING_STYLE);
           if ("CDA".equals(style)) {
             if (!ei.getElement().hasChild("nullFlavor", false)) {
-              if (cdaTypeIs(defn, "CS")) {
+              if (!checkBindings) {
+                // the policy advisor said not to check the bindings of this element
+              } else if (cdaTypeIs(defn, "CS")) {
                 ok = checkCDACodeSimple(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack, defn) && ok;              
               } else if (cdaTypeIs(defn, "CV") || cdaTypeIs(defn, "PQ")) {
                 ok = checkCDACoding(valContext, errors, ei.getPath(), cdaTypeIs(defn, "PQ"), ei.getElement(), profile, checkDefn, localStack, defn, inCodeableConcept, checkDisplayInContext) && ok;
@@ -9257,7 +9569,34 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
-  private boolean checkCardinalities(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
+  /** whether the policy advisor wants the cardinality of a child element checked. It is only asked if there is a problem to report */
+  private boolean checksCardinality(ValidationContext valContext, StructureDefinition profile, ElementDefinition ed, NodeStack stack) {
+    String name = ed.getPath().contains(".") ? ed.getPath().substring(ed.getPath().lastIndexOf(".") + 1) : ed.getPath();
+    return elementPolicy(valContext, stack, profile, ed, stack.getLiteralPath() + "." + name).contains(IValidationPolicyAdvisor.ElementValidationAction.Cardinality);
+  }
+
+  /** whether the policy advisor wants a resource validated against its type (it is only asked when the resource itself is being validated) */
+  public boolean checksBaseType(ValidationContext valContext, Element resource, NodeStack stack, ValidationMode mode) {
+    StructureDefinition type = resource.getProperty().getStructure();
+    if (type == null || mode.getReason() != ValidationInformation.ValidationReason.Validation) {
+      return true;
+    }
+    return policyAdvisor.policyForResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), getResourceSpecialization(type), stack.getLiteralPath())
+        .contains(IValidationPolicyAdvisor.ResourceValidationAction.BaseType);
+  }
+
+  /**
+   * What the policy advisor wants checked for an element. It isn't asked in a test that an expression asked for
+   * (conformsTo()): that checks everything the profile says
+   */
+  private EnumSet<IValidationPolicyAdvisor.ElementValidationAction> elementPolicy(ValidationContext valContext, NodeStack stack, StructureDefinition profile, ElementDefinition ed, String path) {
+    if (stack.isNoAdvice()) {
+      return EnumSet.allOf(IValidationPolicyAdvisor.ElementValidationAction.class);
+    }
+    return policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, path);
+  }
+
+  private boolean checkCardinalities(ValidationContext valContext, ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
       SourcedChildDefinitions childDefinitions, List<ElementInfo> children, List<String> problematicPaths) throws DefinitionException, TimeoutException {
 
     frame.getTimeTracker().checkValidationTimeoutExceeded();
@@ -9292,7 +9631,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (problematicPaths.contains(ed.getPath()))
             hintPlural(frame, errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count >= ed.getMin(), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMIN, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), Integer.toString(ed.getMin()));
           else {
-            if (count < ed.getMin()) {
+            if (count < ed.getMin() && checksCardinality(valContext, profile, ed, stack)) {
               if (isObservationMagicValue(profile, ed)) {                
                 ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_MINIMUM_MAGIC, ed.getSliceName(), getFixedLOINCCode(ed, profile), profile.getVersionedUrl()) && ok;
               } else if (!ed.hasSliceName()) {
@@ -9318,7 +9657,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (ed.getMax() != null && !ed.getMax().equals("*")) {
           if (problematicPaths.contains(ed.getPath())) {
             hintPlural(frame, errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, element.line(), element.col(), stack.getLiteralPath(), count <= Integer.parseInt(ed.getMax()), count, I18nConstants.VALIDATION_VAL_PROFILE_NOCHECKMAX, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax());
-          } else if (count > Integer.parseInt(ed.getMax())) {
+          } else if (count > Integer.parseInt(ed.getMax()) && checksCardinality(valContext, profile, ed, stack)) {
             ok = rulePlural(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath(), false, count, I18nConstants.VALIDATION_VAL_PROFILE_MAXIMUM, profile.getVersionedUrl(), ed.getPath(), ed.getId(), ed.getSliceName(),ed.getLabel(), stack.getLiteralPath(), ed.getMax(), Integer.toString(count)) && ok;
           }
         }
@@ -9579,7 +9918,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean ignoreSlicingHint(ElementDefinition definition, StructureDefinition profile) {
-    if (profile.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") && "Observation.code.coding".equals(definition.getPath())) {
+    if (profile != null && profile.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") && "Observation.code.coding".equals(definition.getPath())) {
       return true;
     }
     return false;
@@ -9634,7 +9973,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, ElementDefinition definition, Element resource, Element element, NodeStack stack, boolean onlyNonInherited) throws FHIRException {
-    return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited);
+    return checkInvariants(valContext, errors, stack.getLiteralPath(), profile, definition, null, null, resource, element, onlyNonInherited, !stack.isNoAdvice());
   }
 
   private boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
@@ -10017,7 +10356,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return IdStatus.REQUIRED;
   }
 
-  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited) throws FHIRException, TimeoutException {
+  private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited, boolean askAdvisor) throws FHIRException, TimeoutException {
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
 
@@ -10028,6 +10367,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
     for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
       if (inv.hasExpression() && (!onlyNonInherited || !inv.hasSource() || (!isInheritedProfile(profile, inv.getSource()) && !isInheritedProfile(ed.getTypeList(), inv.getSource(), profile)) )) {
+        // the advisor isn't asked in a test that an expression asked for (conformsTo()): every invariant is checked there
+        IValidationPolicyAdvisor.InvariantValidationAction action = askAdvisor
+            ? policyAdvisor.policyForInvariant(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ed, path, inv.getKey())
+            : IValidationPolicyAdvisor.InvariantValidationAction.CHECK;
+        if (action == IValidationPolicyAdvisor.InvariantValidationAction.SKIP) {
+          continue;
+        }
         // We key based on inv.expression rather than inv.key because expressions can change in derived profiles and aren't guaranteed to be consistent across profiles.
         String fixedExpr = FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion());
         ValidationFrame.ExecutedInvariant key = new ValidationFrame.ExecutedInvariant(fixedExpr, inv.getSeverity());
@@ -10036,12 +10382,38 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (invErrors == null) {
           invErrors = new ArrayList<ValidationMessage>();
           invMap.put(key, invErrors);
-          ok = checkInvariant(valContext, invErrors, path, profile, resource, element, inv) && ok;
+          boolean passed = checkInvariant(valContext, invErrors, path, profile, resource, element, inv);
+          ok = (passed || action == IValidationPolicyAdvisor.InvariantValidationAction.WARNING) && ok;
+        } else if (action != IValidationPolicyAdvisor.InvariantValidationAction.WARNING) {
+          // the invariant was evaluated before, when the advice may have been to report a failure as a warning
+          for (ValidationMessage vm : invErrors) {
+            ok = !vm.isError() && ok;
+          }
         }
-        errors.addAll(invErrors);
+        if (action == IValidationPolicyAdvisor.InvariantValidationAction.WARNING) {
+          // the policy advisor said to report a failure as a warning. (The messages are kept as they are for the
+          // next time the invariant turns up for this element, when the advice may be different)
+          for (ValidationMessage vm : invErrors) {
+            if (!vm.isError()) {
+              errors.add(vm);
+            } else if (doingWarnings(valContext.getFrame())) {
+              errors.add(asWarning(valContext.getFrame(), vm));
+            }
+          }
+        } else {
+          errors.addAll(invErrors);
+        }
       }
     }
     return ok;
+  }
+
+  private ValidationMessage asWarning(ValidationFrame frame, ValidationMessage vm) {
+    ValidationMessage res = new ValidationMessage(vm.getSource(), vm.getType(), vm.getLine(), vm.getCol(), vm.getLocation(), vm.getMessage(), IssueSeverity.WARNING);
+    res.setMessageId(vm.getMessageId());
+    res.setInvId(vm.getInvId());
+    noteContext(frame, res);
+    return res;
   }
 
   private boolean isInheritedProfile(List<TypeRefComponent> types, String source, StructureDefinition sdT) {
@@ -10189,6 +10561,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     assert stack != null;
     assert resource != null;
     boolean rok = true;
+    if (mode.getReason() == ValidationInformation.ValidationReason.Expression) {
+      // a test that an expression asked for (conformsTo()) checks what the profile says: the policy advisor's rules
+      // for elements, invariants and coded content don't apply in it. (It is made with a stack of its own)
+      stack.setNoAdvice(true);
+    }
     String resourceName = element.getType(); // todo: consider namespace...?
 
     if (defn == null) {

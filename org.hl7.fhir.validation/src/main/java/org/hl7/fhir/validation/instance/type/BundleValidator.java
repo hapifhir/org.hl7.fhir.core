@@ -232,8 +232,11 @@ public class BundleValidator extends BaseValidator {
             }
           }
         }
-        // also, while we're here, check the specials, since this doesn't happen anywhere else 
-        ((InstanceValidator) parent).checkSpecials(hostContext, errors, res, rstack, true, pct, mode, true, ok);
+        // also, while we're here, check the specials, since this doesn't happen anywhere else
+        // (they are part of validating the resource against its type, so not if the policy advisor says not to do that)
+        if (((InstanceValidator) parent).checksBaseType(hostContext, res, rstack, mode)) {
+          ((InstanceValidator) parent).checkSpecials(hostContext, errors, res, rstack, true, pct, mode, true, ok);
+        }
       }
 
       // todo: check specials

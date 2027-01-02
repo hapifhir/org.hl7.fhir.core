@@ -204,7 +204,7 @@ public class NPMPackageGenerator {
   }
 
   private void buildPackageJson(String pid, String canonical, PackageType kind, String web, Date date, ImplementationGuide ig, List<String> fhirVersion, boolean notForPublication, Map<String, String> relatedIgs) throws FHIRException, IOException {
-    String dtHuman = new SimpleDateFormat("EEE, MMM d, yyyy HH:mmZ", new Locale("en", "US")).format(date);
+    String dtHuman = new SimpleDateFormat("EEE, MMM d, yyyy HH:mm", new Locale("en", "US")).format(date);
     String dt = new SimpleDateFormat("yyyyMMddHHmmss").format(date);
 
     JsonObject npm = new JsonObject();
