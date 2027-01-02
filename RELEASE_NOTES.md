@@ -1,5 +1,6 @@
 ## Validator Changes
 
+* HTTP: a proxy (`-Dhttps.proxyHost`, `-Dhttp.proxyHost`) whose hostname resolves to a private address can be used again (#2976)
 * Many fixes from a systematic review of the validator (347 reported issues). The main groups:
 * Profiles: the binding and target profiles of a CodeableReference are checked; all the profiles of a type in a choice apply; backbone elements below a contentReference are validated under a profile; a profile in meta.profile for another resource type is an error; imposed profiles are followed all the way
 * Fixed values, patterns and slicing: corrected matching for decimals, dates, choices and extensions, and for slices with no discriminator

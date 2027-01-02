@@ -1,10 +1,12 @@
 package org.hl7.fhir.utilities.http;
 
 import org.hl7.fhir.utilities.http.okhttpimpl.NonPublicAddressRejectingDns;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.net.UnknownHostException;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -62,5 +64,21 @@ class NonPublicAddressRejectingDnsTests {
     NonPublicAddressRejectingDns dns = new NonPublicAddressRejectingDns();
 
     assertThatCode(() -> dns.lookup(host)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void doesNotThrowForNonPublicAddressOfProxy() {
+    NonPublicAddressRejectingDns dns = new NonPublicAddressRejectingDns(Set.of("localhost"));
+
+    assertThatCode(() -> dns.lookup("localhost")).doesNotThrowAnyException();
+  }
+
+  @Test
+  void throwsForNonPublicAddressOfHostOtherThanProxy() {
+    NonPublicAddressRejectingDns dns = new NonPublicAddressRejectingDns(Set.of("proxy.example.org"));
+
+    assertThatThrownBy(() -> dns.lookup("localhost"))
+      .isInstanceOf(UnknownHostException.class)
+      .hasMessageContaining("non-public address");
   }
 }

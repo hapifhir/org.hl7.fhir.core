@@ -18,6 +18,8 @@ import org.hl7.fhir.utilities.http.okhttpimpl.ProxyAuthenticator;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
@@ -50,7 +52,7 @@ import javax.annotation.Nonnull;
  * <p>
  * SSRF protection (when enabled) is enforced via {@link NonPublicAddressRejectingDns}: the address that is validated is the
  * exact address OkHttp connects to, so there is no separate resolution step for an attacker to exploit via DNS
- * rebinding.
+ * rebinding. The hostname of a configured HTTP proxy is exempt, unless it is also the host of the request.
  */
 public class ManagedHTTPClient {
 
@@ -168,6 +170,44 @@ public class ManagedHTTPClient {
     return builder.build();
   }
 
+  /**
+   * @param httpUrl the URL that is about to be requested
+   * @return {@link #nonPublicAddressRejectingClient}, or if the request goes through an HTTP proxy, a client derived
+   * from it that lets the proxy's own hostname resolve to a non-public address.
+   */
+  private OkHttpClient getNonPublicAddressRejectingClient(HttpUrl httpUrl) {
+    Set<String> proxyHostnames = getProxyHostnames(httpUrl);
+    // The same hostname as the target of the request must still be checked.
+    proxyHostnames.remove(httpUrl.host());
+    if (proxyHostnames.isEmpty()) {
+      return nonPublicAddressRejectingClient;
+    }
+    return nonPublicAddressRejectingClient.newBuilder()
+      .dns(new NonPublicAddressRejectingDns(proxyHostnames))
+      .build();
+  }
+
+  /**
+   * @return The hostnames of the HTTP proxies configured for the URL that OkHttp will look up. It doesn't look up
+   * SOCKS proxies, or proxies whose address is already resolved.
+   */
+  private Set<String> getProxyHostnames(HttpUrl httpUrl) {
+    Set<String> hostnames = new HashSet<>();
+    URI uri = httpUrl.uri();
+    if (uri.getHost() == null) {
+      return hostnames; // OkHttp doesn't use a proxy for these
+    }
+    List<Proxy> proxies = nonPublicAddressRejectingClient.proxySelector().select(uri);
+    if (proxies != null) {
+      for (Proxy proxy : proxies) {
+        if (proxy.type() == Proxy.Type.HTTP && proxy.address() instanceof InetSocketAddress address && address.isUnresolved()) {
+          hostnames.add(address.getHostString());
+        }
+      }
+    }
+    return hostnames;
+  }
+
   public HTTPResult get(String url) throws IOException {
     return get(url, null, Collections.emptyList());
   }
@@ -264,7 +304,7 @@ public class ManagedHTTPClient {
       }
 
       Request request = buildRequest(requestMethod, httpUrl, contentType, content, acceptHeader, extraHeaders, authCanHandle ? url : null);
-      OkHttpClient client = skipNonPublicAddressCheck ? baseClient : nonPublicAddressRejectingClient;
+      OkHttpClient client = skipNonPublicAddressCheck ? baseClient : getNonPublicAddressRejectingClient(httpUrl);
 
       try (Response response = client.newCall(request).execute()) {
         switch (response.code()) {
