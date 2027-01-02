@@ -115,6 +115,13 @@ public abstract class BasePackageCacheManager implements IPackageCacheManager {
     return null;
   }
 
+  /**
+   * Whether a failure, as described by describeFailure(), is the server saying that it doesn't have the package
+   */
+  static boolean isNotFound(String failure) {
+    return "HTTP 404".equals(failure) || "HTTP 410".equals(failure);
+  }
+
   private static String describeFailure(IOException e) {
     if (e.getCause() instanceof HTTPResultException httpError) {
       return "HTTP " + httpError.httpCode;

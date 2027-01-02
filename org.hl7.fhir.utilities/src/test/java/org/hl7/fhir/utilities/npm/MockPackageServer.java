@@ -52,7 +52,7 @@ public class MockPackageServer {
     server.enqueue(new MockResponse().setResponseCode(code));
   }
 
-  private Buffer getDummyPackageAsBuffer() throws IOException {
+  Buffer getDummyPackageAsBuffer() throws IOException {
 
     byte[] fileData = this.getClass().getResourceAsStream("/npm/dummy-package.tgz").readAllBytes();
     Buffer buf = new Buffer();

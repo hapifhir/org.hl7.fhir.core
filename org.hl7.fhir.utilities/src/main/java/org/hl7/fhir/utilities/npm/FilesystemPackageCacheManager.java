@@ -414,9 +414,13 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       return retVal;
     }
 
-    retVal = loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x", failures);
-    if (retVal != null) {
-      return retVal;
+    // a server that failed may have this version: don't silently use another patch, unless any patch will do (e.g. 3.1)
+    boolean anyPatch = version == null || Utilities.charCount(version, '.') < 2;
+    if (anyPatch || failures.values().stream().allMatch(BasePackageCacheManager::isNotFound)) {
+      retVal = loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x", failures);
+      if (retVal != null) {
+        return retVal;
+      }
     }
 
     // ok, well, we'll try the old way
@@ -1008,7 +1012,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       try {
         return new InputStreamWithSrc(fetchFromUrlSpecific(packageTgzUrl, false), packageTgzUrl, version);
       } catch (Exception e1) {
-        throw new FHIRException("Error fetching package directly (" + packageTgzUrl + "), or fetching package list for " + id + " from " + packageListUrl + ": " + e1.getMessage(), e1);
+        throw new FHIRException("Error fetching package directly (" + packageTgzUrl + "), or fetching package list for " + id + " from " + packageListUrl + ": " + e1.getMessage() + describeFailures(failures), e1);
       }
     }
     if (!id.equals(packageList.pid()))
@@ -1020,7 +1024,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       }
     }
 
-    return null;
+    throw new FHIRException("Unable to find package " + id + "#" + version + describeFailures(failures));
   }
 
 
