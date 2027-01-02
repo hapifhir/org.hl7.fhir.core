@@ -112,7 +112,15 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
   @Parameters(name = "{0} (#{index})")
   public static Iterable<Object[]> data() throws IOException {
-    String contents = TestingUtilities.loadTestResource("validator", "manifest.json");
+    return loadManifest("manifest.json");
+  }
+
+  /**
+   * The test cases in a manifest in the validator folder of the test cases. There is more than one manifest (see
+   * AdvisorValidationTests): they all have the same format, and this class runs the tests in any of them
+   */
+  protected static Iterable<Object[]> loadManifest(String manifestName) throws IOException {
+    String contents = TestingUtilities.loadTestResource("validator", manifestName);
 
     Map<String, JsonObject> examples = new HashMap<String, JsonObject>();
     Map<String, String> suites = new HashMap<String, String>();
@@ -285,6 +293,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     dropReusedValidators();
     currentEngine = null;
+    currentVersion = null; // the engine for it has gone: the next test class that runs in this JVM builds its own
     igLoader = null;
     manifest = null;
     TerminologyClientContext.setCanUseCacheId(false); // don't leak the static into other suites

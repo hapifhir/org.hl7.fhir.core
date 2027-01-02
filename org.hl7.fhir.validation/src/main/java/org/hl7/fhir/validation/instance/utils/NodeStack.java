@@ -24,6 +24,7 @@ public class NodeStack {
   private Map<String, Element> ids;
   private boolean resetPoint = false;
   private boolean contained = false; 
+  private java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy; // null: check everything
 
   public NodeStack(IWorkerContext context) {
     this.context = context;
@@ -245,6 +246,22 @@ public class NodeStack {
     } else {
       return parent.depth()+1;
     }
+  }
+
+  /**
+   * What the policy advisor said to check for this element (this element only, not its children). Code that
+   * validates the element after the advisor was asked finds the advice here
+   */
+  public boolean checks(org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction action) {
+    return elementPolicy == null || elementPolicy.contains(action);
+  }
+
+  public java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> getElementPolicy() {
+    return elementPolicy;
+  }
+
+  public void setElementPolicy(java.util.EnumSet<org.hl7.fhir.services.validation.IValidationPolicyAdvisor.ElementValidationAction> elementPolicy) {
+    this.elementPolicy = elementPolicy;
   }
 
   public boolean isContained() {
