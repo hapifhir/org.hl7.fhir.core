@@ -2,7 +2,6 @@ package org.hl7.fhir.standalone.context;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -15,9 +14,6 @@ import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemUniqueIdComponent;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
@@ -27,13 +23,16 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.*;
 import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.*;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
@@ -41,6 +40,8 @@ import org.hl7.fhir.services.renderers.OperationOutcomeRenderer;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.utilities.CoreVersionPinner;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
+import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.client.TerminologyServerAccess;
@@ -56,8 +57,8 @@ import org.hl7.fhir.standalone.terminology.utilities.TxDefinitionsHasher;
 import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
-import org.hl7.fhir.standalone.utilities.OidIndexBuilder;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.I18nBase;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
@@ -68,14 +69,11 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.*;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Supplier;
 import java.util.*;
 import javax.annotation.Nonnull;
 
@@ -111,19 +109,28 @@ import javax.annotation.Nonnull;
 /**
  * Base implementation of IWorkerContext.
  *
- * Not thread safe, and not meant to be: like everything in org.hl7.fhir.standalone, this assumes a
- * single thread. It loads resources lazily and derives state from them on first use. See "Thread Safety"
- * in the README. Don't add synchronization to new code here - the existing {@code lock} is historical,
- * and isn't a promise that the context can be shared between threads.
+ * Thread safe once it is sealed (see seal()): from then on everything it hands out is frozen, and its own state is
+ * guarded ({@code lock}, and the locks of the managers), so that it can be used from more than one thread at once. A
+ * context that isn't sealed is for a single thread: it can be changed, and it derives state from what it loads on first
+ * use. This is new, and still being bedded down: see "Thread Safety" in this module's readme.md.
+ *
+ * New code here has to keep it that way: what a sealed context hands out is frozen, shared state is guarded, and
+ * nothing slow (loading a resource, asking a server, generating a snapshot) is done while holding the lock.
  */
 @Slf4j
 
-public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager, IOIDServices {
-  private static boolean allowedToIterateTerminologyResources;
-  // changed only while holding lock, with the analyses (so a store that checks it can't miss a change); volatile, so
-  // that getDefinitionsVersion() sees the current value without taking the lock
+public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager {
+  private static volatile boolean allowedToIterateTerminologyResources;
+  // changed only while holding lock; volatile, so that getDefinitionsVersion() sees the current value without
+  // taking the lock
   private volatile long definitionsVersion = 0;
-  private Map<String, Object> analyses = new HashMap(); // only used while holding lock
+  // The analyses are in a concurrent map, and not guarded by the context's lock, which is held while a resource is
+  // loaded: getting an analysis is done all the time, from every thread (once per element parsed, for one), and it
+  // mustn't wait for anything. A change to the definitions increases the version and then clears the map; a store
+  // that checks the version checks it before and after it stores, and takes what it stored back out if the version
+  // changed in between. So a store can't leave something from before a change: either it saw the change, or the
+  // change's clear came after it
+  private final Map<String, Object> analyses = new java.util.concurrent.ConcurrentHashMap<>();
 
   @Getter
   protected final IModelContext modelContext;
@@ -140,7 +147,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   public class BytesProvider implements IByteProvider {
 
-    private byte[] bytes;
+    private byte[] bytes; // handed out as is, not copied: whoever gets it must only read it
 
     protected BytesProvider(byte[] bytes) {
       super();
@@ -186,25 +193,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   }
 
-  class OIDSource {
-    private String folder;
-    private Connection db;
-    private String pid;
-
-    protected OIDSource(String folder, String pid) {
-      super();
-      this.folder = folder;
-      this.pid = pid;
-    }
-
-  }
-
   private static final boolean QA_CHECK_REFERENCE_SOURCE = false; // see comments below
 
   public static class ResourceProxy {
     private Resource resource;
     private CanonicalResourceProxy proxy;
-    private ResourceProxy replaced; // the latest entry with a url that this one replaced in allResourcesById, if any
 
     public ResourceProxy(Resource resource) {
       super();
@@ -215,6 +208,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       super();
       this.proxy = proxy;
     }
+
+    private PackageInformation packageInfo; // the package it was registered as coming from: for sealing a proxy that no manager holds
 
     public Resource getResource() {
       return resource != null ? resource : proxy.getResource();
@@ -274,49 +269,72 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
-  private final Object lock = new Object(); // used as a lock for the data that follows
+  // Guards what has been registered: the two maps that follow, and the managers taken together (each manager is thread
+  // safe in its own right). Registering something, or a set of things, takes the write lock, so that it happens in one
+  // step: a thread that finds a profile from a package can find everything else in the package. Looking something up
+  // takes the read lock, and only to find the entry. Nothing is loaded while holding it: loading reads and parses a
+  // file, and no one else should wait for that (see CanonicalResourceManager.lookup()). Neither is a server asked, nor a
+  // snapshot generated, except in a context that isn't sealed, which has the one thread. A thread that holds the read
+  // lock must not do anything that takes the write lock: it would wait for itself
+  private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+  // held by a thread that is making a copy of this context: copying generates the snapshots the types still need, and
+  // two copies being made at once would do that to the same definitions
+  private final Object copyLock = new Object();
+  // see seal(). Set holding the lock, and never unset
+  private volatile boolean sealed;
+  // In a context that is being used to get a set of things ready for a sealed context (see addAsSet()): everything
+  // that is added to it, in order, so that it can be added to the sealed context once it's ready. Otherwise null
+  private List<SetMember> setMembers;
   protected String version; // although the internal resources are all R5, the version of FHIR they describe may not be 
 
-  private boolean minimalMemory = false;
-
-  private Map<String, Map<String, ResourceProxy>> allResourcesById = new HashMap<String, Map<String, ResourceProxy>>();
-  // the entries of allResourcesById, the earlier entries they replaced, and the entries without an id, by url (see indexResource())
+  // the type/id of every resource that has been added and not dropped. Only so that a resource from an examples package
+  // doesn't shadow a real one with the same type and id (see indexResource()): it's not a way to find a resource
+  private Set<String> allResourceTypeIds = new HashSet<>();
+  // every resource that has a url, of any type, by url (see indexResource())
   private Map<String, List<ResourceProxy>> allResourcesByUrl = new HashMap<String, List<ResourceProxy>>();
 
   // all maps are to the full URI
-  private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false, minimalMemory);
-  private final HashMap<String, SystemSupportInformation> supportedCodeSystems = new HashMap<>();
+  private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false);
+  private final Map<String, SystemSupportInformation> supportedCodeSystems = new java.util.concurrent.ConcurrentHashMap<>(); // not guarded by the lock
   // (the code systems that the terminology server doesn't support are remembered by the terminologyClientManager, for
   // a while: see isUnsupportedCodeSystem)
-  private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false, minimalMemory);
-  private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false, minimalMemory);
-  protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false, minimalMemory);
-  private CanonicalResourceManager<StructureDefinition> structures = new CanonicalResourceManager<StructureDefinition>(false, minimalMemory);
-  private TypeManager typeManager = new TypeManager(structures);
-  private final CanonicalResourceManager<Measure> measures = new CanonicalResourceManager<Measure>(false, minimalMemory);
-  private final CanonicalResourceManager<Library> libraries = new CanonicalResourceManager<Library>(false, minimalMemory);
-  private CanonicalResourceManager<ImplementationGuide> guides = new CanonicalResourceManager<ImplementationGuide>(false, minimalMemory);
-  private final CanonicalResourceManager<CapabilityStatement> capstmts = new CanonicalResourceManager<CapabilityStatement>(false, minimalMemory);
-  private final CanonicalResourceManager<SearchParameter> searchParameters = new CanonicalResourceManager<SearchParameter>(false, minimalMemory);
-  private final CanonicalResourceManager<Questionnaire> questionnaires = new CanonicalResourceManager<Questionnaire>(false, minimalMemory);
-  private final CanonicalResourceManager<OperationDefinition> operations = new CanonicalResourceManager<OperationDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<PlanDefinition> plans = new CanonicalResourceManager<PlanDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<ActorDefinition> actors = new CanonicalResourceManager<ActorDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<Requirements> requirements = new CanonicalResourceManager<Requirements>(false, minimalMemory);
-  private final CanonicalResourceManager<NamingSystem> systems = new CanonicalResourceManager<NamingSystem>(false, minimalMemory);
+  private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false);
+  private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false);
+  protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false);
+  private CanonicalResourceManager<StructureDefinition> structures = new CanonicalResourceManager<StructureDefinition>(false);
+  // thread safe in its own right, and read without the lock (see TypeManager). Volatile because a copy replaces it
+  private volatile TypeManager typeManager = new TypeManager(structures, () -> version);
+  private final CanonicalResourceManager<Measure> measures = new CanonicalResourceManager<Measure>(false);
+  private final CanonicalResourceManager<Library> libraries = new CanonicalResourceManager<Library>(false);
+  private CanonicalResourceManager<ImplementationGuide> guides = new CanonicalResourceManager<ImplementationGuide>(false);
+  private final CanonicalResourceManager<CapabilityStatement> capstmts = new CanonicalResourceManager<CapabilityStatement>(false);
+  private final CanonicalResourceManager<SearchParameter> searchParameters = new CanonicalResourceManager<SearchParameter>(false);
+  private final CanonicalResourceManager<Questionnaire> questionnaires = new CanonicalResourceManager<Questionnaire>(false);
+  private final CanonicalResourceManager<OperationDefinition> operations = new CanonicalResourceManager<OperationDefinition>(false);
+  private final CanonicalResourceManager<PlanDefinition> plans = new CanonicalResourceManager<PlanDefinition>(false);
+  private final CanonicalResourceManager<ActorDefinition> actors = new CanonicalResourceManager<ActorDefinition>(false);
+  private final CanonicalResourceManager<CompartmentDefinition> compartments = new CanonicalResourceManager<CompartmentDefinition>(false);
+  private final CanonicalResourceManager<Requirements> requirements = new CanonicalResourceManager<Requirements>(false);
+  private final CanonicalResourceManager<NamingSystem> systems = new CanonicalResourceManager<NamingSystem>(false);
 
-  private LanguageSubtagRegistry registry;
+  private static LanguageSubtagRegistry languageRegistry; // guarded by the class: see sharedLanguageRegistry()
+  private final LanguageSubtagRegistry registry;
 
   private UcumService ucumService;
-  protected Map<String, IByteProvider> binaries = new HashMap<String, IByteProvider>();
-  protected Map<String, Set<IOIDServices.OIDDefinition>> oidCacheManual = new HashMap<>();
-  protected List<OIDSource> oidSources = new ArrayList<>();
+  // the binaries of the packages that are loaded, and what else has been added, by name. Guarded by itself: see
+  // addBinary(), and the get/has methods
+  private final Map<String, IByteProvider> binaries = new HashMap<String, IByteProvider>();
+  // what the context knows about OIDs. It has its own lock (see OIDServices)
+  protected final OIDServices oidServices = new OIDServices();
 
-  protected Map<String, Map<String, ValidationResult>> validationCache = new HashMap<String, Map<String, ValidationResult>>();
   protected String name;
-  @Setter
   @Getter
   private boolean allowLoadingDuplicates;
+
+  public void setAllowLoadingDuplicates(boolean allowLoadingDuplicates) {
+    checkNotSealed("allowLoadingDuplicates");
+    this.allowLoadingDuplicates = allowLoadingDuplicates;
+  }
 
   // the code systems the content uses. Written by every validation and expansion, on any thread: synchronized
   // (not concurrent, which refuses null, and a value set include can have no system)
@@ -332,26 +350,31 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Getter
   protected final TerminologyClientManager terminologyClientManager;
   protected AtomicReference<Parameters> expansionParameters = new AtomicReference<>(null);
-  private Map<String, PackageInformation> packages = new HashMap<>();
+  // read without the context's lock (see populatePVList), and never handed out
+  private final Map<String, PackageInformation> packages = new java.util.concurrent.ConcurrentHashMap<>();
 
   @Getter
   protected TerminologyCache txCache;
-  private TxDefinitionsHasher definitionsHasher;
+  private volatile TxDefinitionsHasher definitionsHasher; // made when the context is sealed, or on first use before that
   protected TimeTracker clock;
+  protected String revision; // of the definitions, if what was loaded said (version.info)
+  protected String date; // of the definitions, if what was loaded said (version.info)
+  protected boolean progress;
+  protected boolean canNoTS;
+  protected volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean tlogging = true;
   private IWorkerContextManager.ICanonicalResourceLocator locator;
   protected String userAgent;
-  protected ContextUtilities cutils;
-  private List<String> suppressedMappings;
+  // what fills out the snapshots of the definitions in this context. Copies of the context share it (see SnapshotGenerator)
+  private volatile ISnapshotGenerator snapshotGenerator = new SnapshotGenerator();
 
   protected BaseWorkerContext(IModelContext modelContext) throws FileNotFoundException, IOException, FHIRException {
     this.modelContext = modelContext;
     this.terminologyClientManager = new TerminologyClientManager(modelContext, new TerminologyClientR6.TerminologyClientR6Factory(), logger);
     setValidationMessageLanguage(getLocale());
     clock = new TimeTracker();
-    initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
-    txCache = new TerminologyCache(this, null, this); // memory only until initTxCache() is called - see TerminologyCache
+    registry = sharedLanguageRegistry();
+    txCache = new TerminologyCache(new Object(), null, this); // memory only until initTxCache() is called - see TerminologyCache
   }
 
   protected BaseWorkerContext(IModelContext modelContext, Locale locale) throws FileNotFoundException, IOException, FHIRException {
@@ -359,9 +382,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.terminologyClientManager = new TerminologyClientManager(modelContext, new TerminologyClientR6.TerminologyClientR6Factory(), logger);
     this.setLocale(locale);
     clock = new TimeTracker();
-    initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
-    txCache = new TerminologyCache(this, null, this); // memory only until initTxCache() is called - see TerminologyCache
+    registry = sharedLanguageRegistry();
+    txCache = new TerminologyCache(new Object(), null, this); // memory only until initTxCache() is called - see TerminologyCache
   }
 
   protected BaseWorkerContext(IModelContext modelContext, CanonicalResourceManager<CodeSystem> codeSystems, CanonicalResourceManager<ValueSet> valueSets, CanonicalResourceManager<ConceptMap> maps, CanonicalResourceManager<StructureDefinition> profiles,
@@ -371,30 +393,35 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.valueSets = valueSets;
     this.maps = maps;
     this.structures = profiles;
-    this.typeManager = new TypeManager(structures);
+    this.typeManager = new TypeManager(structures, () -> version);
     this.guides = guides;
     clock = new TimeTracker();
-    initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
   }
 
-  private void initLang() throws IOException {
-    registry = new LanguageSubtagRegistry();
-    LanguageSubtagRegistryLoader loader = new LanguageSubtagRegistryLoader(registry);
-    loader.loadFromDefaultResource();
+  /**
+   * The registry is the same for every context, and reading it took about a third of the time it takes to copy one. So
+   * it's read once, and shared: nothing changes it after that. If it can't be read, the next context tries again
+   */
+  private static synchronized LanguageSubtagRegistry sharedLanguageRegistry() throws IOException {
+    if (languageRegistry == null) {
+      LanguageSubtagRegistry res = new LanguageSubtagRegistry();
+      new LanguageSubtagRegistryLoader(res).loadFromDefaultResource();
+      languageRegistry = res;
+    }
+    return languageRegistry;
   }
 
   protected void copy(BaseWorkerContext other) {
-    synchronized (other.lock) { // tricky, because you need to lock this as well, but it's really not in use yet 
+    synchronized (other.copyLock) {
+     other.lock.readLock().lock();
+     try {
       // the resources copied below were created under the other context, and can only be used under
       // this one because a copy shares the source's model context (see the constructors) rather than
       // building its own - otherwise a context copied from one with custom resources registered
       // (e.g. the shared test context) would be incompatible with every resource it just inherited
       // the maps are copied rather than shared, so that resources added to or dropped from one context don't
       // change the other's maps
-      for (Map.Entry<String, Map<String, ResourceProxy>> e : other.allResourcesById.entrySet()) {
-        allResourcesById.put(e.getKey(), new HashMap<>(e.getValue()));
-      }
+      allResourceTypeIds.addAll(other.allResourceTypeIds);
       for (Map.Entry<String, List<ResourceProxy>> e : other.allResourcesByUrl.entrySet()) {
         allResourcesByUrl.put(e.getKey(), new ArrayList<>(e.getValue()));
       }
@@ -402,8 +429,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       valueSets.copy(other.valueSets);
       maps.copy(other.maps);
       transforms.copy(other.transforms);
-      structures.copy(other.structures);
-      typeManager = new TypeManager(structures);
+      structures.copy(other.structures); // the type manager hears of what's copied from the manager, and indexes it
+      // the generator first: it's what the snapshots below are generated with (or not, if the source has none)
+      snapshotGenerator = other.snapshotGenerator;
       // Snapshot generation is not thread safe, so before this copy of can be used by another thread, we create all the
       // necessary snapshots. This prevent asynchronous snapshot generation for the shared structure definitions.
       for (String typeName : typeManager.getTypeNames()) {
@@ -421,6 +449,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       capstmts.copy(other.capstmts);
       measures.copy(other.measures);
       libraries.copy(other.libraries);
+      actors.copy(other.actors);
+      compartments.copy(other.compartments);
+      requirements.copy(other.requirements);
+
+      // being sealed isn't copied: see seal()
 
       allowLoadingDuplicates = other.allowLoadingDuplicates;
       name = other.name;
@@ -432,15 +465,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         txCache = other.txCache; // no copy. for now?
       expandCodesLimit = other.expandCodesLimit;
       logger = other.logger;
-      expansionParameters = other.expansionParameters != null ? new AtomicReference<>(freeze(other.copyExpansionParametersWithUserData())) : null;
+      expansionParameters = other.expansionParameters != null ? new AtomicReference<>(freeze(copyWithUserData(other.expansionParameters.get()))) : null;
       version = other.version;
       supportedCodeSystems.putAll(other.supportedCodeSystems);
       codeSystemsUsed.addAll(other.getCodeSystemsUsed());
       ucumService = other.ucumService;
-      binaries.putAll(other.binaries);
-      oidSources.addAll(other.oidSources);
-      oidCacheManual.putAll(other.oidCacheManual);
-      validationCache.putAll(other.validationCache);
+      addBinaries(other);
+      oidServices.copyFrom(other.oidServices);
       tlogging = other.tlogging;
       locator = other.locator;
       userAgent = other.userAgent;
@@ -450,11 +481,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         terminologyClientManager.setExpansionParameters(expansionParameters.get());
       }
       cachingAllowed = other.cachingAllowed;
-      suppressedMappings = other.suppressedMappings;
-      cutils.setSuppressedMappings(other.suppressedMappings);
+      revision = other.revision;
+      date = other.date;
+      progress = other.progress;
+      canNoTS = other.canNoTS;
+      // not the other's cross-version extension manager: that one works on the other context. This gets its own
       // the package information is needed to resolve canonicals with the dependencies of the package of the
       // referencing resource (see populatePVList), without it the copy falls back to the latest version
       packages.putAll(other.packages);
+     } finally {
+      other.lock.readLock().unlock();
+     }
     }
   }
 
@@ -465,8 +502,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   public void registerResourceFromPackage(CanonicalResourceProxy r, PackageInformation packageInfo) throws FHIRException {
     PackageHackerRN.fixRegisteredResource(r, packageInfo);
+    registerFixedResourceFromPackage(r, packageInfo);
+  }
 
-    synchronized (lock) {
+  // the package hacker has seen it
+  private void registerFixedResourceFromPackage(CanonicalResourceProxy r, PackageInformation packageInfo) throws FHIRException {
+    // Not holding the lock: generating a snapshot can ask a terminology server, and no one else should wait on the lock
+    // for that. The definition isn't registered yet, so no one else has it
+    boolean readied = sealed && "StructureDefinition".equals(r.getType()) && readyBeforeFreezing((StructureDefinition) r.getResource());
+    lock.writeLock().lock();
+    try {
+      if (setMembers != null) {
+        setMembers.add(new SetMember(r, null, packageInfo));
+      }
       definitionsChanged();
       if (packageInfo != null) {
         packages.put(packageInfo.getVID(), packageInfo);
@@ -486,10 +534,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new DefinitionException(formatMessage(I18nConstants.DUPLICATE_RESOURCE_, url, r.getVersion(), ex.getVersion(),
           ex.fhirType()));
       }
-      boolean added = registerResource(r, packageInfo);
+      boolean added = registerResource(r, packageInfo, readied);
       if (added) {
         registerInAllResourceIndex(r, packageInfo);
+        oidServices.seeProxy(r, packageInfo == null ? null : packageInfo.getVID());
       }
+    } finally {
+      lock.writeLock().unlock();
     }
   }
 
@@ -498,43 +549,48 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Adds the entry to allResourcesById, if it has an id, and to allResourcesByUrl, if it has a url. An entry from an
-   * examples package doesn't replace an entry with the same type and id, and is not added at all.
+   * Adds the entry to allResourcesByUrl, if it has a url (a resource without one can't be looked up, so it isn't kept).
+   * An entry from an examples package is not added if a resource with the same type and id has been added already,
+   * whatever its url.
    *
-   * allResourcesById only has the latest entry for each type and id, but allResourcesByUrl keeps the earlier ones,
-   * because they are usually other versions of the resource that are still loaded (the canonical resource managers
-   * keep them too, and fetchResourceVersions() lists them). It has the most recently added entry first, so an earlier
-   * entry never hides a later one. dropResource() removes every entry with the type and id from both: each entry
-   * links to the one it replaced, so that the urls of the earlier entries can be found.
+   * allResourcesByUrl keeps the earlier entries for a url, because they are usually other versions of the resource that
+   * are still loaded (the canonical resource managers keep other versions too, and fetchResourceVersions() lists them).
+   * It also keeps an entry that a manager has let go of: a manager has one resource for a url and version from one
+   * place, and the same url and version given again takes the earlier one's place there, whatever its id. It has
+   * the most recently added entry first, so an earlier entry never hides a later one. dropResource() removes every
+   * entry with the type and id, whatever its url.
    * This relies on an entry's url not changing after it's added: the urls that are changed (by PackageHacker) are
    * changed before the resource is registered
    *
    * @return false if the entry was not added
    */
   private boolean indexResource(String type, String id, ResourceProxy r, PackageInformation packageInfo) {
-    String url = r.getUrl();
-    if (id != null) {
-      Map<String, ResourceProxy> map = allResourcesById.computeIfAbsent(type, k -> new HashMap<>());
-      if (packageInfo != null && packageInfo.isExamplesPackage() && map.containsKey(id)) {
-        return false;
-      }
-      ResourceProxy previous = map.put(id, r);
-      if (previous != null) {
-        r.replaced = previous.getUrl() != null ? previous : previous.replaced;
-      }
+    if (id != null && !allResourceTypeIds.add(type + "/" + id) && packageInfo != null && packageInfo.isExamplesPackage()) {
+      return false;
     }
+    r.packageInfo = packageInfo;
+    String url = r.getUrl();
     if (url != null) {
       allResourcesByUrl.computeIfAbsent(url, k -> new ArrayList<>()).add(0, r);
     }
     return true;
   }
 
-  private void unindexUrl(String url, String type, String id) {
-    List<ResourceProxy> list = allResourcesByUrl.get(url);
-    if (list != null) {
+  /**
+   * Removes every entry with the type and id from allResourcesByUrl. They can be under several urls (the same id used
+   * again with another url), and there's no index by id, so this looks through all of them: resources are dropped
+   * rarely, and a few at a time
+   */
+  private void unindex(String type, String id) {
+    if (!allResourceTypeIds.remove(type + "/" + id)) {
+      return; // nothing with the type and id was ever added
+    }
+    Iterator<Map.Entry<String, List<ResourceProxy>>> it = allResourcesByUrl.entrySet().iterator();
+    while (it.hasNext()) {
+      List<ResourceProxy> list = it.next().getValue();
       list.removeIf(e -> e.hasTypeAndId(type, id));
       if (list.isEmpty()) {
-        allResourcesByUrl.remove(url);
+        it.remove();
       }
     }
   }
@@ -547,18 +603,21 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return list == null ? Collections.emptyList() : list;
   }
 
-  private boolean registerResource(CanonicalResourceProxy r, PackageInformation packageInfo) {
+  // readied: readyBeforeFreezing() has been done for it already
+  private boolean registerResource(CanonicalResourceProxy r, PackageInformation packageInfo, boolean readied) {
     switch (r.getType()) {
       case "StructureDefinition":
-        if ("1.4.0".equals(version)) {
-          StructureDefinition sd = (StructureDefinition) r.getResource();
-          fixOldSD(sd);
+        if (!readied) {
+          if ("1.4.0".equals(version)) {
+            StructureDefinition sd = (StructureDefinition) r.getResource();
+            fixOldSD(sd);
+          }
+          if (sealed) {
+            // it can't be given a snapshot once it's registered, so it's loaded now, to give it one
+            generateSnapshotBeforeFreezing((StructureDefinition) r.getResource());
+          }
         }
-        boolean added = structures.register(r, packageInfo);
-        if (added) {
-          typeManager.see(r);
-        }
-        return added;
+        return structures.register(r, packageInfo); // the type manager hears of it from the manager
       case "ValueSet":
         return valueSets.register(r, packageInfo);
       case "CodeSystem":
@@ -589,6 +648,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return requirements.register(r, packageInfo);
       case "ActorDefinition":
         return actors.register(r, packageInfo);
+      case "CompartmentDefinition":
+        return compartments.register(r, packageInfo);
     }
     return false;
   }
@@ -599,7 +660,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (r.getModelContext() == null) {
       r.setModelContext(getModelContext());
     }
-    synchronized (lock) {
+    // Not holding the lock: generating a snapshot can ask a terminology server, and no one else should wait on the lock
+    // for that. The definition isn't registered yet, so no one else has it
+    boolean readied = sealed && r instanceof StructureDefinition && readyBeforeFreezing((StructureDefinition) r);
+    lock.writeLock().lock();
+    try {
+     try {
+      if (setMembers != null) {
+        setMembers.add(new SetMember(null, r, packageInfo));
+      }
       definitionsChanged();
       if (packageInfo != null) {
         packages.put(packageInfo.getVID(), packageInfo);
@@ -609,45 +678,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         logger.logDebugMessage(ILoggingService.LogCategory.PROGRESS, "Ignore " + r.fhirType() + "/" + r.getId() + " from package " + packageInfo.toString());
       }
 
-      if (r instanceof CodeSystem || r instanceof NamingSystem) {
-        String url = null;
-        Set<String> oids = new HashSet<String>();
-        if (r instanceof CodeSystem) {
-          CodeSystem cs = (CodeSystem) r;
-          url = cs.getUrl();
-          for (Identifier id : cs.getIdentifierList()) {
-            if (id.hasValue() && id.getValue().startsWith("urn:oid:")) {
-              oids.add(id.getValue().substring(8));
-            }
-          }
-        }
-        if (r instanceof NamingSystem) {
-          NamingSystem ns = ((NamingSystem) r);
-          if (ns.getKind() == NamingSystemType.CODESYSTEM) {
-            for (NamingSystemUniqueIdComponent id : ns.getUniqueIdList()) {
-              if (id.getType() == NamingSystemIdentifierType.URI) {
-                url = id.getValue();
-              }
-              if (id.getType() == NamingSystemIdentifierType.OID) {
-                oids.add(id.getValue());
-              }
-            }
-          }
-        }
-        if (url != null) {
-          for (String s : oids) {
-            if (!oidCacheManual.containsKey(s)) {
-              oidCacheManual.put(s, new HashSet<>());
-            }
-            oidCacheManual.get(s).add(new IOIDServices.OIDDefinition(r.fhirType(), s, url, ((CanonicalResource) r).getVersion(), null, null));
-          }
-        }
-      }
+      oidServices.seeResource(r, packageInfo == null ? null : packageInfo.getVID());
 
       if (r instanceof CanonicalResource) {
         CanonicalResource m = (CanonicalResource) r;
         String url = m.getUrl();
-        if (!allowLoadingDuplicates && hasResource(r.getClass(), url)) {
+        if (!allowLoadingDuplicates && isRegistered(m)) {
           // special workaround for known problems with existing packages
           if (Utilities.existsInList(url, "http://hl7.org/fhir/SearchParameter/example")) {
             return;
@@ -658,11 +694,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         if (r instanceof StructureDefinition) {
           StructureDefinition sd = (StructureDefinition) m;
-          if ("1.4.0".equals(version)) {
-            fixOldSD(sd);
+          if (!readied) {
+            if ("1.4.0".equals(version)) {
+              fixOldSD(sd);
+            }
+            if (sealed) {
+              generateSnapshotBeforeFreezing(sd);
+            }
           }
-          structures.see(sd, packageInfo);
-          typeManager.see(sd);
+          structures.see(sd, packageInfo); // the type manager hears of it from the manager
         } else if (r instanceof ValueSet) {
           valueSets.see((ValueSet) m, packageInfo);
         } else if (r instanceof CodeSystem) {
@@ -694,13 +734,380 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           requirements.see((Requirements) m, packageInfo);
         } else if (r instanceof ActorDefinition) {
           actors.see((ActorDefinition) m, packageInfo);
+        } else if (r instanceof CompartmentDefinition) {
+          compartments.see((CompartmentDefinition) m, packageInfo);
         }
+      }
+     } finally {
+      if (sealed && !r.isFrozen()) {
+        // one that no manager holds (the managers freeze their own): before the lock is released, and anyone can get it.
+        // Whichever way this is left: one that turns out to be a duplicate is in allResourcesByUrl by then
+        ResourceFreezer.freeze(r, getModelContext());
+      }
+     }
+    } finally {
+      lock.writeLock().unlock();
+    }
+  }
+
+  /** whether there's a resource of the same type with the same url already. Doesn't load it, so the lock can be held */
+  private boolean isRegistered(CanonicalResource r) {
+    if (r.getUrl() == null) {
+      return false;
+    }
+    try {
+      String url = r instanceof StructureDefinition ? ProfileUtilities.sdNs(r.getUrl(), null) : r.getUrl();
+      return lookup(r.getClass(), url, null, Collections.emptyList()) != null;
+    } catch (FHIRException e) {
+      return false; // not a type that's looked up by url
+    }
+  }
+
+  // ---- sealing --------------------------------------------------------------------------------------------------
+
+  /** something that was added to a context that is getting a set of things ready: a proxy, or a resource */
+  private static class SetMember {
+    private final CanonicalResourceProxy proxy;
+    private final Resource resource;
+    private final PackageInformation packageInfo;
+
+    SetMember(CanonicalResourceProxy proxy, Resource resource, PackageInformation packageInfo) {
+      this.proxy = proxy;
+      this.resource = resource;
+      this.packageInfo = packageInfo;
+    }
+  }
+
+  /**
+   * A way of adding to this context.
+   */
+  protected interface SetLoader {
+    void loadInto(BaseWorkerContext context) throws IOException, FHIRException;
+  }
+
+  /**
+   * @return a copy of this context that a set of things can be got ready in (see addAsSet()), or null if this kind of
+   *   context can't be copied. A copy of a sealed context is not sealed
+   */
+  /**
+   * @return whether the calling thread holds the context's lock. A thread that does can't wait for another thread
+   *   that is adding to the context, because adding takes the lock
+   */
+  protected boolean holdsContextLock() {
+    return lock.isWriteLockedByCurrentThread() || lock.getReadHoldCount() > 0;
+  }
+
+  protected BaseWorkerContext newStagingCopy() throws IOException, FHIRException {
+    return null;
+  }
+
+  /**
+   * Adds a set of things to a sealed context: a package, or resources that depend on each other.
+   *
+   * What goes into a sealed context is frozen as it goes in, so a structure definition has to have its snapshot by
+   * then - and it can't have one until what it's based on is there, which may come later in the same set. So the set
+   * is loaded into a copy of this context, which isn't sealed and which no one else can see; the copy is sealed, which
+   * generates the snapshots that are missing, in whatever order they need, and freezes everything; and then what was
+   * loaded is added here, ready, all at once (holding the lock, so that no one sees part of the set).
+   *
+   * A snapshot that can't be generated even then is logged, and its definition goes in without one.
+   *
+   * @param loader loads the set into the context it is given, which is the copy
+   */
+  protected void addAsSet(SetLoader loader) throws IOException, FHIRException {
+    BaseWorkerContext staging = newStagingCopy();
+    if (staging == null) {
+      loader.loadInto(this); // the best that can be done: one at a time, each getting its snapshot from what's there
+      return;
+    }
+    try {
+      List<SetMember> members = new ArrayList<>();
+      staging.setMembers = members;
+      loader.loadInto(staging);
+      staging.setMembers = null;
+      staging.seal();
+      lock.writeLock().lock();
+      try {
+        for (SetMember m : members) {
+          if (m.proxy != null) {
+            registerFixedResourceFromPackage(m.proxy, m.packageInfo);
+          } else {
+            cacheResourceFromPackage(m.resource, m.packageInfo);
+          }
+        }
+      } finally {
+        lock.writeLock().unlock();
+      }
+    } finally {
+      // The staging copy has its own terminology client manager, but that manager shares this context's terminology
+      // server connections, and each connection counts the managers using it (TerminologyClientManager.copy() adds one).
+      // The copy is finished with, so take its manager off that count: otherwise the count never gets back to zero, and
+      // the server-side cache is never ended when this context is unloaded.
+      // Not staging.unload(): that would also empty the terminology cache, which the copy shares with this context
+      staging.terminologyClientManager.shutdown();
+    }
+  }
+
+  /** A resource that was loaded into a context directly, not lazily: see loadAndCollect() */
+  private static class LoadedResourceProxy extends CanonicalResourceProxy {
+    private LoadedResourceProxy(CanonicalResource resource) {
+      super(resource.fhirType(), resource.getId(), resource.getUrl(), resource.getVersion(), null, null, null);
+      setResource(resource);
+      updateInfo(); // for what depends on the type of the resource
+    }
+
+    @Override
+    public CanonicalResource loadResource() throws FHIRException {
+      throw new FHIRException("The resource " + getUrl() + " is already loaded"); // can't happen: it's never let go of
+    }
+  }
+
+  /**
+   * Loads the content of a package into this context, which must not be sealed yet, and returns what was loaded, in
+   * order, so that once this context has been sealed - which generates the snapshots, and freezes everything - it can be
+   * added to other contexts (see addReadyResources()).
+   *
+   * @param loader loads the package into the context it is given, which is this one
+   * @param packageInfo the package. Everything that's returned has this as its source package, or the one that the
+   *   loader registered it with
+   */
+  protected List<CanonicalResourceProxy> loadAndCollect(SetLoader loader, PackageInformation packageInfo) throws IOException, FHIRException {
+    checkNotSealed("the packages that are being got ready");
+    List<SetMember> members = new ArrayList<>();
+    setMembers = members;
+    try {
+      loader.loadInto(this);
+    } finally {
+      setMembers = null;
+    }
+    List<CanonicalResourceProxy> res = new ArrayList<>();
+    for (SetMember m : members) {
+      if (m.proxy != null) {
+        res.add(m.proxy);
+      } else if (m.resource instanceof CanonicalResource) { // nothing else can be looked up
+        // it can't be given its package once it's frozen, and not every way of loading has done that
+        if (m.resource.getSourcePackage() == null) {
+          m.resource.setSourcePackage(packageInfo);
+        }
+        res.add(new LoadedResourceProxy((CanonicalResource) m.resource));
+      }
+    }
+    return res;
+  }
+
+  /**
+   * Adds the content of a package that another context with the same model context has got ready (see
+   * loadAndCollect()), and that is frozen, or will be when it's loaded. It's shared with every context it's added to,
+   * so nothing here changes it: the package hacker has seen it already, and isn't asked again
+   *
+   * @param packageInfo the package: the same object that the resources have as their source package, since that can't
+   *   be changed any more
+   */
+  protected void addReadyResources(Collection<? extends CanonicalResourceProxy> proxies, PackageInformation packageInfo) throws FHIRException {
+    packages.put(packageInfo.getVID(), packageInfo); // even if there's nothing in it: its dependencies matter
+    for (CanonicalResourceProxy p : proxies) {
+      if (!p.isSealed()) {
+        throw new IllegalStateException("The resource " + p + " from " + packageInfo.getVID() + " has not been got ready");
+      }
+      registerFixedResourceFromPackage(p, packageInfo);
+      if (p instanceof LoadedResourceProxy) {
+        // there's no index to say what its OIDs are
+        oidServices.seeResource(p.getResource(), packageInfo.getVID());
+      }
+    }
+  }
+
+  /**
+   * @return what is known about a package that something in this context came from, or null
+   */
+  protected PackageInformation getPackageInformation(String vid) {
+    return packages.get(vid);
+  }
+
+  /**
+   * Adds a set of resources. If the context is sealed, they are got ready together before any of them is added (see
+   * addAsSet()), so they can be in any order: a profile can come before the one it's based on. If it isn't sealed,
+   * this is the same as adding them one at a time
+   */
+  @Override
+  public void cacheResources(Collection<? extends Resource> resources) throws FHIRException {
+    cacheResourcesFromPackage(resources, null);
+  }
+
+  /**
+   * As cacheResources(), for resources from a package
+   */
+  public void cacheResourcesFromPackage(Collection<? extends Resource> resources, PackageInformation packageInfo) throws FHIRException {
+    if (sealed && resources.size() > 1) {
+      try {
+        addAsSet(context -> {
+          for (Resource r : resources) {
+            context.cacheResourceFromPackage(r, packageInfo);
+          }
+        });
+      } catch (IOException e) {
+        throw new FHIRException(e);
+      }
+    } else {
+      for (Resource r : resources) {
+        cacheResourceFromPackage(r, packageInfo);
+      }
+    }
+  }
+
+  private List<CanonicalResourceManager<?>> allManagers() {
+    return Arrays.asList(codeSystems, valueSets, maps, transforms, structures, measures, libraries, guides, capstmts,
+      searchParameters, questionnaires, operations, plans, actors, compartments, requirements, systems);
+  }
+
+  /**
+   * Seals the context: the end of setting it up, and what makes it safe to use from more than one thread. Whoever owns
+   * the context decides when (and whether): nothing that uses a context insists on it.
+   *
+   * Until it's sealed, a context is for one thread, and the resources in it can be changed: that's when to load
+   * packages, add resources, fix them, and generate what has to be generated. Sealing it:
+   * <ul>
+   * <li>loads every structure definition, and generates a snapshot for each one that doesn't have one (if that fails,
+   *   it's logged, and the definition is left without one)</li>
+   * <li>freezes every resource that is loaded, and from then on every resource is frozen when it's loaded, before
+   *   anyone can see it. So everything the context hands out is frozen (see Base), and can be shared between threads</li>
+   * </ul>
+   * A sealed context can still be added to, but what's added has to arrive ready, because it's frozen as it goes in:
+   * a structure definition gets its snapshot generated first, so what it's based on has to be there already. If its
+   * snapshot can't be generated, it goes in without one, and never gets one.
+   *
+   * There's no unsealing. Sealing a sealed context does nothing.
+   *
+   * A copy of a sealed context is not sealed. It shares the source's resources, which stay frozen, but what's added to
+   * the copy is its own, and can be worked on like anything in a context that hasn't been sealed - until the copy is
+   * sealed itself. That is how a set of things that depend on each other is added to a sealed context: a package that
+   * is loaded (see SimpleWorkerContext.loadFromPackage()) and resources added with cacheResources() are got ready in a
+   * copy, and then added (see addAsSet())
+   */
+  public void seal() {
+    if (sealed) {
+      return;
+    }
+    // what is otherwise made on first use is made now, while this is still the one thread
+    definitionsHasher();
+    prepareForSealing();
+    prepareMessages(); // the locale (the default one, if none has been set - it can't change once the context is sealed), and its messages
+    // not holding the lock: generating a snapshot fetches other definitions, and this is still the one thread
+    int notGenerated = 0;
+    for (StructureDefinition sd : listStructures()) {
+      try {
+        if (!sd.isFrozen()) {
+          if (snapshotGenerator != null) {
+            fillOutSnapshot(sd);
+          } else if (!sd.hasSnapshot()) {
+            notGenerated++;
+          }
+        }
+      } catch (Exception e) {
+        log.error("Unable to generate snapshot @seal for " + sd.getVersionedUrl() + ": " + e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
+      }
+    }
+    if (notGenerated > 0) {
+      log.warn("The context has no snapshot generator, and has been sealed with " + notGenerated + " structure definitions that have no snapshot");
+    }
+    lock.writeLock().lock();
+    try {
+      sealed = true; // first: what's added from here on is frozen as it's added
+      for (CanonicalResourceManager<?> m : allManagers()) {
+        m.seal(getModelContext());
+      }
+      // and the ones that no manager holds
+      for (List<ResourceProxy> list : allResourcesByUrl.values()) {
+        for (ResourceProxy r : list) {
+          if (r.resource != null) {
+            ResourceFreezer.freeze(r.resource, getModelContext());
+          } else if (r.proxy != null && !r.proxy.isSealed()) {
+            // a manager seals the proxies it holds. One that a manager let go of (a later one took its place) is still
+            // here, and fetchResourceVersions() hands it out
+            r.proxy.seal(r.packageInfo, getModelContext());
+          }
+        }
+      }
+    } finally {
+      lock.writeLock().unlock();
+    }
+    // sealing gives snapshots to the definitions that had none, and what was worked out before that may have been
+    // worked out without them, so it's dropped, as for any other change to the definitions
+    definitionsChanged();
+  }
+
+  /**
+   * Called at the start of seal(), on the one thread that is using the context: the place for a subclass to make
+   * anything that it otherwise makes on first use
+   */
+  protected void prepareForSealing() {
+    getXVer();
+  }
+
+  /**
+   * How a context is configured (its logger, its services, what it allows) is settled while it's being set up, on the
+   * one thread. Once it's sealed it's shared, and the setters for those things call this, and throw
+   */
+  protected void checkNotSealed(String what) {
+    if (sealed) {
+      throw new IllegalStateException("The context is sealed, and its configuration can't be changed (" + what + ")");
+    }
+  }
+
+  /**
+   * @return whether the context has been sealed (see seal()): everything it hands out is frozen, and it can be used from
+   *   more than one thread
+   */
+  @Override
+  public boolean isSealed() {
+    return sealed;
+  }
+
+  /**
+   * For a structure definition that is being added to a sealed context: generates its snapshot, if it hasn't got one,
+   * because once it's added it is frozen, and can't be given one. It isn't registered yet, so no one else can see it.
+   *
+   * If the snapshot can't be generated - what it's based on isn't there, or the definition is wrong - that's logged, and
+   * it goes in without one, as it does when the context is sealed (see seal()). Then it never gets one
+   */
+  /**
+   * What has to be done to a definition before it goes into a sealed context, done before the lock is taken
+   *
+   * @return true, always: it's been done
+   */
+  private boolean readyBeforeFreezing(StructureDefinition sd) {
+    if ("1.4.0".equals(version)) {
+      fixOldSD(sd);
+    }
+    generateSnapshotBeforeFreezing(sd);
+    return true;
+  }
+
+  /**
+   * The same as seal() does for each definition: the generator is asked whether or not there's a snapshot already (it
+   * decides whether one is needed), and if it reports an error, whatever snapshot the definition has is kept - the
+   * generator takes away one that it only half built itself
+   */
+  private void generateSnapshotBeforeFreezing(StructureDefinition sd) {
+    if (!sd.isFrozen()) {
+      try {
+        fillOutSnapshot(sd);
+      } catch (Exception e) {
+        log.error("Unable to generate snapshot @sealed for " + sd.getVersionedUrl() + ": " + e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
       }
     }
   }
 
   public void fixOldSD(StructureDefinition sd) {
-    if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
+    if (sd.isFrozen()) {
+      return; // it was fixed before it was frozen (see addAsSet())
+    }
+    // only the definitions of the 1.4.0 core package (they say 1.4.0 or 1.6.0) have a snapshot that can't be used;
+    // the extensions pack is loaded for 1.4.0 too, and its snapshots can't be generated again against the 1.4.0 types
+    boolean oldDefinition = !sd.hasFhirVersion() || sd.getFhirVersion().toCode().startsWith("1.");
+    if (oldDefinition && sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       sd.setSnapshot(null);
     }
     for (ElementDefinition ed : sd.getDifferential().getElementList()) {
@@ -712,6 +1119,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       if ("extension".equals(ed.getSliceName())) {
         ed.setSliceName(null);
+      }
+    }
+    if (sd.hasSnapshot()) {
+      // the 1.4.0 core package has base.max = * for these elements wherever they are inherited
+      for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
+        if (ed.hasBase() && "*".equals(ed.getBase().getMax()) && Utilities.existsInList(ed.getBase().getPath(), "Resource.id", "Resource.meta", "Resource.implicitRules", "Resource.language", "DomainResource.text", "Element.id")) {
+          ed.getBase().setMax("1");
+        }
       }
     }
   }
@@ -859,10 +1274,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * @return the error, or null if there is no such supplement
    */
   private String supplementWithCodeSystemUrl(ValueSet vs, List<Coding> codings) {
-    synchronized (lock) {
+    lock.readLock().lock();
+    try {
       if (!codeSystems.mayHaveSupplementsWithCodeSystemUrl()) {
         return null;
       }
+    } finally {
+      lock.readLock().unlock();
     }
     Set<String> systems = new LinkedHashSet<>();
     for (Coding c : codings) {
@@ -871,7 +1289,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (vs != null) {
       findLocalSystems(vs, systems, new HashSet<>());
     }
-    synchronized (lock) {
+    lock.readLock().lock();
+    try {
       for (String system : systems) {
         if (system != null) {
           int i = system.indexOf('|');
@@ -881,6 +1300,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           }
         }
       }
+    } finally {
+      lock.readLock().unlock();
     }
     return null;
   }
@@ -921,35 +1342,42 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * The supplements of a code system, read under the lock: the resource managers aren't thread safe, and a supplement
-   * can be registered (findTxResource) while another thread builds a request or a cache key. Each is a new list
+   * The supplements of a code system: found under the lock, and loaded outside it. Each is a new list
    */
   private List<CodeSystem> supplementsOf(CodeSystem cs) {
-    synchronized (lock) {
-      return codeSystems.getSupplements(cs);
-    }
+    return lookup(() -> codeSystems.lookupSupplements(cs)).get();
   }
 
   private List<CodeSystem> supplementsOf(String url) {
-    synchronized (lock) {
-      return codeSystems.getSupplements(url);
-    }
+    return supplementsOf(url, null);
   }
 
   private List<CodeSystem> supplementsOf(String url, String version) {
-    synchronized (lock) {
-      return codeSystems.getSupplements(url, version);
-    }
+    return lookup(() -> codeSystems.lookupSupplements(url, version, null)).get();
   }
 
   /** every supplement that is loaded, whatever it supplements */
   public List<CodeSystem> fetchAllSupplements() {
-    synchronized (lock) {
-      return codeSystems.getAllSupplements();
+    return lookup(codeSystems::lookupAllSupplements).get();
+  }
+
+  /**
+   * Looks something up holding the read lock. What the finder returns is asked for the resources after that, when the
+   * lock has been let go of (see lock)
+   */
+  private <R> R lookup(Supplier<R> finder) {
+    lock.readLock().lock();
+    try {
+      return finder.get();
+    } finally {
+      lock.readLock().unlock();
     }
   }
 
-  /** made on first use, for the same reasons as txRequests() */
+  /**
+   * Made when the context is sealed (see seal()), so that the threads that share it from then on all find it there.
+   * Before that it's made on first use, for the same reasons as txRequests(), and there's only the one thread
+   */
   private TxDefinitionsHasher definitionsHasher() {
     TxDefinitionsHasher h = definitionsHasher;
     if (h == null) {
@@ -1041,17 +1469,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public SystemSupportInformation getTxSupportInfo(String system, String version) throws TerminologyServiceException {
-    // What is known already is read under the lock. The rest is done outside it: finding the code system can ask a
-    // server, and choosing a server can make a context for it (reading its capabilities and starting a cache, which
-    // take seconds), and no other thread should wait on the lock for that. Two threads can then ask about the same
-    // code system at once: the first answer stored is kept
+    // No lock is held here: loading the code system reads a file, finding it can ask a server, and choosing a server can
+    // make a context for it (reading its capabilities and starting a cache, which take seconds), and no other thread
+    // should wait for that. Two threads can then ask about the same code system at once: the first answer stored is kept
     String urlWithVersion = CanonicalType.urlWithVersion(system, version);
-    synchronized (lock) {
-      if (codeSystems.has(urlWithVersion) && codeSystems.get(urlWithVersion).getContent() != CodeSystemContentMode.NOTPRESENT) {
-        return new SystemSupportInformation(true, "internal", TerminologyClientContext.LATEST_VERSION, null);
-      } else if (supportedCodeSystems.containsKey(urlWithVersion)) {
-        return supportedCodeSystems.get(urlWithVersion);
-      }
+    Supplier<CodeSystem> local = lookup(() -> codeSystems.has(urlWithVersion) ? codeSystems.lookup(urlWithVersion, null) : null);
+    if (local != null && local.get().getContent() != CodeSystemContentMode.NOTPRESENT) {
+      return new SystemSupportInformation(true, "internal", TerminologyClientContext.LATEST_VERSION, null);
+    }
+    SystemSupportInformation known = supportedCodeSystems.get(urlWithVersion);
+    if (known != null) {
+      return known;
     }
     CodeSystem res = fetchCodeSystem(system, VersionResolutionRules.defaultRule(), version);
     if (res != null && (res.getContent() == CodeSystemContentMode.COMPLETE || res.getContent() == CodeSystemContentMode.FRAGMENT)) {
@@ -1076,10 +1504,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           if (!connected) {
             return info; // it's what was recorded about the server: not remembered, because the server might say otherwise
           }
-          synchronized (lock) {
-            SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
-            return stored == null ? info : stored;
-          }
+          SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
+          return stored == null ? info : stored;
         } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
           // one server that might support it couldn't be asked. That's not a reason to stop using the others, and it
           // isn't known that the code system isn't supported, so the caller should go ahead: its request then fails with
@@ -1118,6 +1544,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setExpandCodesLimit(int expandCodesLimit) {
+    checkNotSealed("expandCodesLimit");
     this.expandCodesLimit = expandCodesLimit;
   }
 
@@ -1239,7 +1666,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         : classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome((e.getMessage() == null ? e.getClass().getName() : e.getMessage()), errorClass, allErrors, true).setTxLink(txLog == null ? null : txLog.getLastId());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1333,7 +1760,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the server as a whole if one server can do it all (see chooseServerForWholeValueSet)
     TerminologyClientContext wholeServer = chooseServerForWholeValueSet(vs);
     if (wholeServer != null) {
-      return expandOnServer(vs, p, cacheToken, wholeServer, null);
+      return expandOnServer(vs, p, cacheToken, wholeServer, null, options.isCacheOk());
     }
 
     // ok, first we try to expand locally
@@ -1358,7 +1785,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (!res.getValueset().hasUrl()) {
         throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET));
       }
-      txCache.cacheExpansion(cacheToken, res, TerminologyCache.TRANSIENT);
+      keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.TRANSIENT);
       return res;
     }
     if (res.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR
@@ -1387,7 +1814,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (tc == null) {
       return frozen(new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, allErrors, false));
     }
-    return expandOnServer(vs, p, cacheToken, tc, res);
+    return expandOnServer(vs, p, cacheToken, tc, res, options.isCacheOk());
   }
 
   /**
@@ -1400,9 +1827,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried
+   * Keep an expansion in the terminology cache - if the caller said the cache could be used (ExpansionOptions.cacheOk).
+   * If it didn't, the cache isn't looked in for the expansion, and the expansion isn't put in it either: the cache
+   * is left exactly as it was. The expansion is frozen either way
    */
-  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
+  private void keepExpansion(boolean cacheOk, CacheToken cacheToken, ValueSetExpansionOutcome res, boolean persistent) {
+    if (cacheOk) {
+      txCache.cacheExpansion(cacheToken, res, persistent);
+    } else if (res != null) {
+      frozen(res);
+    }
+  }
+
+  /**
+   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried.
+   * The answer is only kept in the cache if cacheOk (see keepExpansion)
+   */
+  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res, boolean cacheOk) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
 
@@ -1428,7 +1869,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (res != null && res.getValueset() != null) {
       res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(cacheOk, cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1584,7 +2025,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
     // if the server doesn't know the system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
-    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+    boolean toServer = options.isUseServer() && !isNoTerminologyServer();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
@@ -1863,7 +2304,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vsc.getOpContext().note("Validate " + code.toString() + " @ " + path + " against " + (vs == null ? "null" : vs.getVersionedUrl()));
         }
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         vsc.setExternalSource((CanonicalResource) options.getExternalSource());
         if (!ValueSetUtilities.isServerSide(code.getSystem())) {
           res = vsc.validateCode(path, code.copy(Base.COPY_NOTHING));
@@ -1897,7 +2338,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -1908,7 +2349,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
     if (!options.isUseServer()) {
@@ -2281,7 +2722,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   @Override
-  public ValidationResult validateCode(ValidationOptions options, CodeableConcept code, ValueSet vs) {
+  public ValidationResult validateCode(ValidationOptions options, CodeableConcept source, ValueSet vs) {
+    // The validator fills in what it works out on the codings it's given (a system and version it inferred, marks in
+    // their user data), so it works on a copy, as it does for a single Coding: what the caller passed might be frozen,
+    // or be in use on another thread. (Not the batch: that works differently at source)
+    CodeableConcept code = source.copy(Base.COPY_NOTHING);
     String supplementError = supplementWithCodeSystemUrl(vs, code.getCodingList());
     if (supplementError != null) {
       return supplementWithCodeSystemUrlResult(supplementError);
@@ -2313,7 +2758,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       try {
         ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         res = vsc.validateCode("CodeableConcept", code);
         if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
@@ -2343,7 +2788,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2353,7 +2798,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
 
@@ -2696,13 +3141,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * @param cachePath the folder; null leaves the current cache in place
    */
   public void initTxCache(String cachePath) throws FileNotFoundException, FHIRException, IOException {
+    checkNotSealed("terminology cache");
     if (cachePath != null) {
-      txCache = new TerminologyCache(lock, cachePath, this);
+      // a lock of its own: the cache uses nothing from the context but its model context, and saving the cache shouldn't
+      // hold up anyone who is looking up a definition
+      txCache = new TerminologyCache(new Object(), cachePath, this);
       initTxCache(txCache);
     }
   }
 
   public void initTxCache(TerminologyCache cache) {
+    checkNotSealed("terminology cache");
     txCache = cache;
     terminologyClientManager.setCache(txCache);
   }
@@ -2716,10 +3165,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setCanRunWithoutTerminology(boolean canRunWithoutTerminology) {
+    checkNotSealed("canRunWithoutTerminology");
     this.canRunWithoutTerminology = canRunWithoutTerminology;
   }
 
   public void setLogger(@Nonnull ILoggingService logger) {
+    checkNotSealed("logger");
     this.logger = logger;
     getTxClientManager().setLogger(logger);
   }
@@ -2751,11 +3202,33 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   /**
    * Set the expansion parameters. They are frozen: every thread that uses the context reads them, and the tx cache's
-   * keys are made from them. To change them, get a copy ({@link #getExpansionParameters()}), change that, and set it
+   * keys are made from them. To change them, get a copy ({@link #getExpansionParameters()}), change that, and set it.
+   *
+   * If a locale has been set (see {@link #setLocale(Locale)}), it's the default display language, unless these
+   * parameters have a displayLanguage. Then it's a copy of them that is used. They are replaced in one step, display
+   * language and all, so this can be done while other threads are using the context
    */
   public void setExpansionParameters(Parameters expansionParameters) {
-    this.expansionParameters.set(freeze(expansionParameters));
-    this.terminologyClientManager.setExpansionParameters(expansionParameters);
+    Parameters parameters = expansionParameters;
+    if (hasChosenLocale() && displayLanguageIsMissing(parameters, getLocale().toLanguageTag())) {
+      parameters = withDisplayLanguage(parameters, getLocale().toLanguageTag());
+    }
+    replaceExpansionParameters(parameters);
+  }
+
+  /** the parameters are as they are to be used */
+  private void replaceExpansionParameters(Parameters parameters) {
+    // the lock, so that if two threads do this at once, the context and the terminology clients end up with the same ones
+    lock.writeLock().lock();
+    try {
+      this.expansionParameters.set(freeze(parameters));
+      this.terminologyClientManager.setExpansionParameters(parameters);
+      // some of what is worked out from the definitions depends on these too (which version of a profile a reference
+      // resolves to), so what has been kept is dropped, as for a change to the definitions
+      definitionsChanged();
+    } finally {
+      lock.writeLock().unlock();
+    }
   }
 
   /** as {@link #setExpansionParameters(Parameters)} */
@@ -2788,51 +3261,35 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setName(String name) {
+    checkNotSealed("name");
     this.name = name;
   }
 
 
-  private List<String> cachedResourceNames = null;
-  private Set<String> cachedResourceNameSet = null;
+  /**
+   * What answers questions about the types that the context knows. Thread safe (see TypeManager)
+   */
+  @Override
+  public IContextTypeServices typeServices() {
+    return typeManager;
+  }
 
   public List<String> getResourceNames(FhirPublication fhirVersion) {
     return getResourceNames();
   }
 
+  @Override
   public List<String> getResourceNames() {
-    synchronized (lock) {
-      if (cachedResourceNames == null) {
-        cachedResourceNames = generateResourceNames();
-      }
-      return cachedResourceNames;
-    }
-  }
-
-  public List<String> generateResourceNames() {
-    Set<String> result = new HashSet<String>();
-    for (StructureDefinition sd : listStructures()) {
-      if (sd.getKind() == StructureDefinition.StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.hasUserData(UserDataNames.loader_urls_patched))
-        result.add(sd.getName());
-    }
-    return Utilities.sorted(result);
+    return typeManager.getResourceNames();
   }
 
   public Set<String> getResourceNamesAsSet(FhirPublication fhirVersion) {
     return getResourceNamesAsSet();
   }
 
-  /**
-   * Thread safe: built and read under the lock, and the set handed out is never changed (it's
-   * unmodifiable, and replaced, not changed, when the definitions change)
-   */
   @Override
   public Set<String> getResourceNamesAsSet() {
-    synchronized (lock) {
-      if (cachedResourceNameSet == null) {
-        cachedResourceNameSet = Collections.unmodifiableSet(new HashSet<String>(getResourceNames()));
-      }
-      return cachedResourceNameSet;
-    }
+    return typeManager.getResourceNamesAsSet();
   }
 
   @Override
@@ -2852,7 +3309,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return fetchResourceWithExceptionByVersion(class_, uri, rules, version, sourceForReference);
   }
 
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) throws FHIRException {
     if (uri == null) {
@@ -2870,9 +3326,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             if (r.getClass() == class_ && ("#" + r.getIdBase()).equals(uri)) {
               if (r instanceof CanonicalResource) {
                 CanonicalResource cr = (CanonicalResource) r;
-                if (!cr.hasUrl()) {
-                  cr.setUrl(UUIDUtilities.makeUuidUrn());
-                }
+                // a contained resource needs a url once it's found. In a frozen container it already has one
+                ResourceFreezer.assignContainedUrl(container, cr);
               }
               r.setUserData(UserDataNames.CONTAINED_RESOURCE, true);
               r.setUserData(UserDataNames.CONTAINER_RESOURCE, container);
@@ -2905,145 +3360,151 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (class_ == StructureDefinition.class) {
       uri = ProfileUtilities.sdNs(uri, null);
     }
-    synchronized (lock) {
+    Supplier<? extends Resource> found = lookup(class_, uri, version, pvlist);
+    return found == null ? null : (T) found.get();
+  }
 
-      if (version == null) {
-        if (uri.contains("|")) {
-          version = uri.substring(uri.lastIndexOf("|") + 1);
-          uri = uri.substring(0, uri.lastIndexOf("|"));
-        }
-      } else {
-        assert !uri.contains("|");
+  /**
+   * Finds a resource, holding the lock, without loading it: whoever asks the supplier for it loads it, and holds no lock
+   *
+   * @param uri may have a version and a fragment
+   * @param pvlist the packages to prefer (see populatePVList())
+   * @return null if there's no such resource
+   */
+  private Supplier<? extends Resource> lookup(Class<? extends Resource> class_, String uri, String version, List<String> pvlist) throws FHIRException {
+    String v = version;
+    if (v == null) {
+      if (uri.contains("|")) {
+        v = uri.substring(uri.lastIndexOf("|") + 1);
+        uri = uri.substring(0, uri.lastIndexOf("|"));
       }
-      if (uri.contains("#")) {
-        uri = uri.substring(0, uri.indexOf("#"));
-      }
-      if (class_ == Resource.class || class_ == null) {
-        if (structures.has(uri)) {
-          return (T) structures.getByPackage(uri, version, pvlist);
-        }
-        if (guides.has(uri)) {
-          return (T) guides.getByPackage(uri, version, pvlist);
-        }
-        if (capstmts.has(uri)) {
-          return (T) capstmts.getByPackage(uri, version, pvlist);
-        }
-        if (measures.has(uri)) {
-          return (T) measures.getByPackage(uri, version, pvlist);
-        }
-        if (libraries.has(uri)) {
-          return (T) libraries.getByPackage(uri, version, pvlist);
-        }
-        if (valueSets.has(uri)) {
-          return (T) valueSets.getByPackage(uri, version, pvlist);
-        }
-        if (codeSystems.has(uri)) {
-          return (T) codeSystems.getByPackage(uri, version, pvlist);
-        }
-        if (systems.has(uri)) {
-          return (T) systems.getByPackage(uri, version, pvlist);
-        }
-        if (operations.has(uri)) {
-          return (T) operations.getByPackage(uri, version, pvlist);
-        }
-        if (searchParameters.has(uri)) {
-          return (T) searchParameters.getByPackage(uri, version, pvlist);
-        }
-        if (plans.has(uri)) {
-          return (T) plans.getByPackage(uri, version, pvlist);
-        }
-        if (maps.has(uri)) {
-          return (T) maps.getByPackage(uri, version, pvlist);
-        }
-        if (transforms.has(uri)) {
-          return (T) transforms.getByPackage(uri, version, pvlist);
-        }
-        if (actors.has(uri)) {
-          return (T) actors.getByPackage(uri, version, pvlist);
-        }
-        if (requirements.has(uri)) {
-          return (T) requirements.getByPackage(uri, version, pvlist);
-        }
-        if (questionnaires.has(uri)) {
-          return (T) questionnaires.getByPackage(uri, version, pvlist);
-        }
-
-        for (ResourceProxy r : getResourcesForUrl(uri)) {
-          Resource resource = r.getResource();
-          if (version == null) {
-            return (T) resource;
-          }
-          if (resource instanceof CanonicalResource && version.equals(((CanonicalResource) resource).getVersion())) {
-            return (T) resource;
-          }
-          if (version.equals(resource.getMeta().getVersionId())) {
-            return (T) resource;
-          }
-        }
-        //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
-        boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
-        if (uriMatchesKnown && !uri.contains("ValueSet")) {
-          return null;
-        }
-
-        // it might be a special URL.
-//        if (Utilities.isAbsoluteUrl(uri) || uri.startsWith("ValueSet/")) {
-//          Resource res = null; // findTxValueSet(uri);
-//          if (res != null) {
-//            return (T) res;
-//          }
-//        }
-        return null;
-      } else if (class_ == ImplementationGuide.class) {
-        return (T) guides.getByPackage(uri, version, pvlist);
-      } else if (class_ == CapabilityStatement.class) {
-        return (T) capstmts.getByPackage(uri, version, pvlist);
-      } else if (class_ == Measure.class) {
-        return (T) measures.getByPackage(uri, version, pvlist);
-      } else if (class_ == Library.class) {
-        return (T) libraries.getByPackage(uri, version, pvlist);
-      } else if (class_ == StructureDefinition.class) {
-        return (T) structures.getByPackage(uri, version, pvlist);
-      } else if (class_ == StructureMap.class) {
-        return (T) transforms.getByPackage(uri, version, pvlist);
-      } else if (class_ == NamingSystem.class) {
-        return (T) systems.getByPackage(uri, version, pvlist);
-      } else if (class_ == ValueSet.class) {
-        return (T) valueSets.getByPackage(uri, version, pvlist);
-      } else if (class_ == CodeSystem.class) {
-        return (T) codeSystems.getByPackage(uri, version, pvlist);
-      } else if (class_ == ConceptMap.class) {
-        return (T) maps.getByPackage(uri, version, pvlist);
-      } else if (class_ == ActorDefinition.class) {
-        return (T) actors.getByPackage(uri, version, pvlist);
-      } else if (class_ == Requirements.class) {
-        return (T) requirements.getByPackage(uri, version, pvlist);
-      } else if (class_ == PlanDefinition.class) {
-        return (T) plans.getByPackage(uri, version, pvlist);
-      } else if (class_ == OperationDefinition.class) {
-        OperationDefinition od = operations.get(uri, version);
-        return (T) od;
-      } else if (class_ == Questionnaire.class) {
-        return (T) questionnaires.getByPackage(uri, version, pvlist);
-      } else if (class_ == SearchParameter.class) {
-        SearchParameter res = searchParameters.getByPackage(uri, version, pvlist);
-        return (T) res;
-      }
-      if (class_ == CodeSystem.class && codeSystems.has(uri)) {
-        return (T) codeSystems.getByPackage(uri, version, pvlist);
-      }
-      if (class_ == ValueSet.class && valueSets.has(uri)) {
-        return (T) valueSets.getByPackage(uri, version, pvlist);
-      }
-
-      if (class_ == Questionnaire.class) {
-        return (T) questionnaires.getByPackage(uri, version, pvlist);
-      }
-      if (supportedCodeSystems.containsKey(uri)) {
-        return null;
-      }
-      throw new FHIRException(formatMessage(I18nConstants.NOT_DONE_YET_CANT_FETCH_, uri));
+    } else {
+      assert !uri.contains("|");
     }
+    if (uri.contains("#")) {
+      uri = uri.substring(0, uri.indexOf("#"));
+    }
+    lock.readLock().lock();
+    try {
+      return find(class_, uri, v, pvlist);
+    } finally {
+      lock.readLock().unlock();
+    }
+  }
+
+  // holding the lock
+  private Supplier<? extends Resource> find(Class<? extends Resource> class_, String uri, String version, List<String> pvlist) throws FHIRException {
+    if (class_ == Resource.class || class_ == null) {
+      if (structures.has(uri)) {
+        return structures.lookupByPackage(uri, version, pvlist);
+      }
+      if (guides.has(uri)) {
+        return guides.lookupByPackage(uri, version, pvlist);
+      }
+      if (capstmts.has(uri)) {
+        return capstmts.lookupByPackage(uri, version, pvlist);
+      }
+      if (measures.has(uri)) {
+        return measures.lookupByPackage(uri, version, pvlist);
+      }
+      if (libraries.has(uri)) {
+        return libraries.lookupByPackage(uri, version, pvlist);
+      }
+      if (valueSets.has(uri)) {
+        return valueSets.lookupByPackage(uri, version, pvlist);
+      }
+      if (codeSystems.has(uri)) {
+        return codeSystems.lookupByPackage(uri, version, pvlist);
+      }
+      if (systems.has(uri)) {
+        return systems.lookupByPackage(uri, version, pvlist);
+      }
+      if (operations.has(uri)) {
+        return operations.lookupByPackage(uri, version, pvlist);
+      }
+      if (searchParameters.has(uri)) {
+        return searchParameters.lookupByPackage(uri, version, pvlist);
+      }
+      if (plans.has(uri)) {
+        return plans.lookupByPackage(uri, version, pvlist);
+      }
+      if (maps.has(uri)) {
+        return maps.lookupByPackage(uri, version, pvlist);
+      }
+      if (transforms.has(uri)) {
+        return transforms.lookupByPackage(uri, version, pvlist);
+      }
+      if (actors.has(uri)) {
+        return actors.lookupByPackage(uri, version, pvlist);
+      }
+      if (compartments.has(uri)) {
+        return compartments.lookupByPackage(uri, version, pvlist);
+      }
+      if (requirements.has(uri)) {
+        return requirements.lookupByPackage(uri, version, pvlist);
+      }
+      if (questionnaires.has(uri)) {
+        return questionnaires.lookupByPackage(uri, version, pvlist);
+      }
+
+      List<ResourceProxy> list = new ArrayList<>(getResourcesForUrl(uri));
+      return list.isEmpty() ? null : () -> chooseVersion(list, version);
+    } else if (class_ == ImplementationGuide.class) {
+      return guides.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == CapabilityStatement.class) {
+      return capstmts.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == Measure.class) {
+      return measures.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == Library.class) {
+      return libraries.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == StructureDefinition.class) {
+      return structures.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == StructureMap.class) {
+      return transforms.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == NamingSystem.class) {
+      return systems.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == ValueSet.class) {
+      return valueSets.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == CodeSystem.class) {
+      return codeSystems.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == ConceptMap.class) {
+      return maps.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == ActorDefinition.class) {
+      return actors.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == CompartmentDefinition.class) {
+      return compartments.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == Requirements.class) {
+      return requirements.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == PlanDefinition.class) {
+      return plans.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == OperationDefinition.class) {
+      return operations.lookup(uri, version);
+    } else if (class_ == Questionnaire.class) {
+      return questionnaires.lookupByPackage(uri, version, pvlist);
+    } else if (class_ == SearchParameter.class) {
+      return searchParameters.lookupByPackage(uri, version, pvlist);
+    }
+    if (supportedCodeSystems.containsKey(uri)) {
+      return null;
+    }
+    throw new FHIRException(formatMessage(I18nConstants.NOT_DONE_YET_CANT_FETCH_, uri));
+  }
+
+  /** the one with the version (or the most recently added, if there's no version) of the resources with a url. Loads them */
+  private Resource chooseVersion(List<ResourceProxy> list, String version) {
+    for (ResourceProxy r : list) {
+      Resource resource = r.getResource();
+      if (version == null) {
+        return resource;
+      }
+      if (resource instanceof CanonicalResource && version.equals(((CanonicalResource) resource).getVersion())) {
+        return resource;
+      }
+      if (version.equals(resource.getMeta().getVersionId())) {
+        return resource;
+      }
+    }
+    return null;
   }
 
   private void populatePVList(List<String> pvlist, PackageInformation sourcePackage) {
@@ -3071,7 +3532,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
     uri = ProfileUtilities.sdNs(uri, null);
 
-    synchronized (lock) {
+    lock.readLock().lock();
+    try {
 
       String version = null;
       if (uri.contains("|")) {
@@ -3120,6 +3582,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (actors.has(uri)) {
         return actors.getPackageInfo(uri, version);
       }
+      if (compartments.has(uri)) {
+        return compartments.getPackageInfo(uri, version);
+      }
       if (requirements.has(uri)) {
         return requirements.getPackageInfo(uri, version);
       }
@@ -3127,10 +3592,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return questionnaires.getPackageInfo(uri, version);
       }
       return null;
+    } finally {
+      lock.readLock().unlock();
     }
   }
 
-  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.URI_REGEX; anchored segments, safe")
   @SuppressWarnings("unchecked")
   public <T extends Resource> T fetchResourceWithExceptionByVersion(String cls, String uri, VersionResolutionRules rules, String version, CanonicalResource source) throws FHIRException {
     if (uri == null) {
@@ -3140,136 +3606,125 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if ("StructureDefinition".equals(cls)) {
       uri = ProfileUtilities.sdNs(uri, null);
     }
-    synchronized (lock) {
-
-      if (version == null) {
-        if (uri.contains("|")) {
-          version = uri.substring(uri.lastIndexOf("|") + 1);
-          uri = uri.substring(0, uri.lastIndexOf("|"));
-        }
-      } else {
-        boolean b = !uri.contains("|");
-        assert b;
+    if (version == null) {
+      if (uri.contains("|")) {
+        version = uri.substring(uri.lastIndexOf("|") + 1);
+        uri = uri.substring(0, uri.lastIndexOf("|"));
       }
-      if (uri.contains("#")) {
-        uri = uri.substring(0, uri.indexOf("#"));
-      }
-      if (cls == null || "Resource".equals(cls)) {
-        if (structures.has(uri)) {
-          return (T) structures.get(uri, version);
-        }
-        if (guides.has(uri)) {
-          return (T) guides.get(uri, version);
-        }
-        if (capstmts.has(uri)) {
-          return (T) capstmts.get(uri, version);
-        }
-        if (measures.has(uri)) {
-          return (T) measures.get(uri, version);
-        }
-        if (libraries.has(uri)) {
-          return (T) libraries.get(uri, version);
-        }
-        if (valueSets.has(uri)) {
-          return (T) valueSets.get(uri, version);
-        }
-        if (codeSystems.has(uri)) {
-          return (T) codeSystems.get(uri, version);
-        }
-        if (operations.has(uri)) {
-          return (T) operations.get(uri, version);
-        }
-        if (searchParameters.has(uri)) {
-          return (T) searchParameters.get(uri, version);
-        }
-        if (plans.has(uri)) {
-          return (T) plans.get(uri, version);
-        }
-        if (maps.has(uri)) {
-          return (T) maps.get(uri, version);
-        }
-        if (transforms.has(uri)) {
-          return (T) transforms.get(uri, version);
-        }
-        if (actors.has(uri)) {
-          return (T) actors.get(uri, version);
-        }
-        if (requirements.has(uri)) {
-          return (T) requirements.get(uri, version);
-        }
-        if (questionnaires.has(uri)) {
-          return (T) questionnaires.get(uri, version);
-        }
-        List<ResourceProxy> list = getResourcesForUrl(uri);
-        if (!list.isEmpty()) {
-          return (T) list.get(0).getResource();
-        }
-      } else if ("ImplementationGuide".equals(cls)) {
-        return (T) guides.get(uri, version);
-      } else if ("CapabilityStatement".equals(cls)) {
-        return (T) capstmts.get(uri, version);
-      } else if ("Measure".equals(cls)) {
-        return (T) measures.get(uri, version);
-      } else if ("Library".equals(cls)) {
-        return (T) libraries.get(uri, version);
-      } else if ("StructureDefinition".equals(cls)) {
-        return (T) structures.get(uri, version);
-      } else if ("StructureMap".equals(cls)) {
-        return (T) transforms.get(uri, version);
-      } else if ("Requirements".equals(cls)) {
-        return (T) requirements.get(uri, version);
-      } else if ("ActorDefinition".equals(cls)) {
-        return (T) actors.get(uri, version);
-      } else if ("ValueSet".equals(cls)) {
-        return (T) valueSets.get(uri, version);
-      } else if ("CodeSystem".equals(cls)) {
-        return (T) codeSystems.get(uri, version);
-      } else if ("NamingSystem".equals(cls)) {
-        return (T) systems.get(uri, version);
-      } else if ("ConceptMap".equals(cls)) {
-        return (T) maps.get(uri, version);
-      } else if ("PlanDefinition".equals(cls)) {
-        return (T) plans.get(uri, version);
-      } else if ("OperationDefinition".equals(cls)) {
-        OperationDefinition od = operations.get(uri, version);
-        return (T) od;
-      } else if ("Questionnaire".equals(cls)) {
-        return (T) questionnaires.get(uri, version);
-      } else if ("SearchParameter".equals(cls)) {
-        SearchParameter res = searchParameters.get(uri, version);
-        return (T) res;
-      }
-      if ("CodeSystem".equals(cls) && codeSystems.has(uri)) {
-        return (T) codeSystems.get(uri, version);
-      }
-      if ("ValueSet".equals(cls) && valueSets.has(uri)) {
-        return (T) valueSets.get(uri, version);
-      }
-
-      if ("Questionnaire".equals(cls)) {
-        return (T) questionnaires.get(uri, version);
-      }
-      if (cls == null) {
-        //Regex sourced from known Constants.URI_REGEX; anchored segments, safe
-        boolean uriMatchesKnown = uri.matches(Constants.URI_REGEX);
-        if (uriMatchesKnown && !uri.contains("ValueSet")) {
-          return null;
-        }
-
-        // it might be a special URL.
-        if (Utilities.isAbsoluteUrl(uri) || uri.startsWith("ValueSet/")) {
-          Resource res = null; // findTxValueSet(uri);
-          if (res != null) {
-            return (T) res;
-          }
-        }
-        return null;
-      }
-      if (supportedCodeSystems.containsKey(uri)) {
-        return null;
-      }
-      throw new FHIRException(formatMessage(I18nConstants.NOT_DONE_YET_CANT_FETCH_, uri));
+    } else {
+      boolean b = !uri.contains("|");
+      assert b;
     }
+    if (uri.contains("#")) {
+      uri = uri.substring(0, uri.indexOf("#"));
+    }
+    Supplier<? extends Resource> found;
+    lock.readLock().lock();
+    try {
+      found = find(cls, uri, version);
+    } finally {
+      lock.readLock().unlock();
+    }
+    return found == null ? null : (T) found.get(); // loaded, if it has to be, once the lock has been let go of
+  }
+
+  // holding the lock
+  private Supplier<? extends Resource> find(String cls, String uri, String version) throws FHIRException {
+    if (cls == null || "Resource".equals(cls)) {
+      if (structures.has(uri)) {
+        return structures.lookup(uri, version);
+      }
+      if (guides.has(uri)) {
+        return guides.lookup(uri, version);
+      }
+      if (capstmts.has(uri)) {
+        return capstmts.lookup(uri, version);
+      }
+      if (measures.has(uri)) {
+        return measures.lookup(uri, version);
+      }
+      if (libraries.has(uri)) {
+        return libraries.lookup(uri, version);
+      }
+      if (valueSets.has(uri)) {
+        return valueSets.lookup(uri, version);
+      }
+      if (codeSystems.has(uri)) {
+        return codeSystems.lookup(uri, version);
+      }
+      if (operations.has(uri)) {
+        return operations.lookup(uri, version);
+      }
+      if (searchParameters.has(uri)) {
+        return searchParameters.lookup(uri, version);
+      }
+      if (plans.has(uri)) {
+        return plans.lookup(uri, version);
+      }
+      if (maps.has(uri)) {
+        return maps.lookup(uri, version);
+      }
+      if (transforms.has(uri)) {
+        return transforms.lookup(uri, version);
+      }
+      if (actors.has(uri)) {
+        return actors.lookup(uri, version);
+      }
+      if (compartments.has(uri)) {
+        return compartments.lookup(uri, version);
+      }
+      if (requirements.has(uri)) {
+        return requirements.lookup(uri, version);
+      }
+      if (questionnaires.has(uri)) {
+        return questionnaires.lookup(uri, version);
+      }
+      List<ResourceProxy> list = getResourcesForUrl(uri);
+      if (!list.isEmpty()) {
+        return list.get(0)::getResource;
+      }
+    } else if ("ImplementationGuide".equals(cls)) {
+      return guides.lookup(uri, version);
+    } else if ("CapabilityStatement".equals(cls)) {
+      return capstmts.lookup(uri, version);
+    } else if ("Measure".equals(cls)) {
+      return measures.lookup(uri, version);
+    } else if ("Library".equals(cls)) {
+      return libraries.lookup(uri, version);
+    } else if ("StructureDefinition".equals(cls)) {
+      return structures.lookup(uri, version);
+    } else if ("StructureMap".equals(cls)) {
+      return transforms.lookup(uri, version);
+    } else if ("Requirements".equals(cls)) {
+      return requirements.lookup(uri, version);
+    } else if ("ActorDefinition".equals(cls)) {
+      return actors.lookup(uri, version);
+    } else if ("CompartmentDefinition".equals(cls)) {
+      return compartments.lookup(uri, version);
+    } else if ("ValueSet".equals(cls)) {
+      return valueSets.lookup(uri, version);
+    } else if ("CodeSystem".equals(cls)) {
+      return codeSystems.lookup(uri, version);
+    } else if ("NamingSystem".equals(cls)) {
+      return systems.lookup(uri, version);
+    } else if ("ConceptMap".equals(cls)) {
+      return maps.lookup(uri, version);
+    } else if ("PlanDefinition".equals(cls)) {
+      return plans.lookup(uri, version);
+    } else if ("OperationDefinition".equals(cls)) {
+      return operations.lookup(uri, version);
+    } else if ("Questionnaire".equals(cls)) {
+      return questionnaires.lookup(uri, version);
+    } else if ("SearchParameter".equals(cls)) {
+      return searchParameters.lookup(uri, version);
+    }
+    if (cls == null) {
+      return null;
+    }
+    if (supportedCodeSystems.containsKey(uri)) {
+      return null;
+    }
+    throw new FHIRException(formatMessage(I18nConstants.NOT_DONE_YET_CANT_FETCH_, uri));
   }
 
   public <T extends Resource> List<T> fetchResourcesByType(Class<T> class_, FhirPublication fhirVersion) {
@@ -3293,58 +3748,68 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new Error("This context is configured to not allow Iterating ValueSet resources due to performance concerns");
       }
     }
-    synchronized (lock) {
+    List<Supplier<? extends List<? extends Resource>>> found = new ArrayList<>();
+    lock.readLock().lock();
+    try {
 
       if (class_ == Resource.class || class_ == DomainResource.class || class_ == CanonicalResource.class || class_ == null) {
-        res.addAll((List<T>) structures.getList());
-        res.addAll((List<T>) guides.getList());
-        res.addAll((List<T>) capstmts.getList());
-        res.addAll((List<T>) measures.getList());
-        res.addAll((List<T>) libraries.getList());
-        res.addAll((List<T>) valueSets.getList());
-        res.addAll((List<T>) codeSystems.getList());
-        res.addAll((List<T>) operations.getList());
-        res.addAll((List<T>) searchParameters.getList());
-        res.addAll((List<T>) plans.getList());
-        res.addAll((List<T>) maps.getList());
-        res.addAll((List<T>) transforms.getList());
-        res.addAll((List<T>) questionnaires.getList());
-        res.addAll((List<T>) systems.getList());
-        res.addAll((List<T>) actors.getList());
-        res.addAll((List<T>) requirements.getList());
+        found.add(structures.lookupList());
+        found.add(guides.lookupList());
+        found.add(capstmts.lookupList());
+        found.add(measures.lookupList());
+        found.add(libraries.lookupList());
+        found.add(valueSets.lookupList());
+        found.add(codeSystems.lookupList());
+        found.add(operations.lookupList());
+        found.add(searchParameters.lookupList());
+        found.add(plans.lookupList());
+        found.add(maps.lookupList());
+        found.add(transforms.lookupList());
+        found.add(questionnaires.lookupList());
+        found.add(systems.lookupList());
+        found.add(actors.lookupList());
+        found.add(compartments.lookupList());
+        found.add(requirements.lookupList());
       } else if (class_ == ImplementationGuide.class) {
-        res.addAll((List<T>) guides.getList());
+        found.add(guides.lookupList());
       } else if (class_ == CapabilityStatement.class) {
-        res.addAll((List<T>) capstmts.getList());
+        found.add(capstmts.lookupList());
       } else if (class_ == Measure.class) {
-        res.addAll((List<T>) measures.getList());
+        found.add(measures.lookupList());
       } else if (class_ == Library.class) {
-        res.addAll((List<T>) libraries.getList());
+        found.add(libraries.lookupList());
       } else if (class_ == StructureDefinition.class) {
-        res.addAll((List<T>) structures.getList());
+        found.add(structures.lookupList());
       } else if (class_ == StructureMap.class) {
-        res.addAll((List<T>) transforms.getList());
+        found.add(transforms.lookupList());
       } else if (class_ == ValueSet.class) {
-        res.addAll((List<T>) valueSets.getList());
+        found.add(valueSets.lookupList());
       } else if (class_ == CodeSystem.class) {
-        res.addAll((List<T>) codeSystems.getList());
+        found.add(codeSystems.lookupList());
       } else if (class_ == NamingSystem.class) {
-        res.addAll((List<T>) systems.getList());
+        found.add(systems.lookupList());
       } else if (class_ == ActorDefinition.class) {
-        res.addAll((List<T>) actors.getList());
+        found.add(actors.lookupList());
+      } else if (class_ == CompartmentDefinition.class) {
+        found.add(compartments.lookupList());
       } else if (class_ == Requirements.class) {
-        res.addAll((List<T>) requirements.getList());
+        found.add(requirements.lookupList());
       } else if (class_ == ConceptMap.class) {
-        res.addAll((List<T>) maps.getList());
+        found.add(maps.lookupList());
       } else if (class_ == PlanDefinition.class) {
-        res.addAll((List<T>) plans.getList());
+        found.add(plans.lookupList());
       } else if (class_ == OperationDefinition.class) {
-        res.addAll((List<T>) operations.getList());
+        found.add(operations.lookupList());
       } else if (class_ == Questionnaire.class) {
-        res.addAll((List<T>) questionnaires.getList());
+        found.add(questionnaires.lookupList());
       } else if (class_ == SearchParameter.class) {
-        res.addAll((List<T>) searchParameters.getList());
+        found.add(searchParameters.lookupList());
       }
+    } finally {
+      lock.readLock().unlock();
+    }
+    for (Supplier<? extends List<? extends Resource>> list : found) { // loading what isn't loaded, holding no lock
+      res.addAll((List<T>) list.get());
     }
     return res;
   }
@@ -3352,16 +3817,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Override
   public List<StructureDefinition> fetchSpecializations() {
     List<StructureDefinition> res = new ArrayList<>();
-    synchronized (lock) {
-      // the same resources in the same order as structures.getList(), but a definition that the package
-      // index says is a constraint isn't loaded just to find that out. This has to give the same result
-      // as filtering fetchResourcesByType(StructureDefinition.class), so keep the two in step
-      for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : structures.getCachedList()) {
-        if (!"constraint".equals(cr.getDerivation())) {
-          StructureDefinition sd = cr.getResource();
-          if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-            res.add(sd);
-          }
+    // the same resources in the same order as structures.getList(), but a definition that the package
+    // index says is a constraint isn't loaded just to find that out. This has to give the same result
+    // as filtering fetchResourcesByType(StructureDefinition.class), so keep the two in step
+    for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : lookup(structures::entries)) {
+      if (!"constraint".equals(cr.getDerivation())) {
+        StructureDefinition sd = cr.getResource();
+        if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
+          res.add(sd);
         }
       }
     }
@@ -3373,58 +3836,68 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     List<T> res = new ArrayList<>();
 
-    synchronized (lock) {
+    List<Supplier<? extends List<? extends Resource>>> found = new ArrayList<>();
+    lock.readLock().lock();
+    try {
 
       if (class_ == Resource.class || class_ == DomainResource.class || class_ == CanonicalResource.class || class_ == null) {
-        res.addAll((List<T>) structures.getVersionList(url));
-        res.addAll((List<T>) guides.getVersionList(url));
-        res.addAll((List<T>) capstmts.getVersionList(url));
-        res.addAll((List<T>) measures.getVersionList(url));
-        res.addAll((List<T>) libraries.getVersionList(url));
-        res.addAll((List<T>) valueSets.getVersionList(url));
-        res.addAll((List<T>) codeSystems.getVersionList(url));
-        res.addAll((List<T>) operations.getVersionList(url));
-        res.addAll((List<T>) searchParameters.getVersionList(url));
-        res.addAll((List<T>) plans.getVersionList(url));
-        res.addAll((List<T>) maps.getVersionList(url));
-        res.addAll((List<T>) transforms.getVersionList(url));
-        res.addAll((List<T>) questionnaires.getVersionList(url));
-        res.addAll((List<T>) systems.getVersionList(url));
-        res.addAll((List<T>) actors.getVersionList(url));
-        res.addAll((List<T>) requirements.getVersionList(url));
+        found.add(structures.lookupVersionList(url));
+        found.add(guides.lookupVersionList(url));
+        found.add(capstmts.lookupVersionList(url));
+        found.add(measures.lookupVersionList(url));
+        found.add(libraries.lookupVersionList(url));
+        found.add(valueSets.lookupVersionList(url));
+        found.add(codeSystems.lookupVersionList(url));
+        found.add(operations.lookupVersionList(url));
+        found.add(searchParameters.lookupVersionList(url));
+        found.add(plans.lookupVersionList(url));
+        found.add(maps.lookupVersionList(url));
+        found.add(transforms.lookupVersionList(url));
+        found.add(questionnaires.lookupVersionList(url));
+        found.add(systems.lookupVersionList(url));
+        found.add(actors.lookupVersionList(url));
+        found.add(compartments.lookupVersionList(url));
+        found.add(requirements.lookupVersionList(url));
       } else if (class_ == ImplementationGuide.class) {
-        res.addAll((List<T>) guides.getVersionList(url));
+        found.add(guides.lookupVersionList(url));
       } else if (class_ == CapabilityStatement.class) {
-        res.addAll((List<T>) capstmts.getVersionList(url));
+        found.add(capstmts.lookupVersionList(url));
       } else if (class_ == Measure.class) {
-        res.addAll((List<T>) measures.getVersionList(url));
+        found.add(measures.lookupVersionList(url));
       } else if (class_ == Library.class) {
-        res.addAll((List<T>) libraries.getVersionList(url));
+        found.add(libraries.lookupVersionList(url));
       } else if (class_ == StructureDefinition.class) {
-        res.addAll((List<T>) structures.getVersionList(url));
+        found.add(structures.lookupVersionList(url));
       } else if (class_ == StructureMap.class) {
-        res.addAll((List<T>) transforms.getVersionList(url));
+        found.add(transforms.lookupVersionList(url));
       } else if (class_ == ValueSet.class) {
-        res.addAll((List<T>) valueSets.getVersionList(url));
+        found.add(valueSets.lookupVersionList(url));
       } else if (class_ == CodeSystem.class) {
-        res.addAll((List<T>) codeSystems.getVersionList(url));
+        found.add(codeSystems.lookupVersionList(url));
       } else if (class_ == NamingSystem.class) {
-        res.addAll((List<T>) systems.getVersionList(url));
+        found.add(systems.lookupVersionList(url));
       } else if (class_ == ActorDefinition.class) {
-        res.addAll((List<T>) actors.getVersionList(url));
+        found.add(actors.lookupVersionList(url));
+      } else if (class_ == CompartmentDefinition.class) {
+        found.add(compartments.lookupVersionList(url));
       } else if (class_ == Requirements.class) {
-        res.addAll((List<T>) requirements.getVersionList(url));
+        found.add(requirements.lookupVersionList(url));
       } else if (class_ == ConceptMap.class) {
-        res.addAll((List<T>) maps.getVersionList(url));
+        found.add(maps.lookupVersionList(url));
       } else if (class_ == PlanDefinition.class) {
-        res.addAll((List<T>) plans.getVersionList(url));
+        found.add(plans.lookupVersionList(url));
       } else if (class_ == OperationDefinition.class) {
-        res.addAll((List<T>) operations.getVersionList(url));
+        found.add(operations.lookupVersionList(url));
       } else if (class_ == Questionnaire.class) {
-        res.addAll((List<T>) questionnaires.getVersionList(url));
+        found.add(questionnaires.lookupVersionList(url));
       } else if (class_ == SearchParameter.class) {
-        res.addAll((List<T>) searchParameters.getVersionList(url));
+        found.add(searchParameters.lookupVersionList(url));
       }
+    } finally {
+      lock.readLock().unlock();
+    }
+    for (Supplier<? extends List<? extends Resource>> list : found) { // loading what isn't loaded, holding no lock
+      res.addAll((List<T>) list.get());
     }
     return res;
   }
@@ -3432,50 +3905,78 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected IWorkerContextManager.IPackageLoadingTracker packageTracker;
   private boolean forPublication;
   private boolean cachingAllowed = true;
+  // the load failures that have been logged (see fetchFailed()), so that each is logged once
+  private final Set<String> loadFailuresLogged = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-  public Resource fetchResourceById(String type, String uri, FhirPublication fhirVersion) {
-    return fetchResourceById(type, uri);
-  }
-
-  @Override
-  public Resource fetchResourceById(String type, String uri) {
-    synchronized (lock) {
-      String[] parts = uri.split("\\/");
-      if (!Utilities.noString(type) && parts.length == 1) {
-        if (allResourcesById.containsKey(type)) {
-          ResourceProxy res = allResourcesById.get(type).get(parts[0]);
-          return res == null ? null : res.getResource();
-        } else {
-          return null;
-        }
-      }
-      if (parts.length >= 2) {
-        if (!Utilities.noString(type)) {
-          if (!type.equals(parts[parts.length - 2])) {
-            throw new Error(formatMessage(I18nConstants.RESOURCE_TYPE_MISMATCH_FOR___, type, uri));
-          }
-        }
-        return allResourcesById.get(parts[parts.length - 2]).get(parts[parts.length - 1]).getResource();
-      } else {
-        throw new Error(formatMessage(I18nConstants.UNABLE_TO_PROCESS_REQUEST_FOR_RESOURCE_FOR___, type, uri));
-      }
-    }
-  }
-
-  public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) {
-    try {
-      return fetchResourceWithException(class_, uri, rules, version, sourceForReference);
-    } catch (FHIRException e) {
+  /**
+   * fetchResource() doesn't throw when the definition is known but can't be loaded (say, a file in a package that
+   * can't be parsed): the failure is logged once, with the name of the file, and the definition is treated as not
+   * found. Any other exception is not expected, and still ends as an Error
+   */
+  private <T extends Resource> T fetchFailed(String uri, FHIRException e) {
+    if (e.getCause() == null) {
       throw new Error(e);
     }
+    if (loadFailuresLogged.add(e.getMessage())) {
+      log.error("The definition " + uri + " can't be loaded, and is treated as not found: " + e.getMessage());
+    }
+    return null;
   }
 
+  /**
+   * A structure definition that is returned has its snapshot, if the context can generate one (see
+   * setSnapshotGenerator()). If that fails, it's logged, and the definition is returned without one
+   */
+  @Override
+  public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) {
+    T resource;
+    try {
+      resource = fetchResourceWithException(class_, uri, rules, version, sourceForReference);
+    } catch (FHIRException e) {
+      return fetchFailed(uri, e);
+    }
+    if (resource instanceof StructureDefinition) {
+      StructureDefinition structureDefinition = (StructureDefinition)resource;
+      generateSnapshot(structureDefinition, "4");
+    }
+    return resource;
+  }
 
+  /**
+   * A structure definition that is returned has its snapshot, if the context can generate one (see
+   * setSnapshotGenerator()). If that fails, it's logged, and the definition is returned without one.
+   * fetchResourceRaw() is the same without the snapshot
+   */
+  @Override
   public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules) {
+    T r = fetchResourceNoSnapshot(class_, uri, rules);
+    if (r instanceof StructureDefinition) {
+      StructureDefinition p = (StructureDefinition)r;
+      try {
+        fillOutSnapshot(p);
+      } catch (Exception e) {
+        // not sure what to do in this case?
+        log.error("Unable to generate snapshot @3 for "+uri+": "+e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
+      }
+    }
+    return r;
+  }
+
+  /**
+   * As fetchResource(), but a structure definition is returned as it is, whether or not it has a snapshot
+   */
+  @Override
+  public <T extends Resource> T fetchResourceRaw(Class<T> class_, String uri, VersionResolutionRules rules) {
+    return fetchResourceNoSnapshot(class_, uri, rules);
+  }
+
+  // not something a subclass can override: fetchResource() and fetchResourceRaw() must not end up calling each other
+  private <T extends Resource> T fetchResourceNoSnapshot(Class<T> class_, String uri, VersionResolutionRules rules) {
     try {
       return fetchResourceWithException(class_, uri, rules, null, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3483,13 +3984,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithExceptionByVersion(class_, uri, rules, version, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
   /**
-   * Thread safe: the lookup (fetchResourceWithExceptionByVersion) runs under the lock, including any lazy
-   * loading of the resource. (A '#id' reference is resolved against the contained resources of the source
+   * Thread safe: the lookup (fetchResourceWithExceptionByVersion) finds the resource under the lock, and loads it, if
+   * it isn't loaded, outside it. (A '#id' reference is resolved against the contained resources of the source
    * without the lock, but that only reads the resource and writes user data, which is thread safe)
    */
   @Override
@@ -3531,7 +4032,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if ("StructureDefinition".equals(cls)) {
       uri = ProfileUtilities.sdNs(uri, null);
     }
-    synchronized (lock) {
+    lock.readLock().lock();
+    try {
       if (version == null) {
         if (uri.contains("|")) {
           version = uri.substring(uri.lastIndexOf("|") + 1);
@@ -3581,6 +4083,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (actors.has(uri)) {
           return actors.exists(uri, version);
         }
+        if (compartments.has(uri)) {
+          return compartments.exists(uri, version);
+        }
         if (requirements.has(uri)) {
           return requirements.exists(uri, version);
         }
@@ -3606,6 +4111,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return requirements.exists(uri, version);
       } else if ("ActorDefinition".equals(cls)) {
         return actors.exists(uri, version);
+      } else if ("CompartmentDefinition".equals(cls)) {
+        return compartments.exists(uri, version);
       } else if ("ValueSet".equals(cls)) {
         return valueSets.exists(uri, version);
       } else if ("CodeSystem".equals(cls)) {
@@ -3633,6 +4140,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return questionnaires.exists(uri, version);
       }
       return false;
+    } finally {
+      lock.readLock().unlock();
     }
   }
 
@@ -3673,26 +4182,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void dropResource(String fhirType, String id) {
-    synchronized (lock) {
+    lock.writeLock().lock();
+    try {
       definitionsChanged();
-      Map<String, ResourceProxy> map = allResourcesById.get(fhirType);
-      if (map == null) {
-        map = new HashMap<String, ResourceProxy>();
-        allResourcesById.put(fhirType, map);
-      }
-      if (map.containsKey(id)) {
-        // this is a challenge because we might have more than one resource with this id (different versions).
-        // The earlier entries with this id can have other urls, so the urls of all of them are unindexed
-        for (ResourceProxy r = map.remove(id); r != null; r = r.replaced) {
-          if (r.getUrl() != null) {
-            unindexUrl(r.getUrl(), fhirType, id);
-          }
-        }
+      // there might be more than one resource with this id (different versions), and they can have different urls
+      if (id != null) {
+        unindex(fhirType, id);
+        oidServices.drop(fhirType, id);
       }
 
       if (fhirType.equals("StructureDefinition")) {
-        structures.drop(id);
-        typeManager.reload();
+        structures.drop(id); // the type manager hears of it from the manager
       } else if (fhirType.equals("ImplementationGuide")) {
         guides.drop(id);
       } else if (fhirType.equals("CapabilityStatement")) {
@@ -3717,41 +4217,32 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         systems.drop(id);
       } else if (fhirType.equals("ActorDefinition")) {
         actors.drop(id);
+      } else if (fhirType.equals("CompartmentDefinition")) {
+        compartments.drop(id);
       } else if (fhirType.equals("Requirements")) {
         requirements.drop(id);
       }
+    } finally {
+      lock.writeLock().unlock();
     }
   }
 
 
   public List<StructureDefinition> listStructures() {
-    List<StructureDefinition> m = new ArrayList<StructureDefinition>();
-    synchronized (lock) {
-      structures.listAll(m);
-    }
-    return m;
+    return lookup(structures::lookupList).get();
   }
 
   public List<ValueSet> listValueSets() {
-    List<ValueSet> m = new ArrayList<ValueSet>();
-    synchronized (lock) {
-      valueSets.listAll(m);
-    }
-    return m;
+    return lookup(valueSets::lookupList).get();
   }
 
   public List<CodeSystem> listCodeSystems() {
-    List<CodeSystem> m = new ArrayList<CodeSystem>();
-    synchronized (lock) {
-      codeSystems.listAll(m);
-    }
-    return m;
+    return lookup(codeSystems::lookupList).get();
   }
 
   public StructureDefinition getStructure(String code) {
-    synchronized (lock) {
-      return structures.get(code);
-    }
+    Supplier<StructureDefinition> found = lookup(() -> structures.lookup(code, null));
+    return found == null ? null : found.get();
   }
 
   @Override
@@ -3772,13 +4263,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return res;
       }
     }
-    // thread safety: the type manager is only changed under the lock, so it's read under the lock too. The
-    // snapshot is not generated under the lock: snapshots have to be generated before multi-threaded use
-    // starts (see Thread Safety in the README), so this is normally a no-op
-    StructureDefinition structureDefinition;
-    synchronized (lock) {
-      structureDefinition = typeManager.fetchTypeDefinition(typeName);
-    }
+    // thread safety: the type manager is thread safe, and reading it doesn't wait for the lock. Snapshots have to be
+    // generated before multi-threaded use starts (see Thread Safety in the README), so that is normally a no-op
+    StructureDefinition structureDefinition = typeManager.fetchTypeDefinition(typeName);
     generateSnapshot(structureDefinition, "5");
     return structureDefinition;
   }
@@ -3791,14 +4278,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return res;
       }
     }
-    // thread safety: as fetchTypeDefinition
-    synchronized (lock) {
-      return typeManager.fetchTypeDefinition(typeName);
-    }
+    return typeManager.fetchTypeDefinition(typeName);
   }
 
   void generateSnapshot(StructureDefinition structureDefinition, String breadcrumb) {
-    if (structureDefinition != null && !structureDefinition.isGeneratedSnapshot()) {
+    // a frozen definition has whatever snapshot it's going to have (see seal())
+    if (structureDefinition != null && !structureDefinition.isFrozen() && !structureDefinition.isGeneratedSnapshot()) {
       if (structureDefinition.isGeneratingSnapshot()) {
         throw new FHIRException("Attempt to fetch the profile " + structureDefinition.getVersionedUrl() + " while generating the snapshot for it");
       }
@@ -3808,7 +4293,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
         // structureDefinition.setGeneratingSnapshot(true);
         try {
-          cutils.generateSnapshot(structureDefinition);
+          fillOutSnapshot(structureDefinition);
         } finally {
           //structureDefinition.setGeneratingSnapshot(false);
         }
@@ -3822,21 +4307,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public List<StructureDefinition> fetchTypeDefinitions(String typeName) {
-    synchronized (lock) {
-      return typeManager.getDefinitions(typeName);
-    }
+    return typeManager.getDefinitions(typeName);
   }
 
   public boolean isPrimitiveType(String type) {
-    synchronized (lock) {
-      return typeManager.isPrimitive(type);
-    }
+    return typeManager.isPrimitive(type);
   }
 
   public boolean isDataType(String type) {
-    synchronized (lock) {
-      return typeManager.isDataType(type);
-    }
+    return typeManager.isDataType(type);
   }
 
   public boolean isTlogging() {
@@ -3844,6 +4323,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setTlogging(boolean tlogging) {
+    checkNotSealed("tlogging");
     this.tlogging = tlogging;
   }
 
@@ -3852,6 +4332,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setUcumService(UcumService ucumService) {
+    checkNotSealed("ucumService");
     this.ucumService = ucumService;
   }
 
@@ -3878,6 +4359,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     if (actors.has(url)) {
       return actors.get(url).getWebPath();
+    }
+    if (compartments.has(url)) {
+      return compartments.get(url).getWebPath();
     }
 
     if (requirements.has(url)) {
@@ -3938,19 +4422,59 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
+  /**
+   * Adds a binary, or replaces the one that has the name. Thread safe
+   */
+  protected void addBinary(String name, IByteProvider provider) {
+    synchronized (binaries) {
+      binaries.put(name, provider);
+    }
+  }
+
+  /**
+   * Adds all the binaries that another context has
+   */
+  protected void addBinaries(BaseWorkerContext other) {
+    Map<String, IByteProvider> copy;
+    synchronized (other.binaries) {
+      copy = new HashMap<>(other.binaries);
+    }
+    synchronized (binaries) {
+      binaries.putAll(copy);
+    }
+  }
+
+  /**
+   * Thread safe
+   *
+   * @return the names of the binaries, as they are now: a copy, that can't be changed and doesn't change
+   */
   @Override
   public Set<String> getBinaryKeysAsSet() {
-    return binaries.keySet();
+    synchronized (binaries) {
+      return Collections.unmodifiableSet(new HashSet<>(binaries.keySet()));
+    }
   }
 
+  /**
+   * Thread safe
+   */
   @Override
   public boolean hasBinaryKey(String binaryKey) {
-    return binaries.containsKey(binaryKey);
+    synchronized (binaries) {
+      return binaries.containsKey(binaryKey);
+    }
   }
 
+  /**
+   * Thread safe. The content is read without holding up anything else that wants a binary
+   */
   @Override
   public byte[] getBinaryForKey(String binaryKey) {
-    IByteProvider bp = binaries.get(binaryKey);
+    IByteProvider bp;
+    synchronized (binaries) {
+      bp = binaries.get(binaryKey);
+    }
     try {
       return bp == null ? null : bp.bytes();
     } catch (Exception e) {
@@ -3967,7 +4491,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       for (StructureDefinition sd : listStructures()) {
         try {
           if (sd.getSnapshot().isEmpty()) {
-            new ContextUtilities(this).generateSnapshot(sd);
+            fillOutSnapshot(sd);
             //          new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "snapshot", tail(sd.getUrl())+".xml")), sd);
           }
         } catch (Exception e) {
@@ -3993,6 +4517,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     plans.setVersion(version);
     systems.setVersion(version);
     actors.setVersion(version);
+    compartments.setVersion(version);
     requirements.setVersion(version);
   }
 
@@ -4014,10 +4539,22 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return clock;
   }
 
+  /**
+   * A count of the structure definitions by what has happened to them so far: loaded or not, looked up or not, and
+   * where their snapshot came from. Doesn't load anything
+   */
+  public StructureDefinitionCensus structureDefinitionCensus() {
+    StructureDefinitionCensus census = new StructureDefinitionCensus();
+    for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : lookup(structures::entries)) {
+      census.see(cr);
+    }
+    return census;
+  }
+
   public int countAllCaches() {
     return codeSystems.size() + valueSets.size() + maps.size() + transforms.size() + structures.size() + measures.size() + libraries.size() +
       guides.size() + capstmts.size() + searchParameters.size() + questionnaires.size() + operations.size() + plans.size() +
-      systems.size() + actors.size() + requirements.size();
+      systems.size() + actors.size() + compartments.size() + requirements.size();
   }
 
   /** the code systems used so far: a copy, so that it can be read while other threads validate */
@@ -4032,6 +4569,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setLocator(IWorkerContextManager.ICanonicalResourceLocator locator) {
+    checkNotSealed("locator");
     this.locator = locator;
   }
 
@@ -4040,6 +4578,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   protected void setUserAgent(String userAgent) {
+    checkNotSealed("userAgent");
     this.userAgent = userAgent;
     terminologyClientManager.setUserAgent(userAgent);
   }
@@ -4050,6 +4589,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker) {
+    checkNotSealed("packageTracker");
     this.packageTracker = packageTracker;
     return this;
   }
@@ -4064,6 +4604,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setForPublication(boolean value) {
+    checkNotSealed("forPublication");
     forPublication = value;
   }
 
@@ -4072,83 +4613,22 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setCachingAllowed(boolean cachingAllowed) {
+    checkNotSealed("cachingAllowed");
     this.cachingAllowed = cachingAllowed;
   }
 
-  @Override
-  public IOIDServices.OIDSummary urlsForOid(String oid, String resourceType) {
-    IOIDServices.OIDSummary set = urlsForOid(oid, resourceType, true);
-    if (set.getDefinitions().size() > 1) {
-      set = urlsForOid(oid, resourceType, false);
-    }
-    return set;
-  }
-
-  public IOIDServices.OIDSummary urlsForOid(String oid, String resourceType, boolean retired) {
-    IOIDServices.OIDSummary summary = new IOIDServices.OIDSummary();
-    if (oid != null) {
-      if (oidCacheManual.containsKey(oid)) {
-        summary.addOIDs(oidCacheManual.get(oid));
-      }
-      for (OIDSource os : oidSources) {
-        if (os.db == null) {
-          os.db = connectToOidSource(os.folder);
-        }
-        if (os.db != null) {
-          try {
-            PreparedStatement psql = resourceType == null ?
-              os.db.prepareStatement("Select TYPE, URL, VERSION, Status from OIDMap where OID = ?") :
-              os.db.prepareStatement("Select TYPE, URL, VERSION, Status from OIDMap where TYPE = '" + resourceType + "' and OID = ?");
-            psql.setString(1, oid);
-            ResultSet rs = psql.executeQuery();
-            while (rs.next()) {
-              if (retired || !"retired".equals(rs.getString(4))) {
-                String rt = rs.getString(1);
-                String url = rs.getString(2);
-                String version = rs.getString(3);
-                String status = rs.getString(4);
-                summary.addOID(new IOIDServices.OIDDefinition(rt, oid, url, version, os.pid, status));
-              }
-            }
-          } catch (Exception e) {
-            // nothing, there would alreagy have been an error
-            //          e.printStackTrace();
-          }
-        }
-      }
-
-      switch (oid) {
-        case "2.16.840.1.113883.6.1":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.1", "http://loinc.org", null, null, null));
-          break;
-        case "2.16.840.1.113883.6.8":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.8", "http://unitsofmeasure.org", null, null, null));
-          break;
-        case "2.16.840.1.113883.6.96":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.96", "http://snomed.info/sct", null, null, null));
-          break;
-        default:
-      }
-    }
-    summary.sort();
-    return summary;
-  }
-
-  private Connection connectToOidSource(String folder) {
-    try {
-      File ff = ManagedFileAccess.file(folder);
-      File of = ManagedFileAccess.file(Utilities.path(ff.getAbsolutePath(), ".oid-map-2.db"));
-      if (!of.exists()) {
-        OidIndexBuilder oidBuilder = new OidIndexBuilder(ff, of);
-        oidBuilder.build();
-      }
-      return DriverManager.getConnection("jdbc:sqlite:" + of.getAbsolutePath());
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-
+  /**
+   * Lets go of what the context holds for terminology (the terminology cache, and the caches on the terminology
+   * servers) and the binaries. The definitions stay: they can still be fetched afterwards, but nothing that needs
+   * terminology can be done.
+   *
+   * This is for shutting down, and it reaches further than this context. A copy of a context shares the terminology
+   * cache of the context it was copied from (see copy()), so unloading any one of them unloads the cache for all of
+   * them: the context it was copied from, and every other copy, can't do anything that uses the cache afterwards
+   * (TerminologyCache throws an IllegalStateException). That is intended. So this is not how to let go of one copy
+   * while the others are still in use - just stop using that one - and it must not be called while another thread is
+   * using this context, or one that shares its cache
+   */
   public void unload() {
 
     codeSystems.unload();
@@ -4166,11 +4646,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     operations.unload();
     plans.unload();
     actors.unload();
+    compartments.unload();
     requirements.unload();
     systems.unload();
 
-    binaries.clear();
-    validationCache.clear();
+    synchronized (binaries) {
+      binaries.clear();
+    }
     txCache.unload();
     // release any server-side terminology caches we started (best-effort)
     if (terminologyClientManager != null) {
@@ -4185,16 +4667,34 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * would make a duplicate, which a context that doesn't allow them refuses
    */
   private <T extends CanonicalResource> T registerFetched(Class<T> class_, T r) {
-    synchronized (lock) {
-      T existing = fetchResource(class_, r.getUrl(), VersionResolutionRules.defaultRule(), r.getVersion());
-      if (existing != null) {
-        return existing;
+    Supplier<? extends Resource> existing;
+    lock.writeLock().lock();
+    try {
+      existing = lookup(class_, r.getUrl(), r.getVersion(), Collections.emptyList());
+      if (existing == null) {
+        return cacheFrozen(r);
       }
+    } finally {
+      lock.writeLock().unlock();
+    }
+    try {
+      return class_.cast(existing.get());
+    } catch (FHIRException e) {
+      fetchFailed(r.getUrl(), e);
+      return cacheFrozen(r); // the one that's here can't be loaded, which is the same as not having it
+    }
+  }
+
+  private <T extends CanonicalResource> T cacheFrozen(T r) {
+    lock.writeLock().lock();
+    try {
       cacheResource(r);
       // frozen before the lock is released, since then any thread can get it. Not before it is registered: that gives it
       // an id if it hasn't got one
-      r.freeze();
+      ResourceFreezer.freeze(r, getModelContext());
       return r;
+    } finally {
+      lock.writeLock().unlock();
     }
   }
 
@@ -4310,79 +4810,61 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (uri.contains("#")) {
         uri = uri.substring(0, uri.indexOf("#"));
       }
-      synchronized (lock) {
+      List<ResourceProxy> byUrl = new ArrayList<>();
+      Supplier<? extends List<? extends Resource>> found = null;
+      lock.readLock().lock();
+      try {
         if (class_ == Resource.class || class_ == null) {
-          List<ResourceProxy> list = allResourcesByUrl.get(uri);
-          if (list != null) {
-            for (ResourceProxy r : list) {
-              if (uri.equals(r.getUrl())) {
-                res.add((T) r.getResource());
-              }
-            }
-          }
+          byUrl.addAll(getResourcesForUrl(uri));
         }
         if (class_ == ImplementationGuide.class || class_ == Resource.class || class_ == null) {
-          for (ImplementationGuide cr : guides.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == CapabilityStatement.class || class_ == Resource.class || class_ == null) {
-          for (CapabilityStatement cr : capstmts.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == Measure.class || class_ == Resource.class || class_ == null) {
-          for (Measure cr : measures.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == Library.class || class_ == Resource.class || class_ == null) {
-          for (Library cr : libraries.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == StructureDefinition.class || class_ == Resource.class || class_ == null) {
-          for (StructureDefinition cr : structures.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == StructureMap.class || class_ == Resource.class || class_ == null) {
-          for (StructureMap cr : transforms.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == NamingSystem.class || class_ == Resource.class || class_ == null) {
-          for (NamingSystem cr : systems.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == ValueSet.class || class_ == Resource.class || class_ == null) {
-          for (ValueSet cr : valueSets.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == CodeSystem.class || class_ == Resource.class || class_ == null) {
-          for (CodeSystem cr : codeSystems.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == ConceptMap.class || class_ == Resource.class || class_ == null) {
-          for (ConceptMap cr : maps.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == ActorDefinition.class || class_ == Resource.class || class_ == null) {
-          for (ActorDefinition cr : actors.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == Requirements.class || class_ == Resource.class || class_ == null) {
-          for (Requirements cr : requirements.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == PlanDefinition.class || class_ == Resource.class || class_ == null) {
-          for (PlanDefinition cr : plans.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == OperationDefinition.class || class_ == Resource.class || class_ == null) {
-          for (OperationDefinition cr : operations.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == Questionnaire.class || class_ == Resource.class || class_ == null) {
-          for (Questionnaire cr : questionnaires.getForUrl(uri)) {
-            res.add((T) cr);
-          }
-        } else if (class_ == SearchParameter.class || class_ == Resource.class || class_ == null) {
-          for (SearchParameter cr : searchParameters.getForUrl(uri)) {
+          found = guides.lookupForUrl(uri);
+        } else if (class_ == CapabilityStatement.class) {
+          found = capstmts.lookupForUrl(uri);
+        } else if (class_ == Measure.class) {
+          found = measures.lookupForUrl(uri);
+        } else if (class_ == Library.class) {
+          found = libraries.lookupForUrl(uri);
+        } else if (class_ == StructureDefinition.class) {
+          found = structures.lookupForUrl(uri);
+        } else if (class_ == StructureMap.class) {
+          found = transforms.lookupForUrl(uri);
+        } else if (class_ == NamingSystem.class) {
+          found = systems.lookupForUrl(uri);
+        } else if (class_ == ValueSet.class) {
+          found = valueSets.lookupForUrl(uri);
+        } else if (class_ == CodeSystem.class) {
+          found = codeSystems.lookupForUrl(uri);
+        } else if (class_ == ConceptMap.class) {
+          found = maps.lookupForUrl(uri);
+        } else if (class_ == ActorDefinition.class) {
+          found = actors.lookupForUrl(uri);
+        } else if (class_ == CompartmentDefinition.class) {
+          found = compartments.lookupForUrl(uri);
+        } else if (class_ == Requirements.class) {
+          found = requirements.lookupForUrl(uri);
+        } else if (class_ == PlanDefinition.class) {
+          found = plans.lookupForUrl(uri);
+        } else if (class_ == OperationDefinition.class) {
+          found = operations.lookupForUrl(uri);
+        } else if (class_ == Questionnaire.class) {
+          found = questionnaires.lookupForUrl(uri);
+        } else if (class_ == SearchParameter.class) {
+          found = searchParameters.lookupForUrl(uri);
+        }
+      } finally {
+        lock.readLock().unlock();
+      }
+      // holding no lock: this loads what isn't loaded
+      for (ResourceProxy r : byUrl) {
+        if (uri.equals(r.getUrl())) {
+          res.add((T) r.getResource());
+        }
+      }
+      if (found != null) {
+        for (Resource cr : found.get()) {
+          // for Resource (or no class), allResourcesByUrl has already given the guides: not a second time
+          if (res.stream().noneMatch(x -> x == cr)) {
             res.add((T) cr);
           }
         }
@@ -4391,20 +4873,64 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
+  /**
+   * The locale of a context is the language of its messages, and the default display language of what it asks a
+   * terminology server. Once the context is sealed it's shared, and its locale can't be changed: setting it to what it
+   * already is does nothing, and anything else is an error
+   */
   public void setLocale(Locale locale) {
-    super.setLocale(locale);
-    if (locale == null) {
+    if (sealed) {
+      Locale current = getLocale(); // never null once sealed: see seal()
+      if (!Objects.equals(current, locale)) {
+        throw new IllegalStateException("The locale of a context can't be changed once it's sealed (it is " + current + ", and can't be set to " + locale + ")");
+      }
+      // The expansion parameters have the display language already (see setExpansionParameters()), if the locale was
+      // chosen before the context was sealed. If it was the system's, they don't until someone asks for it, here. So
+      // this looks, and changes them only if it has to
+      if (current != null && displayLanguageIsMissing(expansionParameters.get(), current.toLanguageTag())) {
+        lock.writeLock().lock(); // so that it's not the ones that another thread has just replaced that are added to
+        try {
+          replaceExpansionParameters(withDisplayLanguage(expansionParameters.get(), current.toLanguageTag()));
+        } finally {
+          lock.writeLock().unlock();
+        }
+      }
       return;
     }
-    final String languageTag = locale.toLanguageTag();
-    if ("und".equals(languageTag)) {
+    if (locale != null && "und".equals(locale.toLanguageTag())) {
       throw new FHIRException("The locale " + locale.toString() + " is not valid");
     }
-
-    if (expansionParameters.get() == null) {
-      return;
+    super.setLocale(locale);
+    if (locale != null && expansionParameters.get() != null) {
+      replaceExpansionParameters(withDisplayLanguage(expansionParameters.get(), locale.toLanguageTag()));
     }
+  }
 
+  /**
+   * @return whether the parameters need the display language to be added, or changed: see withDisplayLanguage()
+   */
+  private boolean displayLanguageIsMissing(Parameters p, String languageTag) {
+    if (p == null) {
+      return false;
+    }
+    for (ParametersParameterComponent pp : p.getParameterList()) {
+      if ("displayLanguage".equals(pp.getName())) {
+        // one that was set by the user is left alone
+        return pp.hasUserData(UserDataNames.auto_added_parameter) && !(pp.hasValue() && languageTag.equals(pp.getValue().primitiveValue()));
+      }
+    }
+    for (ParametersParameterComponent pp : p.getParameterList()) {
+      if ("defaultDisplayLanguage".equals(pp.getName())) {
+        return !(pp.hasUserData(UserDataNames.auto_added_parameter) && pp.hasValue() && languageTag.equals(pp.getValue().primitiveValue()));
+      }
+    }
+    return true;
+  }
+
+  /**
+   * @return a copy of the parameters with this display language, unless the user has set one
+   */
+  private Parameters withDisplayLanguage(Parameters parameters, String languageTag) {
     /*
     If displayLanguage is an existing parameter, we check to see if it was added automatically or explicitly set by
     the user
@@ -4415,7 +4941,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     In both cases, we are done.
     */
 
-    Parameters newExpansionParameters = copyExpansionParametersWithUserData();
+    Parameters newExpansionParameters = copyWithUserData(parameters);
 
     int displayLanguageCount = 0;
     for (ParametersParameterComponent expParameter : newExpansionParameters.getParameterList()) {
@@ -4430,8 +4956,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       throw new FHIRException("Multiple displayLanguage parameters found");
     }
     if (displayLanguageCount == 1) {
-      setExpansionParameters(newExpansionParameters);
-      return;
+      return newExpansionParameters;
     }
 
     // There is no displayLanguage parameter so we are free to add a "defaultDisplayLanguage" instead.
@@ -4453,14 +4978,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setValue(new CodeType(languageTag));
       p.setUserData(UserDataNames.auto_added_parameter, true);
     }
-    setExpansionParameters(newExpansionParameters);
+    return newExpansionParameters;
   }
 
-  private Parameters copyExpansionParametersWithUserData() {
+  private static Parameters copyWithUserData(Parameters parameters) {
     Parameters newExpansionParameters = new Parameters();
     // Copy all existing parameters include userData (not usually included in copyies)
-    if (this.expansionParameters.get() != null && this.expansionParameters.get().hasParameter()) {
-      for (ParametersParameterComponent expParameter : this.expansionParameters.get().getParameterList()) {
+    if (parameters != null) {
+      for (ParametersParameterComponent expParameter : parameters.getParameterList()) {
         ParametersParameterComponent copy = newExpansionParameters.addParameter();
         expParameter.copyValues(copy, Base.COPY_DATA);
         copy.copyUserData(expParameter);
@@ -4492,18 +5017,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
 
-  public List<String> getSuppressedMappings() {
-    return suppressedMappings;
-  }
-
-  public void setSuppressedMappings(List<String> suppressedMappings) {
-    this.suppressedMappings = suppressedMappings;
-    this.cutils.setSuppressedMappings(suppressedMappings);
-  }
-
-  public ContextUtilities getCutils() {
-    return cutils;
-  }
 
 
   public String txCacheReport() {
@@ -4519,8 +5032,40 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     BaseWorkerContext.allowedToIterateTerminologyResources = allowedToIterateTerminologyResources;
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). The context doesn't have one any more
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getCutils() {
+    return new ContextUtilities(this);
+  }
+
+  /**
+   * @deprecated the suppressed mappings are a setting of the snapshot generator: see setSnapshotGenerator() and
+   *   SnapshotGenerator. This replaces the generator with one that has them, if the generator is a SnapshotGenerator
+   */
+  @Deprecated
+  public void setSuppressedMappings(List<String> suppressedMappings) {
+    ISnapshotGenerator generator = getSnapshotGenerator();
+    if (generator instanceof SnapshotGenerator) {
+      SnapshotGenerator sg = (SnapshotGenerator) generator;
+      setSnapshotGenerator(new SnapshotGenerator(suppressedMappings, sg.getLocalFileNames(), sg.getTargetPageSets()));
+    }
+  }
+
+  /**
+   * @deprecated see setSuppressedMappings()
+   */
+  @Deprecated
+  public List<String> getSuppressedMappings() {
+    ISnapshotGenerator generator = getSnapshotGenerator();
+    return generator instanceof SnapshotGenerator ? ((SnapshotGenerator) generator).getSuppressedMappings() : new ArrayList<>();
+  }
+
+  @Override
   public IOIDServices oidServices() {
-    return this;
+    return oidServices;
   }
 
   public IWorkerContextManager getManager() {
@@ -4532,11 +5077,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private void definitionsChanged() {
-    synchronized (lock) {
+    lock.writeLock().lock();
+    try {
       definitionsVersion++;
       analyses.clear();
-      cachedResourceNames = null;
-      cachedResourceNameSet = null;
+    } finally {
+      lock.writeLock().unlock();
     }
   }
 
@@ -4545,27 +5091,34 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return true;
   }
 
+  /**
+   * @deprecated see IWorkerContext
+   */
+  @Override
+  @Deprecated(forRemoval = true)
   public void storeAnalysis(Class className, Object analysis) {
-    synchronized (lock) {
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else {
       analyses.put(className.getName(), analysis);
     }
   }
 
   @Override
   public void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
-    synchronized (lock) {
-      // checked and stored together, holding the lock that a change takes: a change either happened before this (and the
-      // version differs), or comes after (and clears it)
-      if (definitionsVersion == startingDefinitionsVersion) {
-        analyses.put(className.getName(), analysis);
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else if (definitionsVersion == startingDefinitionsVersion) {
+      analyses.put(className.getName(), analysis);
+      if (definitionsVersion != startingDefinitionsVersion) {
+        // the definitions changed while it was being stored, and the change's clear may have come first
+        analyses.remove(className.getName(), analysis);
       }
     }
   }
 
   public Object retrieveAnalysis(Class className) {
-    synchronized (lock) {
-      return analyses.get(className.getName());
-    }
+    return analyses.get(className.getName());
   }
 
   /**
@@ -4575,4 +5128,169 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    */
   public void setTxLog(ToolingClientLogger txLog) {
   }
+
+
+  /**
+   * @return what generates the snapshots for the definitions in this context that don't have one. null if nothing does
+   */
+  @Override
+  public ISnapshotGenerator getSnapshotGenerator() {
+    return snapshotGenerator;
+  }
+
+  /**
+   * Provide what generates the snapshots for the definitions in this context that don't have one. A context starts with
+   * a SnapshotGenerator with no settings. The generator is shared with the copies made of this context from here on, so
+   * it must not keep anything between calls, and it must work in the context it's passed
+   *
+   * @param generator the generator, or null, and then no snapshots are generated: definitions have what they came with
+   */
+  @Override
+  public void setSnapshotGenerator(ISnapshotGenerator generator) {
+    this.snapshotGenerator = generator;
+  }
+
+  /**
+   * generate the snapshot for a definition that hasn't got one, if there's something to generate it with
+   */
+  protected void fillOutSnapshot(StructureDefinition sd) {
+    ISnapshotGenerator generator = snapshotGenerator;
+    if (generator != null) {
+      generator.generateSnapshot(this, sd);
+    }
+  }
+
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactoryN factory, org.hl7.fhir.services.client.ITerminologyClientN client, String ecosystemUrl) {
+    checkNotSealed("terminology server");
+    terminologyClientManager.setFactory(factory);
+    if (txLog == null) {
+      txLog = client.getLogger();
+    }
+    try {
+      terminologyClientManager.setMasterClient(client, ecosystemUrl);
+      txLog("Connect to "+client.getAddress());
+    } catch (Exception e) {
+      if (canRunWithoutTerminology) {
+        noTerminologyServer = true;
+        logger.logMessage("==============!! Running without terminology server !! ==============");
+        if (terminologyClientManager.getMasterClient() != null) {
+          logger.logMessage("txServer = "+ terminologyClientManager.getMasterClient().getId());
+          logger.logMessage("Error = "+e.getMessage()+"");
+        }
+        logger.logMessage("=====================================================================");
+      } else {
+        e.printStackTrace();
+        throw new TerminologyServiceException(e);
+      }
+    }      
+  }
+  
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactoryN factory, String address, String software, String log, String ecosystemUrl) {
+    checkNotSealed("terminology server");
+    try {
+      terminologyClientManager.setFactory(factory);
+      if (log != null) {
+        if (log.endsWith(".htm") || log.endsWith(".html")) {
+          txLog = new HTMLClientLogger(log);
+        } else if (log.endsWith(".txt") || log.endsWith(".log")) {
+          txLog = new TextClientLogger(log);
+        } else {
+          throw new IllegalArgumentException("Unknown extension for text file logging: \"" + log + "\" expected: .html, .htm, .txt or .log");
+        }
+      }
+      org.hl7.fhir.services.client.ITerminologyClientN client = factory.makeClientN(this.getModelContext(),"tx-server", ManagedWebAccess.makeSecureRef(address), software, txLog);
+      // txFactory.makeClient("Tx-Server", txServer, "fhir/publisher", null)
+//      terminologyClientManager.setLogger(txLog);
+//      terminologyClientManager.setUserAgent(userAgent);
+      connectToTSServer(factory, client, ecosystemUrl);
+      
+    } catch (Exception e) {
+      e.printStackTrace();
+      throw new FHIRException(formatMessage(canNoTS ? I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER_USE_PARAMETER_TX_NA_TUN_RUN_WITHOUT_USING_TERMINOLOGY_SERVICES_TO_VALIDATE_LOINC_SNOMED_ICDX_ETC_ERROR__ : I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER, e.getMessage(), address), e);
+    }
+  }
+
+  @Override
+  public String getFHIRVersion() {
+    return version;
+  }
+
+  
+  public List<StructureMap> findTransformsforSource(String url) {
+    List<StructureMap> res = new ArrayList<StructureMap>();
+    for (StructureMap map : fetchResourcesByType(StructureMap.class)) {
+      boolean match = false;
+      boolean ok = true;
+      for (StructureMapStructureComponent t : map.getStructureList()) {
+        if (t.getMode() == StructureMapModelModeVS.SOURCE) {
+          match = match || t.getUrl().equals(url);
+          ok = ok && t.getUrl().equals(url);
+        }
+      }
+      if (match && ok)
+        res.add(map);
+    }
+    return res;
+  }
+
+  public String listMapUrls() {
+    return Utilities.listCanonicalUrls(transforms.keys());
+  }
+
+  public boolean isProgress() {
+    return progress;
+  }
+
+  public void setProgress(boolean progress) {
+    checkNotSealed("progress");
+    this.progress = progress;
+  }
+
+  public void setClock(TimeTracker tt) {
+    checkNotSealed("clock");
+    clock = tt;
+  }
+
+  public boolean isCanNoTS() {
+    return canNoTS;
+  }
+
+  public void setCanNoTS(boolean canNoTS) {
+    checkNotSealed("canNoTS");
+    this.canNoTS = canNoTS;
+  }
+
+  /**
+   * Made when the context is sealed (see prepareForSealing()), so that the threads that share it from then on all
+   * find it there. Before that it's made on first use, and there's only the one thread
+   */
+  public XVerExtensionManager getXVer() {
+    XVerExtensionManager x = xverManager;
+    if (x == null) {
+      x = XVerExtensionManagerFactory.createExtensionManager(this);
+      xverManager = x;
+    }
+    return x;
+  }
+
+  // only for testing (and transient)
+  public void setXVerManager(XVerExtensionManager value) {
+    xverManager = value;
+  }
+
+  @Override
+  public String getSpecUrl() {
+    return VersionUtilities.getSpecUrl(getFHIRVersion())+"/";
+  }
+
 }

@@ -389,10 +389,10 @@ public class ValidationEngineTests {
     OperationOutcome op = ve.validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator", "observation401_ucum.json"), profiles);
     Assertions.assertTrue(checkOutcomes("test401USCore", op, 
       "information/invalid @ Observation.meta.source: The URL value '#iLFSV7OLv0KF8dmQ' might be wrong because it appears to point to an internal target, but there is no matching target (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
+        "warning/not-found @ Observation.code.coding[0].system: Codes of the CodeSystem 'http://loinc.org' are validated by a terminology server, and there is none, so the code has not been validated (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
         "warning/business-rule @ Observation.value.ofType(Quantity): Unable to validate code 'kg' in system 'http://unitsofmeasure.org' because the validator is running without terminology services (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
         "warning/invariant @ Observation: Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation) (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
         "information/informational @ Observation: Validate Observation against the Body weight profile (http://hl7.org/fhir/StructureDefinition/bodyweight) which is required by the FHIR specification because the LOINC code 29463-7 was found (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)\n" +
-        "information/code-invalid @ Observation.code: Could not confirm that the codes provided are from the extensible value set http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 because there is no terminology service (context: http://hl7.org/fhir/StructureDefinition/bodyweight|4.0.1)\n" +
         "warning/informational @ Observation.value.ofType(Quantity).code: Unable to validate code without using server because: Resolved system http://unitsofmeasure.org (v3.0.1), but the definition doesn't include any codes, so the code has not been validated (context: http://hl7.org/fhir/StructureDefinition/bodyweight|4.0.1)\n" +
         "warning/invalid @ Observation: Best Practice Recommendation: In general, all observations should have a performer (context: http://hl7.org/fhir/StructureDefinition/Observation|4.0.1)"));
     verifyNoTerminologyRequests(logger);
@@ -414,10 +414,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -438,10 +440,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -464,10 +468,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -488,10 +494,12 @@ public class ValidationEngineTests {
   @Test
   public void testResolveAbsoluteValid() throws Exception {
     ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1", new InstanceValidatorParameters().setShowMessagesFromReferences(true)));
+    ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
     StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
     ve.setFetcher(fetcher);
     ve.getContext().setLocator(fetcher);
     ve.setPolicyAdvisor(fetcher);
+    ve.prepare();
 
     fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
     ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -508,10 +516,12 @@ public class ValidationEngineTests {
   @Test
   public void testResolveAbsoluteInvalid() throws Exception {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));
@@ -527,10 +537,12 @@ public class ValidationEngineTests {
   @Test
   void testResolveAbsoluteError() throws Exception {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));

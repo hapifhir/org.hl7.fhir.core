@@ -53,7 +53,6 @@ import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.services.conformance.ElementRedirection;
 import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.elementmodel.Property;
@@ -425,6 +424,7 @@ public class ProfileUtilities {
   private FHIRPathEngine fpe;
   private List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
   private List<String> snapshotStack = new ArrayList<String>();
+  private List<String> baseStack = new ArrayList<String>(); // the bases without a snapshot whose snapshot is being generated first
   private ProfileKnowledgeProvider pkp;
 //  private boolean igmode;
   private ValidationOptions terminologyServiceOptions = new ValidationOptions(FhirPublication.R5);
@@ -436,15 +436,9 @@ public class ProfileUtilities {
   private boolean wantFixDifferentialFirstElementType;
   @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
   private Set<String> localFileNames;
-  // concurrent: the FHIRPath engine reads and fills this while checking types, and an engine (and the ProfileUtilities
-  // it was given) can be used on several threads at once. Not computeIfAbsent: getChildMap calls itself while
-  // working out an entry, which a ConcurrentHashMap doesn't allow. Two threads may both work out the same entry;
-  // that's harmless
-  private Map<String, SourcedChildDefinitions> childMapCache = new java.util.concurrent.ConcurrentHashMap<>();
   private AllowUnknownProfile allowUnknownProfile = AllowUnknownProfile.ALL_TYPES;
   private MappingMergeModeOption mappingMergeMode = MappingMergeModeOption.APPEND;
   private boolean forPublication;
-  private List<StructureDefinition> obligationProfiles = new ArrayList<>();
   private boolean wantThrowExceptions;
   private List<String> suppressedMappings= new ArrayList<>();
   @Getter @Setter private Parameters parameters;
@@ -506,98 +500,20 @@ public class ProfileUtilities {
     return this;
   }
 
+  /**
+   * The definitions of the children of the element in the profile. These are worked out once for the context, and
+   * shared by everything that uses it (see {@link StructureChildren}, which is where this is done). Thread safe
+   */
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes) throws DefinitionException {
     return getChildMap(profile, element, chaseTypes, null);
   }
-  public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
-    String cacheKey = "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes;
-    SourcedChildDefinitions cached = childMapCache.get(cacheKey);
-    if (cached != null) {
-      return cached;
-    }
-    StructureDefinition src = profile;
-    List<ElementDefinition> res = new ArrayList<ElementDefinition>();
-    List<ElementDefinition> elements = profile.getSnapshot().getElementList();
-    int iOffs = elements.indexOf(element) + 1;
-    boolean walksIntoElement = elements.size() > iOffs && elements.get(iOffs).getPath().startsWith(element.getPath());
-    if (element.getContentReference() != null && !walksIntoElement) {
-      List<ElementDefinition> list = null;
-      String id = null;
-      if (element.getContentReference().startsWith("#")) {
-        // internal reference
-        id = element.getContentReference().substring(1);
-        list = profile.getSnapshot().getElementList();
-      } else if (element.getContentReference().contains("#")) {
-        // external reference
-        String ref = element.getContentReference();
-        StructureDefinition sd = findProfile(element.getContentReferenceElement(), profile);
-        if (sd == null) {
-          throw new DefinitionException("unable to process contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"'");
-        }
-        src = sd;
-        list = sd.getSnapshot().getElementList();
-        id = ref.substring(ref.indexOf("#")+1);        
-      } else {
-        throw new DefinitionException("unable to process contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"'");
-      }
-        
-      for (ElementDefinition e : list) {
-        if (id.equals(e.getId()))
-          return getChildMap(src, e, true);
-      }
-      throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_NAME_REFERENCE__AT_PATH_, element.getContentReference(), element.getPath()));
 
-    } else {
-      String path = element.getPath();
-      for (int index = elements.indexOf(element) + 1; index < elements.size(); index++) {
-        ElementDefinition e = elements.get(index);
-        if (e.getPath().startsWith(path + ".")) {
-          // We only want direct children, not all descendants
-          if (!e.getPath().substring(path.length()+1).contains("."))
-            res.add(e);
-        } else
-          break;
-      }
-      if (res.isEmpty() && chaseTypes) {
-        // we've got no in-line children. Some consumers of this routine will figure this out for themselves but most just want to walk into 
-        // the type children.
-        src = null;
-        if (type != null) {
-          src = context.fetchTypeDefinition(type);
-        } else if (element.getTypeList().isEmpty()) {
-          throw new DefinitionException("No defined children and no type information on element '"+element.getId()+"'");
-        } else if (element.getTypeList().size() > 1) {
-          // this is a problem. There's two separate but related issues
-          // the first is what's going on here - the profile has walked into an element without fixing the type
-          //   this might be ok - maybe it's just going to constrain extensions for all types, though this is generally a bad idea
-          //   but if that's all it's doing, we'll just pretend we have an element. Only, it's not really an element so that might
-          //   blow up on us later in mystifying ways. We'll have to wear it though, because there's profiles out there that do this
-          // the second problem is whether this should be some common descendent of Element - I'm not clear about that
-          //   left as a problem for the future.
-          //
-          // this is what the code was prior to 2025-08-27:
-          //   throw new DefinitionException("No defined children and multiple possible types '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          src = context.fetchTypeDefinition("Element");
-        } else if (element.getTypeList().get(0).getProfileList().size() > 1) {
-          throw new DefinitionException("No defined children and multiple possible type profiles '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-        } else if (element.getTypeList().get(0).hasProfile()) {
-          src = findProfile(element.getTypeList().get(0).getProfileList().get(0), profile);
-          if (src == null) {
-            throw new DefinitionException("No defined children and unknown type profile '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          }
-        } else {
-          src = context.fetchTypeDefinition(element.getTypeList().get(0).getWorkingCode());
-          if (src == null) {
-            throw new DefinitionException("No defined children and unknown type '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          }
-        }
-        SourcedChildDefinitions scd  = getChildMap(src, src.getSnapshot().getElementFirstRep(), false);
-        res = scd.list;
-      }
-      SourcedChildDefinitions result  = new SourcedChildDefinitions(src, res);
-      SourcedChildDefinitions existing = childMapCache.putIfAbsent(cacheKey, result);
-      return existing != null ? existing : result;
-    }
+  /**
+   * As getChildMap(profile, element, chaseTypes), where the element has more than one type, and the children of
+   * one of them are wanted
+   */
+  public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
+    return StructureChildren.of(context).getChildMap(profile, element, chaseTypes, type);
   }
 
 
@@ -611,7 +527,7 @@ public class ProfileUtilities {
     int start = findElementIndex(elements, element);
     for (int index = start + 1; index < elements.size(); index++) {
       ElementDefinition e = elements.get(index);
-      if (e.getPath().startsWith(path + ".") || e.getPath().equals(path)) {
+      if (e.getPath() != null && (e.getPath().startsWith(path + ".") || e.getPath().equals(path))) {
         // We want elements with the same path (until we hit an element that doesn't start with the same path)
         if (e.getPath().equals(element.getPath()))
           res.add(e);
@@ -660,7 +576,7 @@ public class ProfileUtilities {
     List<ElementDefinition> list = diff ? profile.getDifferential().getElementList() : profile.getSnapshot().getElementList();
     for (ElementDefinition e : list) {
       if (e == null)
-        throw new Error(context.formatMessage(I18nConstants.ELEMENT__NULL_, profile.getUrl()));
+        throw new DefinitionException(context.formatMessage(I18nConstants.ELEMENT__NULL_, profile.getUrl()));
 //      if (e.getId() == null) // this is sort of true, but in some corner cases it's not, and in those cases, we don't care
 //        throw new Error(context.formatMessage(I18nConstants.ELEMENT_ID__NULL__ON_, e.toString(), profile.getUrl()));
       
@@ -744,6 +660,10 @@ public class ProfileUtilities {
     if (derived == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_DERIVED_STRUCTURE_PROVIDED));
     }
+    if (derived.isFrozen()) {
+      // it would fail on the first change to it, with an error that doesn't say what was being done
+      throw new DefinitionException("A snapshot can't be generated for the profile " + derived.getVersionedUrl() + ", because it is frozen (it has been loaded into a sealed context without a snapshot)");
+    }
     checkNotGenerating(base, "Base for generating a snapshot for the profile "+derived.getUrl());
     checkNotGenerating(derived, "Focus for generating a snapshot");
 
@@ -760,11 +680,26 @@ public class ProfileUtilities {
       throw new DefinitionException(context.formatMessage(I18nConstants.BASE__DERIVED_PROFILES_HAVE_DIFFERENT_TYPES____VS___, base.getUrl(), base.getType(), derived.getUrl(), derived.getType()));
     }
     if (!base.hasSnapshot()) {
+      if (base.isFrozen()) {
+        // it was frozen without a snapshot (it couldn't be generated when the context was sealed, or when the profile
+        // was added to a sealed context), and it can't be given one now
+        throw new DefinitionException(context.formatMessage(I18nConstants.ATTEMPT_TO_USE_A_SNAPSHOT_ON_PROFILE__AS__BEFORE_IT_IS_GENERATED, base.getUrl(), "the base of "+derived.getUrl()));
+      }
       StructureDefinition sdb = findProfile(base.getBaseDefinitionElement(), base);
       if (sdb == null)
         throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_FIND_BASE__FOR_, base.getBaseDefinition(), base.getUrl()));
       checkNotGenerating(sdb, "an extension base");
-      generateSnapshot(sdb, base, base.getUrl(), (sdb.hasWebPath()) ? Utilities.extractBaseUrl(sdb.getWebPath()) : webUrl, base.getName());
+      // the bases that have no snapshot are generated here, before this profile is on the snapshot stack. If they
+      // lead back to a base that is already being generated here, that would never end
+      if (baseStack.contains(base.getUrl())) {
+        throw new DefinitionException(context.formatMessage(I18nConstants.CIRCULAR_SNAPSHOT_REFERENCES_DETECTED_CANNOT_GENERATE_SNAPSHOT_STACK__, baseStack.toString()));
+      }
+      baseStack.add(base.getUrl());
+      try {
+        generateSnapshot(sdb, base, base.getUrl(), (sdb.hasWebPath()) ? Utilities.extractBaseUrl(sdb.getWebPath()) : webUrl, base.getName());
+      } finally {
+        baseStack.remove(base.getUrl());
+      }
     }
     if (base.hasExtension(ExtensionDefinitions.EXT_TYPE_PARAMETER)) {
       checkTypeParameters(base, derived);
@@ -804,7 +739,10 @@ public class ProfileUtilities {
 
         copyInheritedExtensions(base, derived, webUrl);
 
-        findInheritedObligationProfiles(derived);
+        // the obligation profiles that this profile inherits from. They belong to this generation of this snapshot -
+        // they're passed to what needs them, not kept: this object goes on to generate other snapshots (it's called
+        // again from inside this one, for a type profile or an extension)
+        List<StructureDefinition> obligationProfiles = findInheritedObligationProfiles(derived);
         // so we have two lists - the base list, and the differential list
         // the differential list is only allowed to include things that are in the base list, but
         // is allowed to include them multiple times - thereby slicing them
@@ -822,7 +760,7 @@ public class ProfileUtilities {
 
         // we actually delegate the work to a subroutine so we can re-enter it with a different cursors
         StructureDefinitionDifferentialComponent diff = cloneDiff(derived.getDifferential()); // we make a copy here because we're sometimes going to hack the differential while processing it. Have to migrate user data back afterwards
-        new SnapshotGenerationPreProcessor(this).process(diff, derived);
+        new SnapshotGenerationPreProcessor(this).process(diff, derived, base);
         
         StructureDefinitionSnapshotComponent baseSnapshot  = base.getSnapshot();
         if (derived.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
@@ -836,7 +774,7 @@ public class ProfileUtilities {
 
         MappingAssistant mappingDetails = new MappingAssistant(mappingMergeMode, base, derived, context.getFHIRVersion(), suppressedMappings);
         
-        ProfilePathProcessor.processPaths(this, base, derived, url, webUrl, diff, baseSnapshot, mappingDetails);
+        ProfilePathProcessor.processPaths(this, base, derived, url, webUrl, diff, baseSnapshot, mappingDetails, obligationProfiles);
 
         checkGroupConstraints(derived);
         removeTargetProfilesForOtherVersions(derived);
@@ -847,7 +785,7 @@ public class ProfileUtilities {
               ElementDefinition existing = getElementInCurrentContext(e.getPath(), derived.getSnapshot().getElementList());
               if (existing != null) {
                 e.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, existing);
-                updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false);
+                updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false, obligationProfiles);
               } else {
                 int insertionPoint = findLastChildForParent(e.getPath(), derived.getSnapshot().getElementList());
                 ElementDefinition outcome = updateURLs(url, webUrl, e.copy(Base.COPY_DATA), derived, true);
@@ -857,7 +795,8 @@ public class ProfileUtilities {
                 if (walksInto(diff.getElementList(), e)) {
                   if (e.getTypeList().size() > 1) {
                     throw new DefinitionException("Unsupported scenario: specialization walks into multiple types at "+e.getId()); 
-                  } else {
+                  } else if (outcome.hasType()) {
+                    // (not getTypeFirstRep() when there is no type: it would add an empty type to the snapshot)
                     addInheritedElementsForSpecialization(derived.getSnapshot(), outcome, outcome.getTypeFirstRep().getWorkingCode(), outcome.getPath(), url, webUrl);
                   }
                 }
@@ -881,7 +820,7 @@ public class ProfileUtilities {
           }
         }
         if (derived.getKind() != StructureDefinitionKind.LOGICAL && !derived.getSnapshot().getElementFirstRep().getTypeList().isEmpty())
-          throw new Error(context.formatMessage(I18nConstants.TYPE_ON_FIRST_SNAPSHOT_ELEMENT_FOR__IN__FROM_, derived.getSnapshot().getElementFirstRep().getPath(), derived.getUrl(), base.getUrl()));
+          throw new DefinitionException(context.formatMessage(I18nConstants.TYPE_ON_FIRST_SNAPSHOT_ELEMENT_FOR__IN__FROM_, derived.getSnapshot().getElementFirstRep().getPath(), derived.getUrl(), base.getUrl()));
         mappingDetails.update();
 
         if ("Extension".equals(derived.getTypeName()) && derived.getContextList().isEmpty()) {
@@ -890,6 +829,7 @@ public class ProfileUtilities {
           }
         }
         setIds(derived, false);
+        checkSliceSlicings(derived); // after the ids are set: it goes by them
 
           log.debug("Differential: ");
           int debugPad = 0;
@@ -1165,7 +1105,7 @@ public class ProfileUtilities {
         }            
       }
       if (ed.getPath().contains(".") && !ed.getPath().startsWith(tn+".")) {
-        throw new Error("The element "+ed.getId()+" in the profile '"+derived.getVersionedUrl()+" doesn't have the right path (should start with "+tn+".");
+        throw new DefinitionException("The element "+ed.getId()+" in the profile '"+derived.getVersionedUrl()+" doesn't have the right path (should start with "+tn+".");
       }
       if (ed.hasSliceName() && !slices.containsKey(ed.getPath())) {
         String msg = "The element "+ed.getId()+" launches straight into slicing without the slicing being set up properly first";
@@ -1301,20 +1241,37 @@ public class ProfileUtilities {
     return null;
   }
 
+  /**
+   * whether the list has the value. An entry that has no value (only an id or extensions) is legal, and never matches
+   */
+  private static boolean listHasValue(List<? extends PrimitiveType<?>> list, String value) {
+    for (PrimitiveType<?> v : list) {
+      if (v.primitiveValue() != null && v.primitiveValue().equals(value)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private String head(String path) {
     return path.contains(".") ? path.substring(0, path.lastIndexOf(".")+1) : path;
   }
 
-  private void findInheritedObligationProfiles(StructureDefinition derived) {
+  /**
+   * The obligation profiles that the profile says it inherits obligations from (and that have the same base as it)
+   */
+  private List<StructureDefinition> findInheritedObligationProfiles(StructureDefinition derived) {
+    List<StructureDefinition> obligationProfiles = new ArrayList<>();
     List<Extension> list = derived.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD);
     for (Extension ext : list) {
       StructureDefinition op = findProfile(ext.getValueCanonicalType(), derived);
-      if (op != null && ExtensionUtilities.readBoolExtension(op, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
+      if (isObligationProfile(op)) {
         if (derived.getBaseDefinitionNoVersion().equals(op.getBaseDefinitionNoVersion())) {
           obligationProfiles.add(op);
         }
       }
     }
+    return obligationProfiles;
   }
 
   private void handleError(String url, String msg) {
@@ -1338,7 +1295,7 @@ public class ProfileUtilities {
 
   private void copyInheritedExtensions(StructureDefinition base, StructureDefinition derived, String webUrl) {
     for (Extension ext : base.getExtensionList()) {
-      if (!Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS)) {
+      if (ext.getUrl() != null && !Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS)) { // an extension with no url is an error in the base; it's not inherited
         String action = getExtensionAction(ext.getUrl());
         if (!"ignore".equals(action)) {
           boolean exists = derived.hasExtension(ext.getUrl());
@@ -1384,7 +1341,7 @@ public class ProfileUtilities {
          } else {
            focus.getConstraintList().addAll(ed.getConstraintList());
            for (Extension ext : ed.getExtensionList()) {
-             if (!Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS) && !focus.hasExtension(ext.getUrl())) {
+             if (ext.getUrl() != null && !Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS) && !focus.hasExtension(ext.getUrl())) {
                focus.getExtensionList().add(markExtensionSource(ext.copy(Base.COPY_DATA), false, sd));
              }
            }
@@ -1411,7 +1368,7 @@ public class ProfileUtilities {
       if (wantFixDifferentialFirstElementType && typeMatchesAncestor(derived.getDifferential().getElementFirstRep().getTypeList(), derived.getBaseDefinitionElement(), derived)) {
         derived.getDifferential().getElementFirstRep().getTypeList().clear();
       } else if (derived.getKind() != StructureDefinitionKind.LOGICAL) {
-        throw new Error(context.formatMessage(I18nConstants.TYPE_ON_FIRST_DIFFERENTIAL_ELEMENT));
+        throw new DefinitionException(context.formatMessage(I18nConstants.TYPE_ON_FIRST_DIFFERENTIAL_ELEMENT));
       }
     }
   }
@@ -1459,6 +1416,45 @@ public class ProfileUtilities {
     return true;
   }
 
+  /**
+   * A slice can have a slicing of its own, that says how the slice is resliced (phone, with phone/work and phone/home). If
+   * this profile gives a slice a slicing, and the slice has no reslices, here or inherited, the slicing has no effect: it
+   * doesn't change the slicing that the slice is part of, which is what was probably meant. So there's a warning.
+   * A slicing that only restates the slicing of the slicer isn't kept in the snapshot, so it isn't seen here
+   */
+  private void checkSliceSlicings(StructureDefinition derived) {
+    List<ElementDefinition> list = derived.getSnapshot().getElementList();
+    for (int i = 0; i < list.size(); i++) {
+      ElementDefinition slice = list.get(i);
+      if (slice.hasSliceName() && slice.hasSlicing() && slice.hasId()) {
+        int diffIndex = -1;
+        List<ElementDefinition> diff = derived.getDifferential().getElementList();
+        for (int j = 0; j < diff.size(); j++) {
+          if (slice.getId().equals(diff.get(j).getId()) && diff.get(j).hasSlicing()) {
+            diffIndex = j;
+          }
+        }
+        boolean resliced = false;
+        for (int j = i + 1; j < list.size() && list.get(j).getPath().startsWith(slice.getPath()); j++) {
+          if (list.get(j).getPath().equals(slice.getPath()) && list.get(j).hasSliceName() && list.get(j).getSliceName().startsWith(slice.getSliceName() + "/")) {
+            resliced = true;
+          }
+        }
+        ElementDefinition slicer = null;
+        for (int j = i - 1; j >= 0 && slicer == null; j--) {
+          if (list.get(j).getPath().equals(slice.getPath()) && !list.get(j).hasSliceName()) {
+            slicer = list.get(j);
+          }
+        }
+        if (diffIndex >= 0 && !resliced && slicer != null && slicer.hasSlicing()) {
+          addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, "StructureDefinition.differential.element[" + diffIndex + "]",
+              context.formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_RESLICES, slicer.getId(), summarizeSlicing(slicer.getSlicing()), slice.getId(), summarizeSlicing(slice.getSlicing()), slice.getSliceName()),
+              IssueSeverity.WARNING));
+        }
+      }
+    }
+  }
+
   private void checkGroupConstraints(StructureDefinition derived) {
     List<ElementDefinition> toRemove = new ArrayList<>();
 //    List<ElementDefinition> processed = new ArrayList<>();
@@ -1479,7 +1475,7 @@ public class ProfileUtilities {
       for (ElementDefinition ed : children) {
         String name = tail(ed.getPath());
         if (names.contains(name)) {
-          throw new Error("huh?");
+          throw new DefinitionException("Error: the element "+element.getPath()+" in "+derived.getUrl()+" has more than one child named "+name);
         } else {
           names.add(name);
         }
@@ -1488,7 +1484,7 @@ public class ProfileUtilities {
             if (mandated == null) {
               mandated = name;
             } else {
-              throw new Error("Error: there are two mandatory elements in "+derived.getUrl()+" when there can only be one: "+mandated+" and "+name);
+              throw new DefinitionException("Error: there are two mandatory elements in "+derived.getUrl()+" when there can only be one: "+mandated+" and "+name);
             }
           }
         }
@@ -1560,6 +1556,10 @@ public class ProfileUtilities {
     }
   }
 
+  // the most steps a path in a differential can have. Real paths have a handful (the deepest in the core
+  // specification and the published implementation guides are nowhere near 20)
+  private static final int MAX_DIFFERENTIAL_PATH_DEPTH = 100;
+
   private void checkDifferential(List<ElementDefinition> elements, String type, String url) {
     boolean first = true;
     String t = urlTail(type);
@@ -1580,6 +1580,11 @@ public class ProfileUtilities {
         // Element names SHOULD not contain non-ASCII characters
         // Element names SHALL NOT exceed 64 characters in length
         String[] pl = p.split("\\.");
+        if (pl.length > MAX_DIFFERENTIAL_PATH_DEPTH) {
+          // not a rule of FHIR, but the snapshot generator works through a path by recursion (a level for each step through a
+          // content reference or a type), and a path with thousands of steps ends in a StackOverflowError
+          throw new FHIRException(context.formatMessage(I18nConstants.ILLEGAL_PATH__IN_DIFFERENTIAL_IN__TOO_DEEP, p.substring(0, Math.min(p.length(), 200))+"...", url, MAX_DIFFERENTIAL_PATH_DEPTH));
+        }
         for (String pp : pl) {
           if (pp.length() < 1) {
             throw new FHIRException(context.formatMessage(I18nConstants.ILLEGAL_PATH__IN_DIFFERENTIAL_IN__NAME_PORTION_MISING_, p, url));
@@ -1605,6 +1610,7 @@ public class ProfileUtilities {
           }
         }
       }
+      first = false; // only the first element can be the root
     }    
   }
 
@@ -1760,7 +1766,7 @@ public class ProfileUtilities {
       List<ElementDefinition> diffMatches, ElementDefinition outcome, String webUrl, StructureDefinition srcSD) {
     if (outcome.getTypeList().size() == 0) {
       if (outcome.hasContentReference()) { 
-        throw new Error(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_CONTENT_REFERENCE_IN_THIS_CONTEXT, outcome.getContentReference(), outcome.getId(), outcome.getPath()));
+        throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_CONTENT_REFERENCE_IN_THIS_CONTEXT, outcome.getContentReference(), outcome.getId(), outcome.getPath()));
       } else {
         throw new DefinitionException(context.formatMessage(I18nConstants._HAS_NO_CHILDREN__AND_NO_TYPES_IN_PROFILE_, diffMatches.get(0).getPath(), differential.getElementList().get(diffCursor).getPath(), profileName));
       }
@@ -1789,7 +1795,8 @@ public class ProfileUtilities {
 
   protected boolean isMatchingType(StructureDefinition sd, List<TypeRefComponent> types, String inner) {
     StructureDefinition tsd = sd;
-    while (tsd != null) {
+    Set<String> visited = new HashSet<String>(); // the bases can form a circle
+    while (tsd != null && visited.add(tsd.getVersionedUrl())) {
       for (TypeRefComponent tr : types) {
         if (tsd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition") && tsd.getType().equals(tr.getCode())) {
           return true;
@@ -2202,7 +2209,7 @@ public class ProfileUtilities {
     if (!res.hasRequirements() && usage.hasRequirements())
       res.setRequirements(usage.getRequirements());
     for (StringType c : usage.getAliasList())
-      if (!res.hasAlias(c.getValue()))
+      if (!listHasValue(res.getAliasList(), c.getValue()))
         res.addAlias(c.getValue());
     if (!res.hasMin() && usage.hasMin())
       res.setMin(usage.getMin());
@@ -2392,6 +2399,13 @@ public class ProfileUtilities {
       }
       if (sd == null) {
           log.debug("Failed to find referenced profile: " + type.getProfileList());
+      }
+      if (sd != null && sd.isGeneratingSnapshot()) {
+        // the elements of this profile are wanted (the differential goes below an element of this type), and its
+        // snapshot is still being generated - which can only be because it, or something it uses, wants the elements
+        // of the profile that is being generated here. Neither can be finished first. (A profile that only names the
+        // other as a type, and says nothing below it, needs no more than its root, and doesn't get here)
+        throw new DefinitionException(context.formatMessage(I18nConstants.SNAPSHOT_CIRCULAR_TYPE_PROFILES, src == null ? "?" : src.getVersionedUrl(), sd.getVersionedUrl()));
       }
         
     }
@@ -2792,9 +2806,28 @@ public class ProfileUtilities {
   }
 
 
+  /** whether the profile is marked as an obligation profile: by the flag as it is published, or by one of the two URLs it had before */
+  public static boolean isObligationProfile(StructureDefinition sd) {
+    return sd != null && ExtensionUtilities.readBoolExtension(sd, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD);
+  }
+
+  private boolean isWeakerBinding(BindingStrength derived, BindingStrength base) {
+    return bindingRank(derived) < bindingRank(base);
+  }
+
+  private int bindingRank(BindingStrength strength) {
+    switch (strength) {
+    case REQUIRED: return 4;
+    case EXTENSIBLE: return 3;
+    case PREFERRED: return 2;
+    case EXAMPLE: return 1;
+    default: return 0;
+    }
+  }
+
   protected boolean ruleMatches(SlicingRules diff, SlicingRules base) {
     return (diff == null) || (base == null) || (diff == base) || (base == SlicingRules.OPEN) ||
-        ((diff == SlicingRules.OPENATEND && base == SlicingRules.CLOSED));
+        ((diff == SlicingRules.CLOSED && base == SlicingRules.OPENATEND)); // (can be closed, but not opened)
   }
 
   protected boolean isSlicedToOneOnly(ElementDefinition e) {
@@ -2925,7 +2958,11 @@ public class ProfileUtilities {
   }
 
 
-  public void updateFromObligationProfiles(ElementDefinition base) {
+  /**
+   * @param obligationProfiles the obligation profiles that the profile whose snapshot is being generated inherits
+   *   from (see generateSnapshot)
+   */
+  public void updateFromObligationProfiles(ElementDefinition base, List<StructureDefinition> obligationProfiles) {
     List<ElementDefinition> obligationProfileElements = new ArrayList<>();
     for (StructureDefinition sd : obligationProfiles) {
       ElementDefinition ed = sd.getSnapshot().getElementById(base.getId());
@@ -3038,7 +3075,38 @@ public class ProfileUtilities {
       // e.g. a uri and a canonical with the same value
       return Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue());
     }
-    return v1.equalsDeep(v2);
+    return sameValueDeep(v1, v2);
+  }
+
+  /**
+   * true if the two values have the same content: the same type, the same primitive values as they are written 
+   * (so 2020 and 2020-01-01 are different, which they aren't for equalsDeep), and the same children in the same order 
+   */
+  private boolean sameValueDeep(Base v1, Base v2) {
+    if (!v1.fhirType().equals(v2.fhirType())) {
+      return false;
+    }
+    if (v1.isPrimitive() && !Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue())) {
+      return false;
+    }
+    List<org.hl7.fhir.model.Property> c1 = v1.getChildren();
+    List<org.hl7.fhir.model.Property> c2 = v2.getChildren();
+    if (c1.size() != c2.size()) {
+      return false;
+    }
+    for (int i = 0; i < c1.size(); i++) {
+      List<Base> l1 = c1.get(i).getValues();
+      List<Base> l2 = c2.get(i).getValues();
+      if (l1.size() != l2.size()) {
+        return false;
+      }
+      for (int j = 0; j < l1.size(); j++) {
+        if (!sameValueDeep(l1.get(j), l2.get(j))) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /**
@@ -3065,7 +3133,8 @@ public class ProfileUtilities {
         for (Base pv : pp.getValues()) {
           boolean found = false;
           for (Base vv : vp.getValues()) {
-            if (meetsPattern(vv, pv)) {
+            // the type matters for a choice: valueCode 'a' doesn't meet a pattern of valueString 'a'
+            if (pv.fhirType().equals(vv.fhirType()) && meetsPattern(vv, pv)) {
               found = true;
               break;
             }
@@ -3079,7 +3148,7 @@ public class ProfileUtilities {
     return true;
   }
 
-  protected void updateFromDefinition(ElementDefinition dest, ElementDefinition source, String pn, boolean trimDifferential, String purl, StructureDefinition srcSD, StructureDefinition derivedSrc, String path, MappingAssistant mappings, boolean fromSlicer) throws DefinitionException, FHIRException {
+  protected void updateFromDefinition(ElementDefinition dest, ElementDefinition source, String pn, boolean trimDifferential, String purl, StructureDefinition srcSD, StructureDefinition derivedSrc, String path, MappingAssistant mappings, boolean fromSlicer, List<StructureDefinition> obligationProfiles) throws DefinitionException, FHIRException {
     source.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, dest);
     // we start with a clone of the base profile ('dest') and we copy from the profile ('source')
     // over the top for anything the source has
@@ -3169,7 +3238,10 @@ public class ProfileUtilities {
       base.getAliasList().clear();
       base.getAliasList().addAll(e.getAliasList());
       base.getMappingList().clear();
-      base.getMappingList().addAll(e.getMappingList());
+      // copies: the mappings are merged with others later (MappingAssistant), and these belong to the other profile
+      for (ElementDefinitionMappingComponent mm : e.getMappingList()) {
+        base.getMappingList().add(mm.copy(Base.COPY_DATA));
+      }
     } else if (source.getTypeList().size() == 1 && source.getTypeFirstRep().hasProfile() && !source.getTypeFirstRep().getProfileList().get(0).hasExtension(ExtensionDefinitions.EXT_PROFILE_ELEMENT)) {
       // todo: should we change down the profile_element if there's one?
       String type = source.getTypeFirstRep().getWorkingCode();
@@ -3245,7 +3317,7 @@ public class ProfileUtilities {
       if (derived.hasAlias()) {
         if (!Base.compareDeep(derived.getAliasList(), base.getAliasList(), false))
           for (StringType s : derived.getAliasList()) {
-            if (!base.hasAlias(s.getValue()))
+            if (!listHasValue(base.getAliasList(), s.getValue()))
               base.getAliasList().add(s.copy(Base.COPY_DATA));
           }
         else if (trimDifferential)
@@ -3257,7 +3329,8 @@ public class ProfileUtilities {
 
       if (derived.hasMinElement()) {
         if (!Base.compareDeep(derived.getMinElement(), base.getMinElement(), false)) {
-          if (derived.getMin() < base.getMin() && !derived.hasSliceName()) // in a slice, minimum cardinality rules do not apply
+          // (a new slice can have a lower minimum than the element it is a slice of. A slice that the base defines can't go below its own minimum)
+          if (derived.getMin() < base.getMin() && (!derived.hasSliceName() || base.hasUserData(UserDataNames.SNAPSHOT_INHERITED_INLINE_EXTENSION))) // (the flag is set while a slice that the base defines is being constrained)
             addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, pn+"."+source.getPath(), "Element "+base.getPath()+": derived min ("+Integer.toString(derived.getMin())+") cannot be less than the base min ("+Integer.toString(base.getMin())+") in "+srcSD.getVersionedUrl(), IssueSeverity.ERROR));
           base.setMinElement(derived.getMinElement().copy(Base.COPY_DATA));
         } else if (trimDifferential)
@@ -3409,7 +3482,7 @@ public class ProfileUtilities {
       if (derived.hasValueAlternatives()) {
         if (!Base.compareDeep(derived.getValueAlternativesList(), base.getValueAlternativesList(), false))
           for (CanonicalType s : derived.getValueAlternativesList()) {
-            if (!base.hasValueAlternatives(s.getValue()))
+            if (!listHasValue(base.getValueAlternativesList(), s.getValue()))
               base.getValueAlternativesList().add(s.copy(Base.COPY_DATA));
           }
         else if (trimDifferential)
@@ -3470,7 +3543,13 @@ public class ProfileUtilities {
         }
         
         if (!base.hasBinding() || !Base.compareDeep(derived.getBinding(), base.getBinding(), false)) {
-          if (base.hasBinding() && base.getBinding().getStrength() == BindingStrength.REQUIRED && derived.getBinding().getStrength() != BindingStrength.REQUIRED)
+          // a binding can be made stronger, not weaker (required > extensible > preferred > example). A binding that
+          // states no strength changes nothing about it: the element gets the strength of the base (which is all there
+          // is, if the binding is only here because an obligation profile has one for the element)
+          // (an obligation profile states a binding only to add additional bindings, and the strength it has to give is
+          // not a statement about the element: for one of those, only a change from required is refused, as before)
+          if (base.hasBinding() && base.getBinding().hasStrength() && derived.getBinding().hasStrength() && isWeakerBinding(derived.getBinding().getStrength(), base.getBinding().getStrength())
+              && (base.getBinding().getStrength() == BindingStrength.REQUIRED || !isObligationProfile(derivedSrc)))
             addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, pn+"."+derived.getPath(), "illegal attempt to change the binding on "+derived.getPath()+" from "+describeStrength(base.getBinding())+" to "+describeStrength(derived.getBinding()), IssueSeverity.ERROR));
 //            throw new DefinitionException("StructureDefinition "+pn+" at "+derived.getPath()+": illegal attempt to change a binding from "+base.getBinding().getStrength().toCode()+" to "+derived.getBinding().getStrength().toCode());
           else if (base.hasBinding() && derived.hasBinding() && base.getBinding().getStrength() == BindingStrength.REQUIRED && base.getBinding().hasValueSet() && derived.getBinding().hasValueSet()) {
@@ -3555,7 +3634,7 @@ public class ProfileUtilities {
       if (derived.hasIsSummaryElement()) {
         if (!Base.compareDeep(derived.getIsSummaryElement(), base.getIsSummaryElement(), false)) {
           if (base.hasIsSummary() && !context.getFHIRVersion().equals("1.4.0")) // work around a known issue with some 1.4.0 cosntraints
-            throw new Error(context.formatMessage(I18nConstants.ERROR_IN_PROFILE__AT__BASE_ISSUMMARY___DERIVED_ISSUMMARY__, purl, derived.getPath(), base.getIsSummaryElement().asStringValue(), derived.getIsSummaryElement().asStringValue()));
+            throw new DefinitionException(context.formatMessage(I18nConstants.ERROR_IN_PROFILE__AT__BASE_ISSUMMARY___DERIVED_ISSUMMARY__, purl, derived.getPath(), base.getIsSummaryElement().asStringValue(), derived.getIsSummaryElement().asStringValue()));
           base.setIsSummaryElement(derived.getIsSummaryElement().copy(Base.COPY_DATA));
         } else if (trimDifferential)
           derived.setIsSummaryElement(null);
@@ -3616,7 +3695,7 @@ public class ProfileUtilities {
           } else {
             // same key: it has to be the same constraint
             for (ElementDefinitionConstraintComponent bc : base.getConstraintList()) {
-              if (s.getKey().equals(bc.getKey()) && s.hasExpression() && bc.hasExpression() && !s.getExpression().trim().equals(bc.getExpression().trim())) {
+              if (s.getKey().equals(bc.getKey()) && s.getExpression() != null && bc.getExpression() != null && !s.getExpression().trim().equals(bc.getExpression().trim())) {
                 addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, pn+"."+derived.getPath(), context.formatMessage(I18nConstants.SNAPSHOT_CONSTRAINT_KEY_CONFLICT, s.getKey(), derived.getPath(), s.getExpression(), bc.getExpression()), IssueSeverity.ERROR));
               }
             }
@@ -3624,7 +3703,7 @@ public class ProfileUtilities {
       	}
       }
       for (IdType id : derived.getConditionList()) {
-        if (!base.hasCondition(id)) {
+        if (!listHasValue(base.getConditionList(), id.primitiveValue())) {
           base.getConditionList().add(id);
         }
       }
@@ -3947,6 +4026,15 @@ public class ProfileUtilities {
 
 
   private boolean sdConformsToTargets(String path, String dPath, String url, VersionResolutionRules rules, TypeRefComponent td) {
+    return sdConformsToTargets(path, dPath, url, rules, td, new HashSet<String>());
+  }
+
+  // visited: the profiles looked at already. A profile that is its own base, or imposes itself (directly, or by way of
+  // others), would be followed without end
+  private boolean sdConformsToTargets(String path, String dPath, String url, VersionResolutionRules rules, TypeRefComponent td, Set<String> visited) {
+    if (!visited.add(url)) {
+      return false;
+    }
     if (td.hasTargetProfile(url)) {
       return true;
     }
@@ -3958,11 +4046,11 @@ public class ProfileUtilities {
       addMessage(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, path, "Cannot check whether the target profile " + url + " on "+dPath+" is valid constraint on the base because it is not known", IssueSeverity.WARNING));
       return true;
     } else {
-      if (sd.hasBaseDefinition() && sdConformsToTargets(path, dPath, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()), td)) {
+      if (sd.hasBaseDefinition() && sdConformsToTargets(path, dPath, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()), td, visited)) {
         return true;
       }
       for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_SD_IMPOSE_PROFILE)) {
-        if (sdConformsToTargets(path, dPath, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValueCanonicalType()), td)) {
+        if (sdConformsToTargets(path, dPath, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValueCanonicalType()), td, visited)) {
           return true;
         }
       }
@@ -4264,7 +4352,7 @@ public class ProfileUtilities {
       return sd.getTypeName();
     if (Utilities.existsInList(value, "SimpleQuantity", "MoneyQuantity"))
       return "Quantity";
-    throw new Error(context.formatMessage(I18nConstants.INTERNAL_ERROR___TYPE_NOT_KNOWN_, value));
+    throw new DefinitionException(context.formatMessage(I18nConstants.INTERNAL_ERROR___TYPE_NOT_KNOWN_, value));
   }
 
 
@@ -4436,7 +4524,7 @@ public class ProfileUtilities {
           i = 0;
           lc++;
           if (lc > MAX_RECURSION_LIMIT)
-            throw new Error("Internal recursion detection: find() loop path recursion > "+MAX_RECURSION_LIMIT+" - check paths are valid (for path "+path+"/"+op+")");
+            throw new DefinitionException("Internal recursion detection: find() loop path recursion > "+MAX_RECURSION_LIMIT+" - check paths are valid (for path "+path+"/"+op+")");
         }
       }
       if (mandatory) {
@@ -4620,12 +4708,12 @@ public class ProfileUtilities {
         p = Utilities.uncapitalize(p);
       StructureDefinition sd = findProfile(new UriType(sdNs(p)), cmp.src);
       if (sd == null)
-        throw new Error(context.formatMessage(I18nConstants.UNABLE_TO_FIND_PROFILE__AT_, p, ed.getId()));
+        throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_FIND_PROFILE__AT_, p, ed.getId()));
       ccmp = new ElementDefinitionComparer(false, sd, sd.getSnapshot().getElementList(), p, child.getSelf().getPath().length(), cmp.name, sd.present());
     } else if (child.getSelf().hasType() && child.getSelf().getTypeList().get(0).getWorkingCode().equals("Reference")) {
       for (TypeRefComponent t: child.getSelf().getTypeList()) {
         if (!t.getWorkingCode().equals("Reference")) {
-          throw new Error(context.formatMessage(I18nConstants.CANT_HAVE_CHILDREN_ON_AN_ELEMENT_WITH_A_POLYMORPHIC_TYPE__YOU_MUST_SLICE_AND_CONSTRAIN_THE_TYPES_FIRST_SORTELEMENTS_, ed.getPath(), typeCode(ed.getTypeList())));
+          throw new DefinitionException(context.formatMessage(I18nConstants.CANT_HAVE_CHILDREN_ON_AN_ELEMENT_WITH_A_POLYMORPHIC_TYPE__YOU_MUST_SLICE_AND_CONSTRAIN_THE_TYPES_FIRST_SORTELEMENTS_, ed.getPath(), typeCode(ed.getTypeList())));
         }
       }
       StructureDefinition profile = findProfile(new UriType(sdNs(ed.getTypeList().get(0).getWorkingCode())), cmp.src);
@@ -4633,7 +4721,7 @@ public class ProfileUtilities {
     } else if (!child.getSelf().hasType() && ed.getTypeList().get(0).getWorkingCode().equals("Reference")) {
       for (TypeRefComponent t: ed.getTypeList()) {
         if (!t.getWorkingCode().equals("Reference")) {
-          throw new Error(context.formatMessage(I18nConstants.NOT_HANDLED_YET_SORTELEMENTS_, ed.getPath(), typeCode(ed.getTypeList())));
+          throw new DefinitionException(context.formatMessage(I18nConstants.NOT_HANDLED_YET_SORTELEMENTS_, ed.getPath(), typeCode(ed.getTypeList())));
         }
       }
       StructureDefinition profile = findProfile(new UriType(sdNs(ed.getTypeList().get(0).getWorkingCode())), cmp.src);
@@ -4797,7 +4885,7 @@ public class ProfileUtilities {
       if (xver.status(u) == XVerExtensionManager.XVerExtensionStatus.Valid) {
         sd = xver.getDefinition(u);
         if (sd != null && !sd.hasSnapshot()) {
-          new ContextUtilities(getContext()).generateSnapshot(sd);
+          SnapshotGenerator.generate(getContext(), sd);
         }
       }
     }
@@ -5305,18 +5393,27 @@ public class ProfileUtilities {
 
   public static ElementDefinitionSlicingDiscriminatorComponent interpretR2Discriminator(String discriminator, boolean isExists) {
     if (discriminator.endsWith("@pattern"))
-      return makeDiscriminator(DiscriminatorType.PATTERN, discriminator.length() == 8 ? "" : discriminator.substring(0,discriminator.length()-9)); 
+      return makeDiscriminator(DiscriminatorType.PATTERN, r2DiscriminatorPath(discriminator, 8)); 
     if (discriminator.endsWith("@profile"))
-      return makeDiscriminator(DiscriminatorType.PROFILE, discriminator.length() == 8 ? "" : discriminator.substring(0,discriminator.length()-9)); 
+      return makeDiscriminator(DiscriminatorType.PROFILE, r2DiscriminatorPath(discriminator, 8)); 
     if (discriminator.endsWith("@type")) 
-      return makeDiscriminator(DiscriminatorType.TYPE, discriminator.length() == 5 ? "" : discriminator.substring(0,discriminator.length()-6));
+      return makeDiscriminator(DiscriminatorType.TYPE, r2DiscriminatorPath(discriminator, 5));
     if (discriminator.endsWith("@exists"))
-      return makeDiscriminator(DiscriminatorType.EXISTS, discriminator.length() == 7 ? "" : discriminator.substring(0,discriminator.length()-8)); 
+      return makeDiscriminator(DiscriminatorType.EXISTS, r2DiscriminatorPath(discriminator, 7)); 
     if (isExists)
       return makeDiscriminator(DiscriminatorType.EXISTS, discriminator); 
     return new ElementDefinitionSlicingDiscriminatorComponent().setType(DiscriminatorType.VALUE).setPath(discriminator);
   }
 
+
+  // the path before the @suffix, without the / or . that may separate them (path/@profile, path.@profile, path@profile)
+  private static String r2DiscriminatorPath(String discriminator, int suffixLength) {
+    String path = discriminator.substring(0, discriminator.length() - suffixLength);
+    if (path.endsWith("/") || path.endsWith(".")) {
+      path = path.substring(0, path.length() - 1);
+    }
+    return path;
+  }
 
   private static ElementDefinitionSlicingDiscriminatorComponent makeDiscriminator(DiscriminatorType dType, String str) {
     return new ElementDefinitionSlicingDiscriminatorComponent().setType(dType).setPath(Utilities.noString(str)? "$this" : str);
@@ -5639,23 +5736,6 @@ public class ProfileUtilities {
       this.messages = messages;
       wantThrowExceptions = false;
     }
-  }
-
-  private Map<String, List<Property>> propertyCache = new HashMap<>();
-
-  // The XML parser has to try the properties of an element longest name first, so that
-  // e.g. requestOrganizationReference is considered before request[x]. That order depends
-  // only on the list, not on the node being matched, but it was re-sorted for every child
-  // element parsed. The lists here are the ones propertyCache hands out (by identity), so
-  // this holds nothing alive that propertyCache does not already hold.
-  private Map<List<Property>, List<Property>> sortedPropertyCache = new IdentityHashMap<>();
-
-  public Map<String, List<Property>> getCachedPropertyList() {
-    return propertyCache;
-  }
-
-  public Map<List<Property>, List<Property>> getCachedSortedPropertyList() {
-    return sortedPropertyCache;
   }
 
   public void checkExtensions(ElementDefinition outcome) {

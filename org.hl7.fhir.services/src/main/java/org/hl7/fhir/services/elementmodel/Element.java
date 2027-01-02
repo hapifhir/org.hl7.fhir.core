@@ -13,9 +13,8 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.utilities.ElementDecoration.DecorationType;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.NamedItemList.NamedItem;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
@@ -66,41 +65,24 @@ import java.util.*;
  * model is made safe to share between threads, is not an applicable concept here: freeze() and freezeUserData() 
  * throw an UnsupportedOperationException, and isFrozen() is always false.</p>
  * 
- * <p>Don't take it that a tree nobody is changing can be read by more than one thread either: that hasn't been 
- * reviewed yet, and some of the methods that look like reads write (getChildList() and getComments() create the 
- * list when there isn't one). See the open issues in org.hl7.fhir.validation.BaseValidator.</p>
+ * <p>Used across threads, an element tree is read only: once more than one thread has it, nothing adds, removes or 
+ * changes an element in it. Two of the methods that look like reads do write - getChildList() and getComments() 
+ * create an empty list when there isn't one - but that's all they do: what a thread gets is an empty list either way, 
+ * and nothing is added to it while the tree is shared. (The one thing the validator records on the Elements it 
+ * validates is the validation information, which is thread safe: see org.hl7.fhir.model.Base.getValidationInfo().)</p>
+ * 
+ * <h2>Parents</h2>
+ * <p>An element knows its parent (getParent()): the element whose child list it is in, or null for the root of a tree. 
+ * The child list keeps that up to date as elements are added to it and removed from it, however that's done - by the 
+ * parsers, by the methods here that make children, or by adding to getChildList() directly - so there's nothing for 
+ * anyone who reads a tree to set up first. An element is in one tree: one that's added to a second child list belongs 
+ * to that one from then on.</p>
  * 
  * @author Grahame Grieve
  *
  */
 
 public class Element extends Base implements NamedItem {
-
-  public class SliceDefinition {
-
-    private StructureDefinition profile;
-    private ElementDefinition definition;
-    private ElementDefinition slice;
-
-    public SliceDefinition(StructureDefinition profile, ElementDefinition definition, ElementDefinition slice) {
-      this.profile = profile;
-      this.definition = definition;
-      this.slice = slice;
-    }
-
-    public StructureDefinition getProfile() {
-      return profile;
-    }
-
-    public ElementDefinition getDefinition() {
-      return definition;
-    }
-
-    public ElementDefinition getSlice() {
-      return slice;
-    }
-
-  }
 
   private static final HashSet<String> extensionList = new HashSet<>(Arrays.asList("extension", "modifierExtension"));
 
@@ -155,20 +137,15 @@ public class Element extends Base implements NamedItem {
   private int xhtmlOutputHash; // used to track if the tree has changed
 
 	private String explicitType; // for xsi:type attribute
-	private Element parentForValidator;
-	private boolean hasParentForValidator;
+	private Element parent; // the element whose child list this is in: kept by ChildList
 	private String path;
-	private List<ValidationMessage> messages;
 	private boolean prohibited;
 	private boolean required;
-  private int descendentCount;
-  private int instanceId;
   private boolean isNull;
   private Base source;
   private boolean ignorePropertyOrder;
   private FhirFormat format;
   private Object nativeObject;
-  private List<SliceDefinition> sliceDefinitions;
   private boolean elided;
   @Getter @Setter private String resourceDefinition;
   
@@ -191,7 +168,7 @@ public class Element extends Base implements NamedItem {
 		this.name = name;
 		this.property = property;
 		if (property.isResource()) {
-		  children = new NamedItemList<>();
+		  children = new ChildList(this);
 		}
 	}
 
@@ -252,7 +229,7 @@ public class Element extends Base implements NamedItem {
 
 	public NamedItemList<Element> getChildList() {
 		if (children == null)
-			children = new NamedItemList<Element>();
+			children = new ChildList(this);
 		return children;
 	}
 
@@ -296,7 +273,7 @@ public class Element extends Base implements NamedItem {
 	}
 
 	public List<Element> getChildrenByName(String name) {
-		return children.getByName(name);
+		return children == null ? new ArrayList<>() : children.getByName(name);
 	}
 
 	public void numberChildren() {
@@ -357,7 +334,7 @@ public class Element extends Base implements NamedItem {
 
   public void setChildValue(String name, String value) {
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     for (Element child : children) {
       if (name.equals(child.getName())) {
         if (!child.isPrimitive())
@@ -379,7 +356,7 @@ public class Element extends Base implements NamedItem {
 
   public void setChildValue(String name, Base value) {
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     for (Element child : children) {
       if (nameMatches(child.getName(), name)) {
         if (!child.isPrimitive())
@@ -565,7 +542,7 @@ public class Element extends Base implements NamedItem {
     }
     
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     Element childForValue = null;
     
     // look through existing children
@@ -577,6 +554,9 @@ public class Element extends Base implements NamedItem {
           if (propertyForValue.getName().endsWith("[x]") && !child.fhirType().equals(value.fhirType())) {
             childForValue.type = value.fhirType();
             childForValue.value = null;
+            if (childForValue.children != null) {
+              childForValue.children.clear(); // not just dropped: the children are let go, so they don't still say this is their parent
+            }
             childForValue.children = null;
             childForValue.xhtml = null;
             childForValue.xhtmlSource = null;
@@ -647,10 +627,14 @@ public class Element extends Base implements NamedItem {
       }
       if (ve.children != null) {
         if (childForValue.children == null)
-          childForValue.children = new NamedItemList<Element>();
+          childForValue.children = new ChildList(childForValue);
         else 
           childForValue.children.clear();
-        childForValue.children.addAll(ve.children);
+        // copies: the value still has its children, and an element is only ever the child of one element (they'd
+        // say that this was their parent while still being listed by the value)
+        for (Element child : ve.children) {
+          childForValue.children.add(child.copy(Base.COPY_DATA));
+        }
       } else if (childForValue.children != null) {
         childForValue.children.clear();
       }
@@ -663,7 +647,7 @@ public class Element extends Base implements NamedItem {
   }
 
   private boolean isDataType(Base v) {
-    return v instanceof DataType && property.getContextUtils().getTypeNames().contains(v.fhirType());
+    return v instanceof DataType && StructureDefinitionUtilities.getTypeNames(property.getContext()).contains(v.fhirType());
   }
 
   @Override
@@ -677,7 +661,7 @@ public class Element extends Base implements NamedItem {
 
   public Element makeElement(String name) throws FHIRException {
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     
     // look through existing children
     for (Element child : children) {
@@ -718,7 +702,7 @@ public class Element extends Base implements NamedItem {
 
   public Element forceElement(String name) throws FHIRException {
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     
     // look through existing children
     for (Element child : children) {
@@ -829,31 +813,6 @@ public class Element extends Base implements NamedItem {
     return this;
   }
 
-	public void clearDecorations() {
-	  clearUserData(UserDataNames.rendering_xml_decorations);
-	  for (Element e : children) {
-	    e.clearDecorations();	  
-	  }
-	}
-	
-	public void markValidation(StructureDefinition profile, ElementDefinition definition) {
-	  @SuppressWarnings("unchecked")
-    List<ElementDecoration> decorations = (List<ElementDecoration>) getUserData(UserDataNames.rendering_xml_decorations);
-	  if (decorations == null) {
-	    decorations = new ArrayList<>();
-	    setUserData(UserDataNames.rendering_xml_decorations, decorations);
-	  }
-	  decorations.add(new ElementDecoration(DecorationType.TYPE, profile.getWebPath(), definition.getPath()));
-	  if (definition.getId() != null && tail(definition.getId()).contains(":")) {
-    String[] details = tail(definition.getId()).split(":");
-	    decorations.add(new ElementDecoration(DecorationType.SLICE, null, details[1]));
-	  }
-	}
-	
-  private String tail(String id) {
-    return id.contains(".") ? id.substring(id.lastIndexOf(".")+1) : id;
-  }
-
   public Element getNamedChild(String name) {
     return getNamedChild(name, true);
   }
@@ -880,8 +839,10 @@ public class Element extends Base implements NamedItem {
         if (child.getName().equals(name) || (child.getName().length() >  child.fhirType().length() && child.getName().substring(0, child.getName().length() - child.fhirType().length()).equals(name) && child.getProperty().getDefinition().isChoice())) {
           if (result == null)
             result = child;
-          else
+          else if (exception)
             throw new Error("Attempt to read a single element when there is more than one present ("+name+")");
+          else
+            return result; // more than one, and the caller asked not to be told: the first, as above for more than 20 children
         }
       }
     }
@@ -1450,27 +1411,127 @@ public class Element extends Base implements NamedItem {
   }
 
   /**
-   * this is set by the instance validator. There's no reason to maintain this when working with an element tree, and so it should be ignored outside the validator
+   * @return the element this one is a child of, or null if it's the root of its tree (or isn't in one). Kept up to
+   *   date as the tree is built and changed: see the class documentation
    */
-  public Element getParentForValidator() {
-    if (!hasParentForValidator) {
-      throw new Error("Parent not set");
-    }
-    return parentForValidator;
+  public Element getParent() {
+    return parent;
   }
 
-  public void setParentForValidator(Element parentForValidator) {
-    this.parentForValidator = parentForValidator;
-    this.hasParentForValidator = true;
-  }
-  
-  public boolean hasParentForValidator() {
-    return hasParentForValidator;
+  /**
+   * The children of an element: a NamedItemList that keeps each child's parent. Whatever is added becomes a child of
+   * the owner. Whatever is removed has no parent, unless it has been added to another element's list since (moving the
+   * children of one element to another is done by adding them to the second, and then the first lets them go)
+   */
+  private static class ChildList extends NamedItemList<Element> {
+    private final Element owner;
+
+    private ChildList(Element owner) {
+      this.owner = owner;
+    }
+
+    private void attach(Element e) {
+      if (e != null) {
+        e.parent = owner;
+      }
+    }
+
+    private void detach(Object o) {
+      if (o instanceof Element && ((Element) o).parent == owner) {
+        ((Element) o).parent = null;
+      }
+    }
+
+    /** after something was taken out of the list by other means: whatever was in it before and isn't now is let go */
+    private void detachMissing(List<Element> before) {
+      if (before.size() != size()) {
+        Set<Element> now = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Element e : this) {
+          now.add(e);
+        }
+        for (Element e : before) {
+          if (!now.contains(e)) {
+            detach(e);
+          }
+        }
+      }
+    }
+
+    private List<Element> snapshot() {
+      List<Element> res = new ArrayList<>(size());
+      for (Element e : this) {
+        res.add(e);
+      }
+      return res;
+    }
+
+    @Override
+    public boolean add(Element e) {
+      attach(e);
+      return super.add(e);
+    }
+
+    @Override
+    public void add(int index, Element e) {
+      attach(e);
+      super.add(index, e);
+    }
+
+    @Override
+    public boolean addAll(Collection<? extends Element> c) {
+      for (Element e : c) {
+        attach(e);
+      }
+      return super.addAll(c);
+    }
+
+    @Override
+    public boolean remove(Object o) {
+      boolean res = super.remove(o);
+      if (res && !contains(o)) {
+        detach(o);
+      }
+      return res;
+    }
+
+    @Override
+    public boolean removeAll(Collection<?> c) {
+      List<Element> before = snapshot();
+      boolean res = super.removeAll(c);
+      detachMissing(before);
+      return res;
+    }
+
+    @Override
+    public boolean retainAll(Collection<?> c) {
+      List<Element> before = snapshot();
+      boolean res = super.retainAll(c);
+      detachMissing(before);
+      return res;
+    }
+
+    @Override
+    public boolean removeIf(java.util.function.Predicate<? super Element> filter) {
+      List<Element> before = snapshot();
+      boolean res = super.removeIf(filter); // through the iterator, which doesn't come back here
+      detachMissing(before);
+      return res;
+    }
+
+    @Override
+    public void clear() {
+      for (Element e : this) {
+        detach(e);
+      }
+      super.clear();
+    }
   }
 
   public void clear() {
     comments = null;
-    children.clear();
+    if (children != null) {
+      children.clear();
+    }
     property = null;
     elementProperty = null;
     xhtml = null;
@@ -1488,29 +1549,14 @@ public class Element extends Base implements NamedItem {
     this.path = path;
   }  
   
-  public void addMessage(ValidationMessage vm) {
-    if (messages == null) {
-      messages = new ArrayList<>();
-    }
-    messages.add(vm);
-  }
-
-  public boolean hasMessages() {
-    return messages != null && !messages.isEmpty();
-  }
-
-  public List<ValidationMessage> getMessages() {
-    return messages;
-  }
-
   public void removeChild(String name) {
-    if (children.removeIf(n -> name.equals(n.getName()))) {
+    if (children != null && children.removeIf(n -> name.equals(n.getName()))) {
       children.clearMap();
     }
   }
 
   public void removeChild(Element child) {
-    if (children.removeIf(n -> n == child)) {
+    if (children != null && children.removeIf(n -> n == child)) {
       children.clearMap();
     }
   }
@@ -1531,36 +1577,20 @@ public class Element extends Base implements NamedItem {
     this.required = required;
   }
 
-  public int getDescendentCount() {
-    return descendentCount;
-  }
-
-  public void setDescendentCount(int descendentCount) {
-    this.descendentCount = descendentCount;
-  }
-
+  /**
+   * @return how many elements there are under this one, at any depth. Counted each time, and nothing is kept: it's a
+   *   read, so it can be asked of a tree that other threads have, and it's right for the tree as it is now
+   */
   public int countDescendents() {
-    if (descendentCount > 0) {
-      return descendentCount;
-    } else if (children != null) {
-      descendentCount = children.size();
+    int count = 0;
+    if (children != null) {
+      count = children.size();
       for (Element e : children) {
-        descendentCount = descendentCount + e.countDescendents();
+        count = count + e.countDescendents();
       }
-    } else {
-      descendentCount = 0;
     }
-    return descendentCount;
+    return count;
   }
-
-  public int getInstanceId() {
-    return instanceId;
-  }
-
-  public void setInstanceId(int instanceId) {
-    this.instanceId = instanceId;
-  }
-
 
   @Override
   public boolean hasValidationInfo() {
@@ -1618,33 +1648,6 @@ public class Element extends Base implements NamedItem {
     
   }
 
-  private String msgCounts() {
-    int e = 0;
-    int w = 0;
-    int h = 0;
-    for (ValidationMessage msg : messages) {
-      switch (msg.getLevel()) {
-      case ERROR:
-        e++;
-        break;
-      case FATAL:
-        e++;
-        break;
-      case INFORMATION:
-        h++;
-        break;
-      case NULL:
-        break;
-      case WARNING:
-        w++;
-        break;
-      default:
-        break;      
-      }
-    }
-    return "e:"+e+",w:"+w+",h:"+h;
-  }
-
   public void populatePaths(String path) {
     if (path == null) {
       path = fhirType();
@@ -1672,7 +1675,7 @@ public class Element extends Base implements NamedItem {
 
   public Element addElement(String name) {
     if (children == null)
-      children = new NamedItemList<Element>();
+      children = new ChildList(this);
     int insertionPoint = 0;
 
     for (Property p : property.getChildProperties(this.name, type)) {
@@ -1693,7 +1696,7 @@ public class Element extends Base implements NamedItem {
         
         if (name.startsWith(base)) {
           String type = name.substring(base.length());
-          if (p.getContextUtils().isPrimitiveType(Utilities.uncapitalize(type))) {
+          if (p.getContext().isPrimitiveType(Utilities.uncapitalize(type))) {
             type = Utilities.uncapitalize(type);
           }
           if (p.canBeType(type)) {
@@ -1740,7 +1743,7 @@ public class Element extends Base implements NamedItem {
     }
     dest.value = value;
     if (children != null) {
-      dest.children = new NamedItemList<>();
+      dest.children = new ChildList(dest);
       for (Element child : children) {
         dest.children.add(child.copy(options));
       }
@@ -1753,13 +1756,10 @@ public class Element extends Base implements NamedItem {
     dest.xhtmlSource = xhtmlSource;
     dest.xhtmlOutputHash = xhtmlOutputHash;
     dest.explicitType = explicitType;
-    dest.hasParentForValidator = false;
+    // dest has no parent: a copy is the root of a tree of its own, until it's added to one
     dest.path = path;
-    dest.messages = null;
     dest.prohibited = prohibited;
     dest.required = required;
-    dest.descendentCount = descendentCount;
-    dest.instanceId = instanceId;
     dest.isNull = isNull;
     dest.source = source;
     dest.format = format;
@@ -1916,24 +1916,6 @@ public class Element extends Base implements NamedItem {
     }
   }
 
-  public void addSliceDefinition(StructureDefinition profile, ElementDefinition definition, ElementDefinition slice) {
-    if (sliceDefinitions == null) {
-      sliceDefinitions = new ArrayList<>();
-    }
-    sliceDefinitions.add(new SliceDefinition(profile, definition, slice));
-  }
-
-  public boolean hasSlice(StructureDefinition sd, String sliceName) {
-    if (sliceDefinitions != null) {
-      for (SliceDefinition def : sliceDefinitions) {
-        if (def.profile == sd && sliceName.equals(def.definition.getSliceName())) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
   public FhirPublication getFHIRPublicationVersion() {
     return FhirPublication.fromCode(property.getStructure().getVersion());
   }
@@ -1957,7 +1939,9 @@ public class Element extends Base implements NamedItem {
   }
 
   public void sortChildren(Comparator<Element> sorter) {
-    children.sort(sorter);
+    if (children != null) {
+      children.sort(sorter);
+    }
   }
 
   public String getStatedResourceId() {

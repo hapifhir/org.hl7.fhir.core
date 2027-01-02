@@ -37,6 +37,7 @@ public class ValidatorSettings extends ValidationOptions {
   private boolean forPublication; // @configuration
   private boolean debug; // @configuration
   private boolean warnOnDraftOrExperimental; // @configuration 
+  private boolean statusWarningsOncePerSession = true; // @configuration
   private BestPracticeWarningLevel bpWarnings = BestPracticeWarningLevel.Warning; // @configuration
   private List<UsageContext> usageContexts = new ArrayList<UsageContext>(); // @configuration
   /**
@@ -46,6 +47,13 @@ public class ValidatorSettings extends ValidationOptions {
   private Map<String, String> launchContexts = new HashMap<String, String>(); // @configuration
   /** see InstanceValidatorParameters.assumeValidRestReferences: this does not turn off checking that references resolve */
   private boolean assumeValidRestReferences;
+  /**
+   * The certificate files to check signatures against, by file name, and the folders to look in for more. Both are
+   * filled when the settings are set up, before any call uses them, and only read after that: a settings object can be
+   * shared by calls on different threads, and these are plain collections. The validator doesn't add to them. It
+   * looks for the certificate for each key id once in a session, and remembers what it found there (see
+   * ValidatorSession.getCertificatesByKid), so a change to these after a session has started using them may not be seen
+   */
   private Map<String, byte[]> certificates = new HashMap<>();
   private List<String> certificateFolders = new ArrayList<>();
   private String minVersion;
@@ -93,6 +101,11 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private boolean noExtensibleWarnings; // @configuration
   @Getter @Setter private boolean noTerminologyChecks; // @configuration
   @Getter @Setter private boolean securityChecks; // @configuration
+  /**
+   * When true, the content at a file: url in what's validated (Attachment.url) is not read from this machine's
+   * disk. For when what's validated comes from somewhere that must not learn about files here (a server on the network)
+   */
+  @Getter @Setter private boolean noLocalFileContent; // @configuration
   @Getter @Setter private QuestionnaireMode questionnaireMode; // @configuration
   @Getter @Setter private boolean logProgress; // @configuration
   @Getter @Setter private boolean testMode; // @configuration
@@ -183,6 +196,18 @@ public class ValidatorSettings extends ValidationOptions {
   }
   public void setWarnOnDraftOrExperimental(boolean warnOnDraftOrExperimental) {
     this.warnOnDraftOrExperimental = warnOnDraftOrExperimental;
+  }
+  /**
+   * Whether a dependency on a deprecated, withdrawn, retired, draft or experimental definition is reported once in
+   * the session (the default: whichever call finds it first says so, and no other call does), or once in every call
+   * that finds it. Once per call means that what's said about a resource doesn't depend on what was validated before
+   * it - or, when calls run on several threads at once, on which of them got there first
+   */
+  public boolean isStatusWarningsOncePerSession() {
+    return statusWarningsOncePerSession;
+  }
+  public void setStatusWarningsOncePerSession(boolean statusWarningsOncePerSession) {
+    this.statusWarningsOncePerSession = statusWarningsOncePerSession;
   }
   public BestPracticeWarningLevel getBpWarnings() {
     return bpWarnings;

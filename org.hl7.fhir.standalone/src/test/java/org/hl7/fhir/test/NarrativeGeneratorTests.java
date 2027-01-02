@@ -60,7 +60,7 @@ class NarrativeGeneratorTests {
   private void process(InputStream stream) throws FileNotFoundException, IOException, XmlPullParserException, EOperationOutcome, FHIRException {
     XmlParser p = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext());
     DomainResource r = (DomainResource) p.parse(stream);
-    new RendererFactory().factory(r, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), r));
+    new RendererFactory().factory(r, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), r));
     FileOutputStream s = ManagedFileAccess.outStream(TestingUtilities.tempFile("gen", "gen.xml"));
     new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).compose(s, r, true);
     s.close();
@@ -83,11 +83,11 @@ class NarrativeGeneratorTests {
     rc.setMode(mode);
     
     DateTimeType dt = new DateTimeType(src);
-    String actual = new DataRenderer(rc).displayDataType(ResourceWrapper.forType(rc.getContextUtilities(), dt));
+    String actual = new DataRenderer(rc).displayDataType(ResourceWrapper.forType(rc.getWorker(), dt));
     
     Assert.assertTrue("Actual = "+actual+", expected one of "+Utilities.toString(expected), Utilities.existsInList(Utilities.normalize(actual, false), expected));
     XhtmlNode node = new XhtmlNode(NodeType.Element, "p");
-    new DataRenderer(rc).renderDataType(new RenderingStatus(), node, ResourceWrapper.forType(rc.getContextUtilities(), dt));
+    new DataRenderer(rc).renderDataType(new RenderingStatus(), node, ResourceWrapper.forType(rc.getWorker(), dt));
     actual = new XhtmlComposer(true, false).compose(node); 
     Assert.assertTrue(actual.startsWith("<p>"));
     Assert.assertTrue(actual.endsWith("</p>"));

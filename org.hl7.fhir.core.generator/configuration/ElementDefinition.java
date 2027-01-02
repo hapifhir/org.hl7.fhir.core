@@ -21,8 +21,7 @@
     self.setMin(getMin());
     self.setMax(getMax());
   }
- 
-  
+
   public String typeSummary() {
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
     for (TypeRefComponent tr : getTypeList()) {
@@ -70,7 +69,7 @@
 
   public boolean hasCondition(IdType id) {
     for (IdType c : getConditionList()) {
-      if (c.primitiveValue().equals(id.primitiveValue()))
+      if (c.primitiveValue() != null && c.primitiveValue().equals(id.primitiveValue()))
         return true;
     }
     return false;

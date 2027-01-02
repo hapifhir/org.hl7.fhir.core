@@ -16,13 +16,13 @@ import org.hl7.fhir.model.utilities.ConceptMapUtilities;
 import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.fml.ResolvedGroup;
+import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -38,7 +38,10 @@ import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class StructureMapValidator extends BaseValidator {
@@ -266,6 +269,9 @@ public class StructureMapValidator extends BaseValidator {
     }
 
     public VariableDefn getVariable(String name, boolean source) {
+      if (name == null) {
+        return null; // the map names no variable (e.g. a parameter with no value)
+      }
       for (VariableDefn v : list) {
         if (name.equals(v.getName()) && source == ("source".equals(v.getMode()))) {
           return v;
@@ -275,6 +281,9 @@ public class StructureMapValidator extends BaseValidator {
     }
 
     public VariableDefn getVariable(String name) {
+      if (name == null) {
+        return null;
+      }
       VariableDefn t = null;
       for (VariableDefn v : list) {
         if (name.equals(v.getName())) {
@@ -317,14 +326,16 @@ public class StructureMapValidator extends BaseValidator {
 
   private FHIRPathEngine fpe;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities cu;
   private List<StructureMap> imports = new ArrayList<>();
+  // for the one map this validator is made to validate: the groups that have been validated, and the types of the
+  // parameters of a group as its callers pass them (for a group that doesn't state its own)
+  private final Set<Element> validatedGroups = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Map<Element, VariableSet> groupParameters = new IdentityHashMap<>();
 
   public StructureMapValidator(BaseValidator parent, FHIRPathEngine fpe, ProfileUtilities profileUtilities) {
     super(parent);
     this.fpe = fpe;
     this.profileUtilities = profileUtilities;
-    this.cu = new ContextUtilities(context);
   }
   
   public boolean isAbstractType(List<TypeRefComponent> list) {
@@ -407,9 +418,9 @@ public class StructureMapValidator extends BaseValidator {
       fired = false;
       cc = 0;
       for (Element group : groups) {
-        if (!group.hasUserData(UserDataNames.map_validated)) {
-          if (hasInputTypes(group) || group.hasUserData(UserDataNames.map_parameters)) {
-            group.setUserData(UserDataNames.map_validated, true);
+        if (!validatedGroups.contains(group)) {
+          if (hasInputTypes(group) || groupParameters.containsKey(group)) {
+            validatedGroups.add(group);
             fired = true;
             ok = validateGroup(valContext, errors, src, group, stack.push(group, cc, null, null), grpNames, constantVars) && ok;
           }
@@ -420,7 +431,7 @@ public class StructureMapValidator extends BaseValidator {
     
     cc = 0;
     for (Element group : groups) {
-      if (!group.hasUserData(UserDataNames.map_validated)) {
+      if (!validatedGroups.contains(group)) {
         hint(valContext.getFrame(), errors, "2023-03-01", IssueType.INFORMATIONAL, group.line(), group.col(), stack.push(group, cc, null, null).getLiteralPath(), ok, I18nConstants.SM_ORPHAN_GROUP, group.getChildValue("name"));
         ok = validateGroup(valContext, errors, src, group, stack.push(group, cc, null, null), grpNames, constantVars) && ok;
       }
@@ -452,7 +463,7 @@ public class StructureMapValidator extends BaseValidator {
       imports.add(map);
       ok = true;
     } else if (url.contains("*")) {
-      List<StructureMap> maps = cu.listMaps(url);
+      List<StructureMap> maps = StructureMapTools.listMaps(context, url);
       ok = !maps.isEmpty();
       imports.addAll(maps);
     }
@@ -463,7 +474,7 @@ public class StructureMapValidator extends BaseValidator {
   private boolean validateGroup(ValidationContext valContext, List<ValidationMessage> errors, Element src, Element group, NodeStack stack, List<String> grpNames, VariableSet constantVars) {
     String name = group.getChildValue("name");
     boolean ok = rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name);
-    if (!rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
+    if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
       grpNames.add(name);
     }
     
@@ -479,7 +490,7 @@ public class StructureMapValidator extends BaseValidator {
     
     // clone the constant variables for the group's source variables, so that any constant variables defined in the group don't affect other groups
     VariableSet variables = constantVars.copy();
-    VariableSet pvars = (VariableSet) group.getUserData(UserDataNames.map_parameters);
+    VariableSet pvars = groupParameters.get(group);
 
     // first, load all the inputs
     List<Element> inputs = group.getChildrenByName("input");
@@ -578,7 +589,7 @@ public class StructureMapValidator extends BaseValidator {
             sd = context.fetchResource(StructureDefinition.class, url, ElementModelUtilities.getVersionResolutionRules(structure.getNamedChild("url")));
             if (sd == null) {
               try {
-                sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
+                sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), url);
               } catch (Exception e) {
                 // nothing?
               }
@@ -1246,12 +1257,12 @@ public class StructureMapValidator extends BaseValidator {
           if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_SOURCE, vse.getError())) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
             for (ValueSetExpansionContainsComponent c : vse.getValueset().getExpansion().getContainsList()) {
-              if (ConceptMapUtilities.hasMappingForSource(cm, c.getSystem(), c.getVersion(), c.getCode())) {
+              if (!ConceptMapUtilities.hasMappingForSource(cm, c.getSystem(), c.getVersion(), c.getCode())) {
                 b.append(c.getCode());
               }
             }
             if (b.count() > 0) {
-              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, false, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
             }
           }          
         }        
@@ -1272,12 +1283,12 @@ public class StructureMapValidator extends BaseValidator {
             List<Coding> codes = ConceptMapUtilities.listTargets(cm, systems);
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
             for (Coding code : codes) {
-              if (ValueSetUtilities.hasCodeInExpansion(vse.getValueset(), code)) {
+              if (!ValueSetUtilities.hasCodeInExpansion(vse.getValueset(), code)) {
                 b.append(code.getCode());
               }
             }
             if (b.count() > 0) {
-              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, false, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
             }
           }          
         }        
@@ -1545,12 +1556,12 @@ public class StructureMapValidator extends BaseValidator {
           }
           if (ok && grp.getTargetGroup().hasUserData(UserDataNames.map_source)) {
             Element g = (Element) grp.getTargetGroup().getUserData(UserDataNames.map_source);
-            if (g.hasUserData(UserDataNames.map_parameters)) {
-              VariableSet pvars = (VariableSet) g.getUserData(UserDataNames.map_parameters);
+            if (groupParameters.containsKey(g)) {
+              VariableSet pvars = groupParameters.get(g);
               boolean pvarsMatchLvars = pvars.matches(lvars);
               warning(frame, errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), pvarsMatchLvars, I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH_DUPLICATE, grp.getTargetGroup().getName(), pvars.summary(), lvars.summary());
             } else {
-              g.setUserData(UserDataNames.map_parameters, lvars);
+              groupParameters.put(g, lvars);
             }
           }
         }
@@ -1641,7 +1652,7 @@ public class StructureMapValidator extends BaseValidator {
     if (type == null) {
       return null;
     }
-    for (Element structure : input.getChildren("structure")) {
+    for (Element structure : src.getChildren("structure")) { // the structures (and their aliases) are on the map
       if (type.equals(structure.getChildValue("alias"))) {
         return structure.getChildValue("url");
       }

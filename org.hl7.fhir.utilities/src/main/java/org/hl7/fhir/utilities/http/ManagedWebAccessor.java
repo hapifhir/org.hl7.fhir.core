@@ -71,12 +71,23 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
     };
   }
 
-  /** As get(), but tried once more if there is no answer. Any answer is returned as it is, including an HTTP error */
+  private static final long RETRY_PAUSE_MILLIS = 2000;
+
+  /**
+   * As get(), but tried once more, after a short pause, if there is no answer. Any answer is returned as it is,
+   * including an HTTP error
+   */
   public HTTPResult getWithRetry(String url, String accept) throws IOException {
     try {
       return get(url, accept);
     } catch (IOException e) {
       log.debug("Trying once more after no answer", e);
+      try {
+        pauseBeforeRetry();
+      } catch (InterruptedException interrupted) {
+        Thread.currentThread().interrupt();
+        throw e;
+      }
       try {
         return get(url, accept);
       } catch (IOException second) {
@@ -86,6 +97,11 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
         throw second;
       }
     }
+  }
+
+  /** The wait between the two attempts of getWithRetry(): a connection that just failed gets a moment to come back */
+  protected void pauseBeforeRetry() throws InterruptedException {
+    Thread.sleep(RETRY_PAUSE_MILLIS);
   }
 
   public HTTPResult post(String url, byte[] content, String contentType) throws IOException {

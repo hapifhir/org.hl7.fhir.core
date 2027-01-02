@@ -601,7 +601,52 @@ public class XMLUtil {
     }
     xmlReader.setFeature(SAX_FEATURES_EXTERNAL_GENERAL_ENTITIES, false);
     xmlReader.setFeature(APACHE_XML_FEATURES_DISALLOW_DOCTYPE_DECL, true);
+    // Bound element nesting depth, as newXXEProtectedDocumentBuilderFactory() does: what's built from a document that
+    // is nested tens of thousands of levels deep is then worked on by recursion. Guarded because not every parser
+    // implementation recognises the property
+    try {
+      xmlReader.setProperty(JDK_XML_MAX_ELEMENT_DEPTH, Integer.toString(MAX_ELEMENT_DEPTH));
+    } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
+      // this parser implementation (a Xerces jar in the host application, say) doesn't have the property, so the
+      // elements are counted as they are read instead
+      return new DepthLimitingXMLFilter(xmlReader, MAX_ELEMENT_DEPTH);
+    }
     return xmlReader;
+  }
+
+  /**
+   * Refuses a document whose elements are nested more than a given number of levels deep, for a parser that has no
+   * limit of its own to set. What the application sets on it (handlers, features, properties) goes to the parser
+   */
+  static class DepthLimitingXMLFilter extends org.xml.sax.helpers.XMLFilterImpl {
+    private final int maxDepth;
+    private int depth;
+
+    DepthLimitingXMLFilter(XMLReader parent, int maxDepth) {
+      super(parent);
+      this.maxDepth = maxDepth;
+    }
+
+    @Override
+    public void startDocument() throws SAXException {
+      depth = 0;
+      super.startDocument();
+    }
+
+    @Override
+    public void startElement(String uri, String localName, String qName, org.xml.sax.Attributes atts) throws SAXException {
+      depth++;
+      if (depth > maxDepth) {
+        throw new SAXException("The element " + qName + " is nested " + depth + " levels deep, and the limit is " + maxDepth);
+      }
+      super.startElement(uri, localName, qName, atts);
+    }
+
+    @Override
+    public void endElement(String uri, String localName, String qName) throws SAXException {
+      depth--;
+      super.endElement(uri, localName, qName);
+    }
   }
   public static void writeDomToFile(Document doc, String filename) throws TransformerException, IOException {
     TransformerFactory transformerFactory = XMLUtil.newXXEProtectedTransformerFactory();

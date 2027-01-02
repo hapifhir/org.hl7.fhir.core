@@ -186,6 +186,9 @@ public class TypeDetails {
   public void addType(ProfiledType pt) {
     ProfiledType et = typesByUri.get(pt.uri);
     if (et != null) {
+      if (et == pt) {
+        return; // the same object: nothing to add (and its lists can't be added to themselves)
+      }
       if (pt.profiles != null) {
         for (String p : pt.profiles) {
           if (et.profiles == null)

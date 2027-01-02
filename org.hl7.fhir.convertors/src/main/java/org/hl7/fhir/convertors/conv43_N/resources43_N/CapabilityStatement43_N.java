@@ -101,6 +101,8 @@ public class CapabilityStatement43_N {
       tgt.setFhirVersionElement(Enumerations43_N.convertFHIRVersion(src.getFhirVersionElement()));
     for (org.hl7.fhir.r4b.model.CodeType t : src.getFormat()) tgt.getFormatList().add(Code43_N.convertCode(t));
     for (org.hl7.fhir.r4b.model.CodeType t : src.getPatchFormat()) {
+      if (t.isEmpty())
+        continue;
       var s = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypesEnumFactory());
       s.setValueAsString(t.getValueAsString());
       tgt.getPatchFormatList().add(s);
@@ -162,7 +164,9 @@ public class CapabilityStatement43_N {
     if (src.hasFhirVersion())
       tgt.setFhirVersionElement(Enumerations43_N.convertFHIRVersion(src.getFhirVersionElement()));
     for (org.hl7.fhir.model.core.CodeType t : src.getFormatList()) tgt.getFormat().add(Code43_N.convertCode(t));
-    for (Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList()) tgt.getPatchFormat().add(new CodeType(t.getCode()));
+    for (Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList())
+      if (!t.isEmpty())
+        tgt.getPatchFormat().add(new CodeType(t.getCode()));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getImplementationGuideList())
       tgt.getImplementationGuide().add(Canonical43_N.convertCanonical(t));
     for (org.hl7.fhir.model.core.CapabilityStatement.CapabilityStatementRestComponent t : src.getRestList())
@@ -435,6 +439,7 @@ public class CapabilityStatement43_N {
       tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
     tgt.setReferencePolicyList(src.getReferencePolicy().stream()
       .map(CapabilityStatement43_N::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4b.model.StringType t : src.getSearchInclude())
       tgt.getSearchIncludeList().add(String43_N.convertString(t));
@@ -478,6 +483,7 @@ public class CapabilityStatement43_N {
       tgt.setConditionalDeleteElement(convertConditionalDeleteStatus(src.getConditionalDeleteElement()));
     tgt.setReferencePolicy(src.getReferencePolicyList().stream()
       .map(CapabilityStatement43_N::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchIncludeList())
       tgt.getSearchInclude().add(String43_N.convertString(t));

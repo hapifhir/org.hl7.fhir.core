@@ -1620,7 +1620,12 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
           try {
             ValueSet vs = tcc.send(again -> tcc.getClient().expandValueset(null, p));
             if (vs != null) {
-              return new SourcedValueSet(server, implicitValueSets.generateImplicitValueSet(canonical, iVersion));
+              // for SNOMED CT, the value set gets the version that its url or force-system-version fixes, and not the
+              // default that iVersion has for choosing the server
+              boolean sct = implicitValueSets.isImplicitSCTValueSet(canonical);
+              ValueSet ivs = sct ? implicitValueSets.generateImplicitValueSet(canonical) : implicitValueSets.generateImplicitValueSet(canonical, iVersion);
+              // the server can expand it, but it's a form that isn't known here: there's no value set to return
+              return ivs == null ? null : new SourcedValueSet(server, ivs);
             }
           } catch (Exception e) {
             failedLookups.add(canonical);

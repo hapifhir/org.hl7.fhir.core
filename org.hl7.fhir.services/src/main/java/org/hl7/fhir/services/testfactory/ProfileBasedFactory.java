@@ -20,6 +20,7 @@ import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.services.testfactory.TestDataFactory.DataTable;
 import org.hl7.fhir.services.testfactory.dataprovider.BaseDataTableProvider;
 import org.hl7.fhir.services.testfactory.dataprovider.TableDataProvider;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonException;
@@ -216,7 +217,7 @@ public class ProfileBasedFactory {
 
   private boolean isNonAbstractType(PEDefinition pe) {
     for (PEType t : pe.types()) {
-      if (!pe.getBuilder().getContextUtilities().isAbstractType(t.getType()) || Utilities.existsInList(t.getType(), "BackboneElement", "BackboneType")) {
+      if (!StructureDefinitionUtilities.isAbstractType(pe.getBuilder().getContext(), t.getType()) || Utilities.existsInList(t.getType(), "BackboneElement", "BackboneType")) {
         return true;
       }
     }

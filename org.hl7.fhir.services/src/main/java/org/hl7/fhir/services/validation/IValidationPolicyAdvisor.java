@@ -22,6 +22,23 @@ import java.util.Set;
  * settings and session), and it throws if the validator wasn't. Implementations written for the current API
  * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
  * doesn't come from a validator
+ * <p>
+ * <b>Threads.</b> The validator has one of these, and every call to validate() calls it, on whatever thread that
+ * call is running. So if the application uses the validator from more than one thread, the implementation MUST be
+ * thread safe: its methods can be called at the same time from different threads, for different calls. What a
+ * method is passed (the application's context object, the path, the element) is what tells the calls apart; an
+ * implementation must not keep anything about "the current call" in its own fields. An application that only
+ * ever validates on one thread doesn't need a thread safe implementation
+ * <p>
+ * Nor may the advice change while validation is running: an advisor that can be reconfigured has to be
+ * configured before the validator is used
+ * <p>
+ * <b>The frame.</b> Each method that the validator calls while it validates has two forms: one that is also passed
+ * the frame of the call it is being made for (an IValidationFrame, after the validator), and the older one without
+ * it. The validator always calls the form with the frame. By default that form just calls the older one, so an
+ * implementation that doesn't need the frame implements the older form and nothing else; one that does need it
+ * overrides the form with the frame. In both, appContext is the object that the application put in the frame
+ * (IValidationFrame.getAppContext()) - never anything of the validator's own
  */
 public interface IValidationPolicyAdvisor {
 
@@ -279,6 +296,78 @@ public interface IValidationPolicyAdvisor {
       IMessagingServices msgServices,
       List<ValidationMessage> messages);
 
+
+  // ------------------------------------------------------------------------------------------
+  // The forms with the frame: these are the ones the validator calls. See the class documentation
+  // ------------------------------------------------------------------------------------------
+
+  /** as policyForReference without the frame, for the call that the frame is for */
+  default ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String path,
+      String url,
+      ReferenceDestinationType destinationType) {
+    return policyForReference(validator, appContext, path, url, destinationType);
+  }
+
+  /** as policyForContained without the frame, for the call that the frame is for */
+  default ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
+                                                        StructureDefinition structure,
+                                                        ElementDefinition element,
+                                                        String containerType,
+                                                        String containerId,
+                                                        Element.SpecialElement containingResourceType,
+                                                        String path,
+                                                        String url) {
+    return policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+  }
+
+  /** as policyForResource without the frame, for the call that the frame is for */
+  default EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition type,
+      String path) {
+    return policyForResource(validator, appContext, type, path);
+  }
+
+  /** as policyForElement without the frame, for the call that the frame is for */
+  default EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      StructureDefinition structure,
+      ElementDefinition element,
+      String path) {
+    return policyForElement(validator, appContext, structure, element, path);
+  }
+
+  /** as policyForCodedContent without the frame, for the call that the frame is for */
+  default EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String stackPath,
+      ElementDefinition definition,
+      StructureDefinition structure,
+      BindingKind kind,
+      AdditionalBindingPurpose purpose,
+      ValueSet valueSet,
+      List<String> systems) {
+    return policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+  }
+
+  /** as policyForSpecialValidation without the frame, for the call that the frame is for */
+  default SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    return policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+  }
+
+  /** as getImpliedProfilesForResource without the frame, for the call that the frame is for */
+  default List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      String stackPath,
+      ElementDefinition definition,
+      StructureDefinition structure,
+      Element resource,
+      boolean valid,
+      IMessagingServices msgServices,
+      List<ValidationMessage> messages) {
+    return getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+  }
 
   /**
    * A few validator messages include date/time values that are relative to the current date/time. This method controls whether these values are shown

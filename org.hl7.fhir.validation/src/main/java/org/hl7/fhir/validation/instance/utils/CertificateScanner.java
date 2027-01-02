@@ -74,7 +74,8 @@ public class CertificateScanner {
     
     /**
      * Scans loaded certificates and folders for certificates matching the specified key ID
-     * @param loadedCertificates Map of filename to certificate bytes (will be updated with newly loaded files)
+     * @param loadedCertificates Map of filename to certificate bytes. Only read, never added to: it belongs to the
+     *   validator's settings, which calls on other threads may be reading. Files found in the folders are read each time
      * @param foldersToScan List of folder paths to scan for certificate files
      * @param targetKid Key ID to match
      * @return CertificateResult if found, null otherwise
@@ -88,10 +89,10 @@ public class CertificateScanner {
             return result;
         }
         
-        // Then scan folders, loading files as we go
+        // Then scan folders, reading files as we go
         if (foldersToScan != null) {
             for (String folderPath : foldersToScan) {
-                result = scanFolderWithCaching(folderPath, loadedCertificates, targetKid);
+                result = scanFolder(folderPath, loadedCertificates, targetKid);
                 if (result != null) {
                     return result;
                 }
@@ -126,9 +127,9 @@ public class CertificateScanner {
     }
     
     /**
-     * Scans a folder for certificates, caching loaded files
+     * Scans a folder for certificates
      */
-    private CertificateResult scanFolderWithCaching(String folderPath, 
+    private CertificateResult scanFolder(String folderPath, 
                                                    Map<String, byte[]> loadedCertificates, 
                                                    String targetKid) {
         try {
@@ -140,7 +141,7 @@ public class CertificateScanner {
             
             try (Stream<Path> files = Files.walk(folder)) {
                 return files.filter(Files::isRegularFile)
-                           .map(file -> scanFileWithCaching(file, loadedCertificates, targetKid))
+                           .map(file -> scanFile(file, loadedCertificates, targetKid))
                            .filter(Objects::nonNull)
                            .findFirst()
                            .orElse(null);
@@ -153,21 +154,20 @@ public class CertificateScanner {
     }
     
     /**
-     * Scans a single file, caching its contents
+     * Scans a single file: the loaded copy if there is one, otherwise the file is read. What's read isn't kept (see
+     * findCertificateByKid)
      */
-    private CertificateResult scanFileWithCaching(Path filePath, 
+    private CertificateResult scanFile(Path filePath, 
                                                  Map<String, byte[]> loadedCertificates, 
                                                  String targetKid) {
         String filename = filePath.toString();
         
-        // Check if we've already loaded this file
-        byte[] fileBytes = loadedCertificates.get(filename);
+        // Check if this file was loaded with the settings
+        byte[] fileBytes = loadedCertificates == null ? null : loadedCertificates.get(filename);
         if (fileBytes == null) {
-            // Load the file and cache it
             try {
                 fileBytes = Files.readAllBytes(filePath);
-                loadedCertificates.put(filename, fileBytes);
-                log.info("Loaded and cached file: " + filename);
+                log.info("Loaded file: " + filename);
             } catch (Exception e) {
                 log.error("Error reading file " + filename + ": " + e.getMessage());
                 return null;
@@ -294,7 +294,7 @@ public class CertificateScanner {
     /**
      * Extract X509 certificates from PEM content using Nimbus utilities
      */
-    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE", "REGEX_IMPLICIT_STRING_USAGE"}, justification = "anchored PEM block, character-class body; safe; simple character class replacement; safe; Remove whitespace")
+    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE"}, justification = "anchored PEM block, character-class body; safe")
     private List<X509Certificate> extractCertificatesFromPEM(String pemContent) {
         // Pattern to match certificate blocks
         //anchored PEM block, character-class body; safe
@@ -307,12 +307,12 @@ public class CertificateScanner {
         Matcher matcher = certPattern.matcher(pemContent);
         
         while (matcher.find()) {
-            //simple character class replacement; safe
-            String base64Cert = matcher.group(1).replaceAll("\\s", ""); // Remove whitespace
-            
+            // X509CertUtils.parse(String) needs the BEGIN/END markers, and returns null without them
+            String pemBlock = matcher.group();
+
             try {
                 // Use Nimbus X509CertUtils to parse the certificate
-                X509Certificate cert = X509CertUtils.parse(base64Cert);
+                X509Certificate cert = X509CertUtils.parse(pemBlock);
                 if (cert != null) {
                     certificates.add(cert);
                 }

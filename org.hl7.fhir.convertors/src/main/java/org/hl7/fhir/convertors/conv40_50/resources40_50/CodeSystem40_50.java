@@ -20,8 +20,6 @@ import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.Enumerations;
 
-import java.util.stream.Collectors;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -310,9 +308,9 @@ public class CodeSystem40_50 {
       tgt.setCodeElement(Code40_50.convertCode(src.getCodeElement()));
     if (src.hasDescription())
       tgt.setDescriptionElement(String40_50.convertString(src.getDescriptionElement()));
-    tgt.setOperator(src.getOperator().stream()
-      .map(CodeSystem40_50::convertFilterOperator)
-      .collect(Collectors.toList()));
+    for (org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.CodeSystem.FilterOperator> t : src.getOperator())
+      if (!t.isEmpty())
+        tgt.getOperator().add(convertFilterOperator(t));
     if (src.hasValue())
       tgt.setValueElement(String40_50.convertString(src.getValueElement()));
     return tgt;
@@ -327,9 +325,9 @@ public class CodeSystem40_50 {
       tgt.setCodeElement(Code40_50.convertCode(src.getCodeElement()));
     if (src.hasDescription())
       tgt.setDescriptionElement(String40_50.convertString(src.getDescriptionElement()));
-    tgt.setOperator(src.getOperator().stream()
-      .map(CodeSystem40_50::convertFilterOperator)
-      .collect(Collectors.toList()));
+    for (Enumeration<Enumerations.FilterOperator> t : src.getOperator())
+      if (!t.isEmpty())
+        tgt.getOperator().add(convertFilterOperator(t));
     if (src.hasValue())
       tgt.setValueElement(String40_50.convertString(src.getValueElement()));
     return tgt;

@@ -2672,6 +2672,8 @@ public class SearchParameter extends CanonicalResource {
         throw new FHIRException("Unknown SearchModifierAllCodes code '"+codeString+"'");
         }
     public String toCode(SearchModifierAllCodes code) {
+      if (code == SearchModifierAllCodes.NULL)
+        return null;
       if (code == SearchModifierAllCodes.MISSING)
         return "missing";
       if (code == SearchModifierAllCodes.EXACT)
@@ -3149,6 +3151,8 @@ public class SearchParameter extends CanonicalResource {
         throw new FHIRException("Unknown SearchProcessingModeType code '"+codeString+"'");
         }
     public String toCode(SearchProcessingModeType code) {
+      if (code == SearchProcessingModeType.NULL)
+        return null;
       if (code == SearchProcessingModeType.NORMAL)
         return "normal";
       if (code == SearchProcessingModeType.PHONETIC)

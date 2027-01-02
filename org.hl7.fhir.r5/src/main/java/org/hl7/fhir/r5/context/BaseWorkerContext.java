@@ -410,6 +410,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       capstmts.copy(other.capstmts);
       measures.copy(other.measures);
       libraries.copy(other.libraries);
+      actors.copy(other.actors);
+      requirements.copy(other.requirements);
 
       allowLoadingDuplicates = other.allowLoadingDuplicates;
       name = other.name;
@@ -596,7 +598,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           CodeSystem cs = (CodeSystem) r;
           url = cs.getUrl();
           for (Identifier id : cs.getIdentifier()) {
-            if (id.hasValue() && id.getValue().startsWith("urn:oid:")) {
+            if (id.hasValue() && id.getValue() != null && id.getValue().startsWith("urn:oid:")) {
               oids.add(id.getValue().substring(8));
             }
           }
@@ -680,7 +682,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void fixOldSD(StructureDefinition sd) {
-    if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
+    // only the definitions of the 1.4.0 core package (they say 1.4.0 or 1.6.0) have a snapshot that can't be used;
+    // the extensions pack is loaded for 1.4.0 too, and its snapshots can't be generated again against the 1.4.0 types
+    boolean oldDefinition = !sd.hasFhirVersion() || sd.getFhirVersion().toCode().startsWith("1.");
+    if (oldDefinition && sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       sd.setSnapshot(null);
     }
     for (ElementDefinition ed : sd.getDifferential().getElement()) {
@@ -692,6 +697,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       if ("extension".equals(ed.getSliceName())) {
         ed.setSliceName(null);
+      }
+    }
+    if (sd.hasSnapshot()) {
+      // the 1.4.0 core package has base.max = * for these elements wherever they are inherited
+      for (ElementDefinition ed : sd.getSnapshot().getElement()) {
+        if (ed.hasBase() && "*".equals(ed.getBase().getMax()) && Utilities.existsInList(ed.getBase().getPath(), "Resource.id", "Resource.meta", "Resource.implicitRules", "Resource.language", "DomainResource.text", "Element.id")) {
+          ed.getBase().setMax("1");
+        }
       }
     }
   }
@@ -1219,7 +1232,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         : classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome((e.getMessage() == null ? e.getClass().getName() : e.getMessage()), errorClass, allErrors, true).setTxLink(txLog == null ? null : txLog.getLastId());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1313,7 +1326,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the server as a whole if one server can do it all (see chooseServerForWholeValueSet)
     TerminologyClientContext wholeServer = chooseServerForWholeValueSet(vs);
     if (wholeServer != null) {
-      return expandOnServer(vs, p, cacheToken, wholeServer, null);
+      return expandOnServer(vs, p, cacheToken, wholeServer, null, options.isCacheOk());
     }
 
     // ok, first we try to expand locally
@@ -1338,7 +1351,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (!res.getValueset().hasUrl()) {
         throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET));
       }
-      txCache.cacheExpansion(cacheToken, res, TerminologyCache.TRANSIENT);
+      keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.TRANSIENT);
       return res;
     }
     if (res.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR
@@ -1362,13 +1375,25 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       String msg = res.getError() == null ? e.getMessage() : res.getError() + " (and " + e.getMessage() + ")";
       return new ValueSetExpansionOutcome(msg, TerminologyServiceErrorClass.SERVER_ERROR, allErrors, false);
     }
-    return expandOnServer(vs, p, cacheToken, tc, res);
+    return expandOnServer(vs, p, cacheToken, tc, res, options.isCacheOk());
   }
 
   /**
-   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried
+   * Keep an expansion in the terminology cache - if the caller said the cache could be used (ExpansionOptions.cacheOk).
+   * If it didn't, the cache isn't looked in for the expansion, and the expansion isn't put in it either: the cache
+   * is left exactly as it was
    */
-  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
+  private void keepExpansion(boolean cacheOk, CacheToken cacheToken, ValueSetExpansionOutcome res, boolean persistent) {
+    if (cacheOk) {
+      txCache.cacheExpansion(cacheToken, res, persistent);
+    }
+  }
+
+  /**
+   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried.
+   * The answer is only kept in the cache if cacheOk (see keepExpansion)
+   */
+  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res, boolean cacheOk) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
 
@@ -1394,7 +1419,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (res != null && res.getValueset() != null) {
       res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(cacheOk, cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1550,7 +1575,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
     // if the server doesn't know the system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
-    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+    boolean toServer = options.isUseServer() && !isNoTerminologyServer();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
@@ -1821,7 +1846,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vsc.getOpContext().note("Validate " + code.toString() + " @ " + path + " against " + (vs == null ? "null" : vs.getVersionedUrl()));
         }
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         vsc.setExternalSource((CanonicalResource) options.getExternalSource());
         if (!ValueSetUtilities.isServerSide(code.getSystem())) {
           res = vsc.validateCode(path, code.copy());
@@ -1855,7 +1880,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -1866,7 +1891,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
     if (!options.isUseServer()) {
@@ -2123,7 +2148,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       try {
         ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         res = vsc.validateCode("CodeableConcept", code);
         if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
@@ -2153,7 +2178,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2163,7 +2188,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
 
@@ -3187,6 +3212,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected IWorkerContextManager.IPackageLoadingTracker packageTracker;
   private boolean forPublication;
   private boolean cachingAllowed = true;
+  // the load failures that have been logged (see fetchFailed()), so that each is logged once
+  private final Set<String> loadFailuresLogged = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  /**
+   * fetchResource() doesn't throw when the definition is known but can't be loaded (say, a file in a package that
+   * can't be parsed): the failure is logged once, with the name of the file, and the definition is treated as not
+   * found. Any other exception is not expected, and still ends as an Error
+   */
+  private <T extends Resource> T fetchFailed(String uri, FHIRException e) {
+    if (e.getCause() == null) {
+      throw new Error(e);
+    }
+    if (loadFailuresLogged.add(e.getMessage())) {
+      log.error("The definition " + uri + " can't be loaded, and is treated as not found: " + e.getMessage());
+    }
+    return null;
+  }
 
   public Resource fetchResourceById(String type, String uri, FhirPublication fhirVersion) {
     return fetchResourceById(type, uri);
@@ -3221,7 +3263,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithException(class_, uri, rules, version, sourceForReference);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3230,7 +3272,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithException(class_, uri, rules, null, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3238,7 +3280,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithExceptionByVersion(class_, uri, rules, version, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3930,7 +3972,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         if (class_ == ImplementationGuide.class || class_ == Resource.class || class_ == null) {
           for (ImplementationGuide cr : guides.getForUrl(uri)) {
-            res.add((T) cr);
+            // for Resource (or no class), allResourcesByUrl has already given the guides: not a second time
+            if (res.stream().noneMatch(x -> x == cr)) {
+              res.add((T) cr);
+            }
           }
         } else if (class_ == CapabilityStatement.class || class_ == Resource.class || class_ == null) {
           for (CapabilityStatement cr : capstmts.getForUrl(uri)) {

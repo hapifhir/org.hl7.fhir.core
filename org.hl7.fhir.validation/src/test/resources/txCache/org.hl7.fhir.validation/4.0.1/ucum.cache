@@ -150,7 +150,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#% (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#%\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"%\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#% (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#%\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"%\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -331,7 +331,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#d (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#d\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"d\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#d (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#d\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"d\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -385,7 +385,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mmol/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mmol/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mmol/L\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mmol/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mmol/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mmol/L\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -439,7 +439,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#kg/m2 (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#kg/m2\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"kg/m2\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#kg/m2 (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#kg/m2\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"kg/m2\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -466,7 +466,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n5ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -502,6 +502,33 @@ v: {
 -------------------------------------------------------------------------------------
 {"code" : {
   "system" : "http://unitsofmeasure.org",
+  "code" : "a"
+}, "url": "http://hl7.org/fhir/ValueSet/age-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1667423625495028903"}####
+v: {
+  "display" : "a",
+  "code" : "a",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#a (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#a\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Code \"a\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
   "code" : "wk"
 }, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
   "resourceType" : "Parameters",
@@ -520,7 +547,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#wk (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#wk\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"wk\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#wk (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#wk\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"wk\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -601,7 +628,34 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#l (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#l\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"l\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#l (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#l\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"l\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "d"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "d",
+  "code" : "d",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#d (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#d\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Code \"d\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -682,7 +736,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mg (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mg\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mg\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mg (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mg\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mg\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -709,7 +763,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#/wk (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#/wk\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"/wk\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#/wk (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#/wk\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"/wk\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -736,7 +790,34 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mL (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mL\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mL\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#mL (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#mL\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"mL\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "d"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "d",
+  "code" : "d",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#d (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#d\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Code \"d\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -847,7 +928,7 @@ v: {
   "error" : "The provided code 'http://unitsofmeasure.org#m' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#m (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#m\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#m (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#m\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -921,7 +1002,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#Cel (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#Cel\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"Cel\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#Cel (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#Cel\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"Cel\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -975,7 +1056,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1029,7 +1110,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#cm (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#cm\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"cm\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#cm (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#cm\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"cm\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1056,7 +1137,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#kg\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"kg\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#kg\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"kg\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1110,7 +1191,34 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#mm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#mm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Code \"mm[Hg]\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "min"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "min",
+  "code" : "min",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#min (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#min\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Code \"min\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1164,7 +1272,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Analysing http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13 for validation purposes\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Parameters: disp-lang=en-US, generate-narrative\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min)\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Check \"http://unitsofmeasure.org#kg\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: check code in (http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min) at Coding\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Code \"kg\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Analysing http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13 for validation purposes\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Parameters: disp-lang=en-US, generate-narrative\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min)\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Check \"http://unitsofmeasure.org#kg\"\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: check code in (http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min) at Coding\n2ms http://fhir.de/ValueSet/UcumVitalsCommonDE|0.9.13: Code \"kg\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1191,7 +1299,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Analysing http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min,1)\"\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Validate \"[http://unitsofmeasure.org#% (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Check \"http://unitsofmeasure.org#%\"\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: check code in (http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min,1) at Coding\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Code \"%\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Analysing http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min,1)\"\n1ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n2ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Validate \"[http://unitsofmeasure.org#% (\"undefined\")]\"\n2ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Check \"http://unitsofmeasure.org#%\"\n2ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n2ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: check code in (http://unitsofmeasure.org)(%,cm,m,kg,g,Cel,mm[Hg],/min,/h,/d,kg/m2,m2,L/min,1) at Coding\n2ms http://hl7.org/fhir/test/ValueSet/UcumVitalsCommonDE|1.5.0: Code \"%\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1245,7 +1353,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#g/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#g/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"g/L\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#g/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#g/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"g/L\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1299,7 +1407,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#10*9/L (\"undefined\")]\"\n0ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#10*9/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"10*9/L\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#10*9/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#10*9/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"10*9/L\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1353,7 +1461,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#g/dL (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#g/dL\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"g/dL\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#g/dL (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#g/dL\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"g/dL\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1380,7 +1488,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#ukat/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#ukat/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"ukat/L\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#ukat/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#ukat/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"ukat/L\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1407,7 +1515,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#m[IU]/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#m[IU]/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"m[IU]/L\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#m[IU]/L (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#m[IU]/L\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"m[IU]/L\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1434,7 +1542,7 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#1 (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#1\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"1\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#1 (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#1\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"1\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1603,7 +1711,7 @@ v: {
   "error" : "The provided code 'http://unitsofmeasure.org#fmm[Hg]' is not in the value set 'http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1'; Unknown code 'fmm[Hg]' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#fmm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#fmm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Analysing http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2)\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Validate \"[http://unitsofmeasure.org#fmm[Hg] (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: Check \"http://unitsofmeasure.org#fmm[Hg]\"\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/ucum-vitals-common|4.0.1: check code in (http://unitsofmeasure.org)(%,cm,[in_i],kg,g,[lb_av],Cel,[degF],mm[Hg],/min,kg/m2,m2) at Coding",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1670,7 +1778,1064 @@ v: {
   "system" : "http://unitsofmeasure.org",
   "version" : "2.2",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#[mi_i] (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#[mi_i]\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"[mi_i]\" found in http://unitsofmeasure.org|2.2",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#[mi_i] (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#[mi_i]\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"[mi_i]\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/age-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1667423625495028903"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1; The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n2ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"notaunit\" not found in http://unitsofmeasure.org|2.2: Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "b"
+}, "url": "http://hl7.org/fhir/ValueSet/age-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1667423625495028903"}####
+v: {
+  "display" : "b",
+  "code" : "b",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#b' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#b (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#b\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#b' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "b"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "display" : "b",
+  "code" : "b",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "Code b has canonical form m2, not s as required; The provided code 'http://unitsofmeasure.org#b' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#b (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#b\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"b\" not found in http://unitsofmeasure.org|2.2: Code b has canonical form m2, not s as required",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#b' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "s"
+}, "url": "http://hl7.org/fhir/ValueSet/age-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1667423625495028903"}####
+v: {
+  "display" : "s",
+  "code" : "s",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/age-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Validate \"[http://unitsofmeasure.org#s (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: Check \"http://unitsofmeasure.org#s\"\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/age-units|4.0.1: check code in (http://unitsofmeasure.org)(min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/age-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "s"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Age|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "display" : "s",
+  "code" : "s",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#s (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#s\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n4ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"s\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1; The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"notaunit\" not found in http://unitsofmeasure.org|2.2: Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "kg"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "kg",
+  "code" : "kg",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#kg' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#kg\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#kg' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "kg"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "display" : "kg",
+  "code" : "kg",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "Code kg has canonical form g, not s as required; The provided code 'http://unitsofmeasure.org#kg' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#kg (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#kg\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"kg\" not found in http://unitsofmeasure.org|2.2: Code kg has canonical form g, not s as required",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#kg' is not in the value set 'http://hl7.org/fhir/ValueSet/all-time-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "us"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "us",
+  "code" : "us",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#us' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#us (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#us\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#us' is not in the value set 'http://hl7.org/fhir/ValueSet/duration-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "us"
+}, "url": "http://hl7.org/fhir/ValueSet/all-time-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-4384625935232992612"}####
+v: {
+  "display" : "us",
+  "code" : "us",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-time-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=a)\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Validate \"[http://unitsofmeasure.org#us (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Check \"http://unitsofmeasure.org#us\"\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=a) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-time-units|4.0.1: Filter canonical = a: Code \"us\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "h"
+}, "url": "http://hl7.org/fhir/ValueSet/duration-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Duration|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "8044986642144792023"}####
+v: {
+  "display" : "h",
+  "code" : "h",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/duration-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a)\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Validate \"[http://unitsofmeasure.org#h (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Check \"http://unitsofmeasure.org#h\"\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: check code in (http://unitsofmeasure.org)(ms,s,min,h,d,wk,mo,a) at Coding\n1ms http://hl7.org/fhir/ValueSet/duration-units|4.0.1: Code \"h\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "5170174695776200871"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/distance-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(nm,um,mm,m,km)\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: check code in (http://unitsofmeasure.org)(nm,um,mm,m,km) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "url": "http://hl7.org/fhir/ValueSet/all-distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1670352228883977107"}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1; The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1'; Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=m)\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=m) at Coding\n2ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Filter canonical = m: Code \"notaunit\" not found in http://unitsofmeasure.org|2.2: Invalid UCUM code: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#notaunit' is not in the value set 'http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "s"
+}, "url": "http://hl7.org/fhir/ValueSet/distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "5170174695776200871"}####
+v: {
+  "display" : "s",
+  "code" : "s",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/distance-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(nm,um,mm,m,km)\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#s (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Check \"http://unitsofmeasure.org#s\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: check code in (http://unitsofmeasure.org)(nm,um,mm,m,km) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "s"
+}, "url": "http://hl7.org/fhir/ValueSet/all-distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1670352228883977107"}####
+v: {
+  "display" : "s",
+  "code" : "s",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "Code s has canonical form s, not m as required; The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=m)\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#s (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Check \"http://unitsofmeasure.org#s\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=m) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Filter canonical = m: Code \"s\" not found in http://unitsofmeasure.org|2.2: Code s has canonical form s, not m as required",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#s' is not in the value set 'http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "cm"
+}, "url": "http://hl7.org/fhir/ValueSet/distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "5170174695776200871"}####
+v: {
+  "display" : "cm",
+  "code" : "cm",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "severity" : "error",
+  "error" : "The provided code 'http://unitsofmeasure.org#cm' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/distance-units|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(nm,um,mm,m,km)\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#cm (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Check \"http://unitsofmeasure.org#cm\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: check code in (http://unitsofmeasure.org)(nm,um,mm,m,km) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://unitsofmeasure.org#cm' is not in the value set 'http://hl7.org/fhir/ValueSet/distance-units|4.0.1'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "cm"
+}, "url": "http://hl7.org/fhir/ValueSet/all-distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "1670352228883977107"}####
+v: {
+  "display" : "cm",
+  "code" : "cm",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(canonical=m)\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#cm (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Check \"http://unitsofmeasure.org#cm\"\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: check code in (http://unitsofmeasure.org)(canonical=m) at Coding\n1ms http://hl7.org/fhir/ValueSet/all-distance-units|4.0.1: Filter canonical = m: Code \"cm\" found in http://unitsofmeasure.org|2.2",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "notaunit"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "notaunit",
+  "system" : "http://unitsofmeasure.org",
+  "severity" : "error",
+  "error" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://unitsofmeasure.org/vs|2.2: Validate \"[http://unitsofmeasure.org#notaunit (\"undefined\")]\"\n1ms http://unitsofmeasure.org/vs|2.2: Check \"http://unitsofmeasure.org#notaunit\"\n1ms http://unitsofmeasure.org/vs|2.2: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org|2.2\n1ms http://unitsofmeasure.org/vs|2.2: check code in (http://unitsofmeasure.org) at Coding\n1ms http://unitsofmeasure.org/vs|2.2: Code \"notaunit\" not found in http://unitsofmeasure.org|2.2: Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'notaunit' in the CodeSystem 'http://unitsofmeasure.org' version '2.2'"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "information",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Error processing unit 'notaunit': The unit 'notaunit' is unknown at character 1"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://unitsofmeasure.org",
+  "code" : "km"
+}, "url": "http://hl7.org/fhir/ValueSet/distance-units", "version": "4.0.1", "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/Distance|4.0.1]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "5170174695776200871"}####
+v: {
+  "display" : "km",
+  "code" : "km",
+  "system" : "http://unitsofmeasure.org",
+  "version" : "2.2",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Analysing http://hl7.org/fhir/ValueSet/distance-units|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Prepare include[0]: \"(http://unitsofmeasure.org)(nm,um,mm,m,km)\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: \"http://unitsofmeasure.org|2.2\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Validate \"[http://unitsofmeasure.org#km (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Check \"http://unitsofmeasure.org#km\"\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: CodeSystem found: http://unitsofmeasure.org|2.2 for http://unitsofmeasure.org\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: check code in (http://unitsofmeasure.org)(nm,um,mm,m,km) at Coding\n1ms http://hl7.org/fhir/ValueSet/distance-units|4.0.1: Code \"km\" found in http://unitsofmeasure.org|2.2",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }

@@ -180,6 +180,8 @@ public class CodeSystem extends MetadataResource {
         throw new FHIRException("Unknown CodeSystemHierarchyMeaning code '"+codeString+"'");
         }
     public String toCode(CodeSystemHierarchyMeaning code) {
+      if (code == CodeSystemHierarchyMeaning.NULL)
+        return null;
       if (code == CodeSystemHierarchyMeaning.GROUPEDBY)
         return "grouped-by";
       if (code == CodeSystemHierarchyMeaning.ISA)
@@ -357,6 +359,8 @@ public class CodeSystem extends MetadataResource {
         throw new FHIRException("Unknown PropertyType code '"+codeString+"'");
         }
     public String toCode(PropertyType code) {
+      if (code == PropertyType.NULL)
+        return null;
       if (code == PropertyType.CODE)
         return "code";
       if (code == PropertyType.CODING)

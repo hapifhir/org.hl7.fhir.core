@@ -12,19 +12,16 @@ import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.sql.Column;
 import org.hl7.fhir.services.sql.ColumnKind;
 import org.hl7.fhir.services.sql.Runner;
-import org.hl7.fhir.services.validation.ValidatorSession;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
@@ -32,6 +29,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,10 +38,17 @@ import java.util.Set;
 // see also org.hl7.fhir.r5.utils.sql.Validator
 public class ViewDefinitionValidator extends BaseValidator {
 
+  /**
+   * What checking the expressions of a ViewDefinition for one FHIR version needs: the context for that version, and
+   * a FHIRPath engine of its own that knows the SQL on FHIR functions. It's kept in the session, so every thread
+   * that shares the session uses the same one. That's safe because the engine is only used with a FHIRPath frame
+   * for each call, and the runner is only asked about constants and functions here, which it answers from what
+   * it's passed, not from its own state
+   */
   private static class VersionEvaluationContext {
-    private IWorkerContext context;
-    private Runner runner;
-    private FHIRPathEngine fpe;
+    private final IWorkerContext context;
+    private final Runner runner;
+    private final FHIRPathEngine fpe;
     public VersionEvaluationContext(IWorkerContext context) {
       this.context = context;
       runner = new Runner();
@@ -55,6 +60,11 @@ public class ViewDefinitionValidator extends BaseValidator {
     }
   }
 
+  // for the one ViewDefinition this validator is made to validate: the expressions that have been parsed, by the
+  // element they're on and what they're for, so that each is parsed (and a parse error reported) once however many
+  // FHIR versions the view is checked for. A failed parse is remembered as null
+  private final Map<Element, Map<String, ExpressionNode>> parsedExpressions = new IdentityHashMap<>();
+
   public ViewDefinitionValidator(BaseValidator parent) {
     super(parent);
   }
@@ -64,21 +74,16 @@ public class ViewDefinitionValidator extends BaseValidator {
     // (whether the names of the view, its constants and its columns are valid is checked by the sql-name invariant)
     warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, vd.hasChild("name"), I18nConstants.VIEWDEFINITION_SHOULD_HAVE_NAME);
 
-    List<Column> columns = new ArrayList<>();    
-    vd.setUserData(UserDataNames.db_columns, columns);
+    List<Column> columns = new ArrayList<>(); // the columns of the view, as they're found
 
     List<VersionEvaluationContext> versions = new ArrayList<>();
     if (vd.hasChildren("fhirVersion")) {
       for (Element v : vd.getChildren("fhirVersion")) {
         String ver = v.primitiveValue();
-        if (ver.equals(context.getFHIRVersion())) {
-          makeDefaultContext(hostContext.getFrame(), versions);
-        } else {
-          try {
-            makeVersionSpecificContext(hostContext.getFrame(), versions, ver);
-          } catch (IOException e) {
-            throw new FHIRException(e);
-          }
+        try {
+          makeVersionSpecificContext(hostContext.getFrame(), versions, ver);
+        } catch (IOException e) {
+          throw new FHIRException(e);
         }
       }
     } else {
@@ -110,35 +115,52 @@ public class ViewDefinitionValidator extends BaseValidator {
       }
       first = false;
     }
+    // The columns are left on the ViewDefinition for whoever renders it afterwards (see ViewDefinitionRenderer).
+    // They're put there once they're complete, as a list that can't be changed, so that they can be read while
+    // the same ViewDefinition is validated again (which works out the same columns, and replaces the list)
+    vd.setUserData(UserDataNames.db_columns, List.copyOf(columns));
     return ok;
   }
 
   private void makeVersionSpecificContext(ValidationFrame frame, List<VersionEvaluationContext> versions, String ver) throws FHIRException, IOException {
-    if (frame.getSession().getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver)) {
-      versions.add((VersionEvaluationContext) frame.getSession().getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver));
-    } else {
-      FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
-      NpmPackage npm = pcm.loadPackage(VersionUtilities.packageForVersion(ver));
-      SimpleWorkerContext context = new SimpleWorkerContext.SimpleWorkerContextBuilder(this.context.getModelContext()).withAllowLoadingDuplicates(true).fromPackage(npm);
-      var vec = new VersionEvaluationContext(context);
-      frame.getSession().getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
+    // by major.minor: 4.0, 4.0.0 and 4.0.1 are all R4. The validator has the context for each version (its own
+    // context, if that's the version it is validating), and loads each once; all that's kept in the session is
+    // what's built on the context to check expressions with
+    String v = VersionUtilities.getMajMin(ver);
+    IWorkerContext versionContext = validator().getContextForVersion(v == null ? ver : v);
+    if (versionContext == context) {
+      makeDefaultContext(frame, versions);
+      return;
+    }
+    String key = ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+v;
+    VersionEvaluationContext vec = (VersionEvaluationContext) frame.getSession().getObjects().get(key);
+    if (vec == null) {
+      vec = keep(frame, key, new VersionEvaluationContext(versionContext));
+    }
+    if (!versions.contains(vec)) {
       versions.add(vec);
     }
   }
 
   private void makeDefaultContext(ValidationFrame frame, List<VersionEvaluationContext> versions) {
-    if (frame.getSession().getObjects().containsKey(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion())) {
-      versions.add((VersionEvaluationContext) frame.getSession().getObjects().get(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion()));
-    } else {
-      var vec = new VersionEvaluationContext(context);
-      frame.getSession().getObjects().put(ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion(), vec);
+    String key = ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+context.getFHIRVersion();
+    VersionEvaluationContext vec = (VersionEvaluationContext) frame.getSession().getObjects().get(key);
+    if (vec == null) {
+      vec = keep(frame, key, new VersionEvaluationContext(context));
+    }
+    if (!versions.contains(vec)) {
       versions.add(vec);
     }
   }
 
+  /** keep the context in the session - unless another thread has put one there in the meantime, when that's the one to use */
+  private VersionEvaluationContext keep(ValidationFrame frame, String key, VersionEvaluationContext vec) {
+    VersionEvaluationContext existing = (VersionEvaluationContext) frame.getSession().getObjects().putIfAbsent(key, vec);
+    return existing == null ? vec : existing;
+  }
+
   private boolean checkSelect(ValidationContext hostContext, List<ValidationMessage> errors, Element vd, NodeStack stack, Element select,
       String resourceName, TypeDetails t, List<Column> columns, VersionEvaluationContext vec, String vdesc, boolean first) {
-    select.setUserData(UserDataNames.db_columns, columns);
     boolean ok = true;
 
     // repeat is 0..*, so it must be tested with hasChildren: hasChild throws once a select lists
@@ -299,7 +321,6 @@ public class ViewDefinitionValidator extends BaseValidator {
           }
           if (columnName != null) {
             //            ok = rule(errors, "2024-11-14", IssueType.INVALID, stack, false, I18nConstants.VIEWDEFINITION_NAME_  REQUIRED) && ok;
-            column.setUserData(UserDataNames.db_name, columnName);
             Boolean isColl = null;
             if (column.hasChild("collection")) {
               isColl = "true".equals(column.getNamedChildValue("collection"));
@@ -354,7 +375,6 @@ public class ViewDefinitionValidator extends BaseValidator {
               if (tok) {
                 if (first) {
                   Column col = new Column(columnName, isColl, type, kindForType(type));
-                  column.setUserData(UserDataNames.db_column, col);
                   col.setNotes(b.toString());
                   columns.add(col);
                 } else if (b.count() > 0){
@@ -503,7 +523,6 @@ public class ViewDefinitionValidator extends BaseValidator {
   private TypeDetails checkRepeat(ValidationContext hostContext, List<ValidationMessage> errors, Element vd, Element parent, NodeStack stack,
       String resourceName, TypeDetails t, VersionEvaluationContext vec, String vdesc, boolean first) {
     List<Element> repeats = parent.getChildren("repeat");
-    List<ExpressionNode> nodes = new ArrayList<>();
     TypeDetails result = new TypeDetails(null);
     int i = 0;
     for (Element repeat : repeats) {
@@ -513,7 +532,6 @@ public class ViewDefinitionValidator extends BaseValidator {
         FHIRPathEvaluationFrame fpFrame = hostContext.getFrame().newFHIRPathFrameForOwnEngine(vec.fpe);
         ExpressionNode n = getParsedExpression(hostContext.getFrame(), fpFrame, repeat, vec.fpe, expr, errors, repeatStack, UserDataNames.db_repeat);
         if (n != null) {
-          nodes.add(n);
           // Repeat paths are applied recursively to the focus and all yielded
           // descendants, so a path may be invalid on the starting type but
           // valid on a descendant yielded by another sibling path. Type-check
@@ -535,7 +553,6 @@ public class ViewDefinitionValidator extends BaseValidator {
       }
       i++;
     }
-    parent.setUserData(UserDataNames.db_repeat, nodes);
     // If no path yielded any types, the runtime will produce no rows. Signal
     // downstream validation to skip type-based checks so they do not fail
     // against an empty type set.
@@ -581,8 +598,9 @@ public class ViewDefinitionValidator extends BaseValidator {
   }
 
   private ExpressionNode getParsedExpression(ValidationFrame frame, FHIRPathEvaluationFrame fpFrame, Element focus, FHIRPathEngine fpe, String expr, List<ValidationMessage> errors, NodeStack stack, String udName) {
-    if (focus.hasUserData(UserDataNames.db_path)) {
-      return (ExpressionNode) focus.getUserData(udName);
+    Map<String, ExpressionNode> parsed = parsedExpressions.computeIfAbsent(focus, k -> new HashMap<>());
+    if (parsed.containsKey(udName)) {
+      return parsed.get(udName);
     }
 
     ExpressionNode n = null;
@@ -592,7 +610,7 @@ public class ViewDefinitionValidator extends BaseValidator {
     } catch (Exception e) {
       rule(frame, errors, "2024-11-14", IssueType.EXCEPTION, stack, false, I18nConstants.VIEWDEFINITION_PATH_ERROR, e.getMessage(), "");
     }
-    focus.setUserData(udName, n);
+    parsed.put(udName, n);
     return n;
   }
 

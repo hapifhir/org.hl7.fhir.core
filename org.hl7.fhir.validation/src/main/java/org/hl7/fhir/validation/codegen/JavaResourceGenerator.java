@@ -1582,6 +1582,8 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write("        }\n"); 
 
     write("    public String toCode("+tns+" code) {\n");
+    // NULL is the absence of a code, not a code: it has no string form (the other versions of the model say the same)
+    write("      if (code == "+tns+".NULL)\n        return null;\n");
     for (ValueSetExpansionContainsComponent c : codes) {
       String cc = Utilities.camelCase(c.getCode());
       cc = makeConst(cc);

@@ -180,6 +180,10 @@ public class Type43_50 {
       return UsageContext43_50.convertUsageContext((org.hl7.fhir.r4b.model.UsageContext) src);
     if (src instanceof org.hl7.fhir.r4b.model.ElementDefinition)
       return ElementDefinition43_50.convertElementDefinition((org.hl7.fhir.r4b.model.ElementDefinition) src);
+    if (src instanceof org.hl7.fhir.r4b.model.CodeableReference)
+      return org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.CodeableReference43_50.convertCodeableReference((org.hl7.fhir.r4b.model.CodeableReference) src);
+    if (src instanceof org.hl7.fhir.r4b.model.RatioRange)
+      return org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.RatioRange43_50.convertRatioRange((org.hl7.fhir.r4b.model.RatioRange) src);
     if (advisor.failFastOnNullOrUnknownEntry()) {
       throw new FHIRException("The type " + src.fhirType()+" cannot be converted from R4B to R5");
     } else {
@@ -297,6 +301,10 @@ public class Type43_50 {
       return UsageContext43_50.convertUsageContext((org.hl7.fhir.r5.model.UsageContext) src);
     if (src instanceof org.hl7.fhir.r5.model.ElementDefinition)
       return ElementDefinition43_50.convertElementDefinition((org.hl7.fhir.r5.model.ElementDefinition) src);
+    if (src instanceof org.hl7.fhir.r5.model.CodeableReference)
+      return org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.CodeableReference43_50.convertCodeableReference((org.hl7.fhir.r5.model.CodeableReference) src);
+    if (src instanceof org.hl7.fhir.r5.model.RatioRange)
+      return org.hl7.fhir.convertors.conv43_50.datatypes43_50.general43_50.RatioRange43_50.convertRatioRange((org.hl7.fhir.r5.model.RatioRange) src);
     if (advisor.failFastOnNullOrUnknownEntry()) {
       throw new FHIRException("The type " + src.fhirType()+" cannot be converted from R5 to R4B");
     } else {

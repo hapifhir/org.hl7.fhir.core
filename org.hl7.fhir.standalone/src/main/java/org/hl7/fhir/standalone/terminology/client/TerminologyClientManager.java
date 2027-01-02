@@ -310,7 +310,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
    * reference - it does not build new ones - so afterwards both managers are using
    * the same connections and the same server-side terminology caches. Each context
    * is retained here so it knows it now has two holders, and only releases its
-   * cache when the last of them shuts down (see TerminologyClientContext.shutdown).
+   * cache when the last of them shuts down (see TerminologyClientContext.release).
    * <p>
    * The terminology cache is shared too, so what a server that this manager adds says about itself is cached. Two
    * things aren't copied:
@@ -783,7 +783,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
         }
         if (late) {
           // the manager was shut down while it was being made: it's of no further use
-          made.shutdown();
+          made.release();
         }
       }
       return made;
@@ -1279,7 +1279,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       servers = new ArrayList<>(serverList);
     }
     for (TerminologyClientContext server : servers) {
-      server.shutdown();
+      server.release();
     }
   }
   
@@ -1613,7 +1613,12 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
           try {
             ValueSet vs = tcc.send(again -> tcc.getClient().expandValueset(null, p));
             if (vs != null) {
-              return new TerminologyCache.SourcedValueSet(server, implicitValueSets.generateImplicitValueSet(canonical, iVersion));
+              // for SNOMED CT, the value set gets the version that its url or force-system-version fixes, and not the
+              // default that iVersion has for choosing the server
+              boolean sct = implicitValueSets.isImplicitSCTValueSet(canonical);
+              ValueSet ivs = sct ? implicitValueSets.generateImplicitValueSet(canonical) : implicitValueSets.generateImplicitValueSet(canonical, iVersion);
+              // the server can expand it, but it's a form that isn't known here: there's no value set to return
+              return ivs == null ? null : new TerminologyCache.SourcedValueSet(server, ivs);
             }
           } catch (Exception e) {
             failedLookups.add(canonical);

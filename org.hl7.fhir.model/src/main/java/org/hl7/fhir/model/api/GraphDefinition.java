@@ -184,6 +184,8 @@ public class GraphDefinition extends CanonicalResource {
         throw new FHIRException("Unknown GraphCompartmentRuleValueSet code '"+codeString+"'");
         }
     public String toCode(GraphCompartmentRuleValueSet code) {
+      if (code == GraphCompartmentRuleValueSet.NULL)
+        return null;
       if (code == GraphCompartmentRuleValueSet.IDENTICAL)
         return "identical";
       if (code == GraphCompartmentRuleValueSet.MATCHING)
@@ -291,6 +293,8 @@ public class GraphDefinition extends CanonicalResource {
         throw new FHIRException("Unknown GraphCompartmentUseValueSet code '"+codeString+"'");
         }
     public String toCode(GraphCompartmentUseValueSet code) {
+      if (code == GraphCompartmentUseValueSet.NULL)
+        return null;
       if (code == GraphCompartmentUseValueSet.WHERE)
         return "where";
       if (code == GraphCompartmentUseValueSet.REQUIRES)

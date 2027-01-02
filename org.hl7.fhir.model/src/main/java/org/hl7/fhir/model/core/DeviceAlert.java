@@ -180,6 +180,8 @@ public class DeviceAlert extends DomainResource {
         throw new FHIRException("Unknown DeviceAlertStatusCodes code '"+codeString+"'");
         }
     public String toCode(DeviceAlertStatusCodes code) {
+      if (code == DeviceAlertStatusCodes.NULL)
+        return null;
       if (code == DeviceAlertStatusCodes.INPROGRESS)
         return "in-progress";
       if (code == DeviceAlertStatusCodes.COMPLETED)

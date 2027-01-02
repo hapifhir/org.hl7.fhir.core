@@ -14,6 +14,7 @@ import org.hl7.fhir.validation.service.utils.Slf4JOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class ValidationOutputRenderUtilities {
@@ -27,12 +28,15 @@ public class ValidationOutputRenderUtilities {
     renderer.setContext(context);
     if (renderer.isSingleFile()) {
       if (output == null) {
-        outputStream = new PrintStream(new Slf4JOutputStream());
+        outputStream = new PrintStream(new Slf4JOutputStream(), false, StandardCharsets.UTF_8);
       } else {
         outputStream = new PrintStream(ManagedFileAccess.outStream(Utilities.path(output)));
       }
       renderer.setOutput(outputStream);
     } else {
+      if (output == null) {
+        throw new Error("The output style " + renderer.getStyleCode() + " needs -output with an existing directory");
+      }
       File folder = ManagedFileAccess.file(output);
       if (!folder.isDirectory()) {
         throw new Error("The output location " + folder.getAbsolutePath() + " must be an existing directory for the output style " + renderer.getStyleCode());
@@ -42,6 +46,11 @@ public class ValidationOutputRenderUtilities {
 
     if (resource instanceof Bundle) {
       if (renderer.handlesBundleDirectly()) {
+        for (Bundle.BundleEntryComponent e : ((Bundle) resource).getEntryList()) {
+          if (e.getResource() instanceof OperationOutcome) {
+            errorCount = errorCount + countErrors((OperationOutcome) e.getResource());
+          }
+        }
         renderer.render((Bundle) resource);
       } else {
         renderer.start(((Bundle) resource).getEntryList().size() > 1);
@@ -63,7 +72,8 @@ public class ValidationOutputRenderUtilities {
       renderer.finish();
     }
 
-    if (output != null && outputStream != null) {
+    if (outputStream != null) {
+      // also when writing to the log: closing it logs the last line when that has no line end
       outputStream.close();
     }
     return new ValidationOutputRenderSummary.ValidationOutputRenderSummaryBuilder().totalErrors(errorCount).build();

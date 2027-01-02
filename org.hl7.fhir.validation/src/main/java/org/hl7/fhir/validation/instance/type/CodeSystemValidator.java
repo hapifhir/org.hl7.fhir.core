@@ -34,12 +34,14 @@ import java.util.*;
 public class CodeSystemValidator extends BaseValidator {
 
   public enum KnownProperty {
-    Status, Inactive, EffectiveDate, DeprecationDate, RetirementDate, NotSelectable, Parent, Child, PartOf, Synonym, Comment, ItemWeight;
+    Status, Inactive, EffectiveDate, DeprecationDate, RetirementDate, NotSelectable, Parent, Child, PartOf, Synonym, Comment, ItemWeight, AlternateCode, Deprecated;
 
     String getType() {
       switch (this) {
+      case AlternateCode: return "code";
       case Child: return "code";
       case Comment: return "string";
+      case Deprecated: return "dateTime";
       case DeprecationDate: return "dateTime";
       case EffectiveDate: return "dateTime";
       case Inactive: return "boolean";
@@ -149,7 +151,7 @@ public class CodeSystemValidator extends BaseValidator {
     
     metaChecks(errors, cs, stack, url, content, caseSensitive, hierarchyMeaning, !Utilities.noString(supp), count, supp, valContext);
 
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_VALUESET_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       String vsu = cs.getNamedChildValue("valueSet", false);
       if (!Utilities.noString(vsu)) {
         if ("supplement".equals(content)) {
@@ -194,7 +196,7 @@ public class CodeSystemValidator extends BaseValidator {
       } // todo... try getting the value set the other way...
     }
     
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_SUPPLEMENT_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       CodeSystem csSupp = null;
       if ("supplement".equals(content) || supp != null) {      
@@ -203,7 +205,7 @@ public class CodeSystemValidator extends BaseValidator {
           if (context.getTxSupportInfo(supp, null).isSupported()) {
             csSupp = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
             if (csSupp != null) {
-              if (csSupp.hasHierarchyMeaningElement() && cs.hasChild("hierarchyMeaning")) {
+              if (csSupp.getHierarchyMeaning() != null && cs.getNamedChildValue("hierarchyMeaning") != null) {
                 String hm = cs.getNamedChildValue("hierarchyMeaning");
                 ok = rule(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), hm.equals(csSupp.getHierarchyMeaning().toCode()), I18nConstants.CODESYSTEM_CS_SUPP_HIERARCHY_MEANING, hm, csSupp.getHierarchyMeaning().toCode()) && ok;
               }
@@ -299,11 +301,11 @@ public class CodeSystemValidator extends BaseValidator {
       //   * inside a supplement, for creating properties in the supplement// otherwise, we put a hint on it that this is probably a bad idea 
       boolean isInQ = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("Questionnaire");
       boolean isSuppProp = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("CodeSystem"); // todo add more checks
-      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !isInQ && !isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
+      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), isInQ || isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
     }
 
     Map<String, PropertyDef> properties = null;
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_PROPERTY_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       properties = new HashMap<>();
       List<Element> propertyElements = cs.getChildrenByName("property");
       int i = 0;
@@ -314,11 +316,14 @@ public class CodeSystemValidator extends BaseValidator {
     }
 
     Set<String> codes = new HashSet<>();
+    // unless the code system says that it is case sensitive (if it doesn't say, that isn't known, and it can't be
+    // relied on): its codes in lower case, with the code as defined
+    Map<String, String> codesIgnoringCase = !"true".equals(caseSensitive) ? new HashMap<>() : null;
 
     List<Element> concepts = cs.getChildrenByName("concept");
     int i = 0;
     for (Element concept : concepts) {
-      ok = checkConcept(errors, cs,  stack.push(concept, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, concept, codes, valContext) && ok;
+      ok = checkConcept(errors, cs,  stack.push(concept, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, concept, codes, codesIgnoringCase, valContext) && ok;
       i++;
     }    
     if (properties != null) {
@@ -327,10 +332,78 @@ public class CodeSystemValidator extends BaseValidator {
         ok = checkConceptProps(valContext.getFrame(), errors, cs,  stack.push(concept, i, null, null), "true".equals(caseSensitive), hierarchyMeaning, csB, concept, codes, properties, supp) && ok;
         i++;
       }
+      checkAlternateCodes(valContext.getFrame(), errors, cs, stack, concepts, properties, codes);
     }
     return ok;
   }
 
+  private static final String ALTERNATE_CODE_URI = "http://hl7.org/fhir/concept-properties#alternateCode";
+
+  /**
+   * The alternateCode property names another code of the code system that stands for the same concept. Nothing else
+   * follows from it (a terminology server takes no notice of it), so all there is to check is that the relationship
+   * is stated properly: the other code is a code of this code system (which the check of the property value does,
+   * as for a parent or a synonym), and it names this code as its alternateCode
+   */
+  private void checkAlternateCodes(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, List<Element> concepts, Map<String, PropertyDef> properties, Set<String> codes) {
+    String propCode = "alternateCode";
+    for (PropertyDef pd : properties.values()) {
+      if (ALTERNATE_CODE_URI.equals(pd.uri)) {
+        propCode = pd.code;
+      }
+    }
+    Map<String, Set<String>> alternates = new HashMap<>();
+    collectAlternateCodes(concepts, propCode, alternates);
+    if (alternates.isEmpty()) {
+      return;
+    }
+    reportAlternateCodes(frame, errors, stack, concepts, propCode, alternates, codes);
+  }
+
+  private void collectAlternateCodes(List<Element> concepts, String propCode, Map<String, Set<String>> alternates) {
+    for (Element concept : concepts) {
+      String code = concept.getNamedChildValue("code");
+      for (Element property : concept.getChildrenByName("property")) {
+        Element value = property.getNamedChild("value");
+        if (code != null && propCode.equals(property.getNamedChildValue("code")) && value != null && value.isPrimitive() && value.primitiveValue() != null) {
+          alternates.computeIfAbsent(code, k -> new HashSet<>()).add(value.primitiveValue());
+        }
+      }
+      collectAlternateCodes(concept.getChildrenByName("concept"), propCode, alternates);
+    }
+  }
+
+  private void reportAlternateCodes(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<Element> concepts, String propCode, Map<String, Set<String>> alternates, Set<String> codes) {
+    int i = 0;
+    for (Element concept : concepts) {
+      NodeStack cstack = stack.push(concept, i, null, null);
+      String code = concept.getNamedChildValue("code");
+      int j = 0;
+      for (Element property : concept.getChildrenByName("property")) {
+        Element value = property.getNamedChild("value");
+        if (code != null && propCode.equals(property.getNamedChildValue("code")) && value != null && value.isPrimitive() && value.primitiveValue() != null) {
+          String alt = value.primitiveValue();
+          NodeStack pstack = cstack.push(property, j, null, null);
+          if (codes.contains(alt)) {
+            warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, property.line(), property.col(), pstack.getLiteralPath(), alternates.containsKey(alt) && alternates.get(alt).contains(code), I18nConstants.CODESYSTEM_ALTERNATE_CODE_NOT_REFLEXIVE, alt, code);
+          }
+        }
+        j++;
+      }
+      reportAlternateCodes(frame, errors, cstack, concept.getChildrenByName("concept"), propCode, alternates, codes);
+      i++;
+    }
+  }
+
+
+  /**
+   * the value set stated for the property by the codesystem-property-valueset extension, or null if there's no such
+   * extension, or it has no value
+   */
+  private String propertyValueSet(Element property) {
+    org.hl7.fhir.model.Base v = property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet");
+    return v == null ? null : v.primitiveValue();
+  }
 
   private boolean checkPropertyDefinition(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, boolean equals, String hierarchyMeaning, CodeSystem csB, Element property, Map<String, PropertyDef> properties) {
     boolean ok = true;
@@ -362,7 +435,8 @@ public class CodeSystemValidator extends BaseValidator {
                 if ("code".equals(type)) {
                   if (cp.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
                     ruleFromUri = CodeValidationRule.VS_ERROR;
-                    valuesetFromUri = cp.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue();
+                    org.hl7.fhir.model.Base vsFromUri = cp.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet");
+                    valuesetFromUri = vsFromUri == null ? null : vsFromUri.primitiveValue();
                   } else {
                     ruleFromUri = CodeValidationRule.INTERNAL_CODE_WARNING;                    
                   }
@@ -424,6 +498,15 @@ public class CodeSystemValidator extends BaseValidator {
           case "http://hl7.org/fhir/concept-properties#deprecationDate" :
             ukp = KnownProperty.DeprecationDate;
             break;
+          case "http://hl7.org/fhir/concept-properties#deprecated" :
+            // defined in the code system of concept properties (the date a concept was deprecated), but itself
+            // deprecated there in favour of deprecationDate. That is so from R5 on: before that it's the only one
+            ukp = KnownProperty.Deprecated;
+            if (VersionUtilities.isR5Plus(context.getFHIRVersion())) {
+              warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_DEPRECATED_PROPERTY, uri,
+                  "http://hl7.org/fhir/concept-properties#deprecationDate", "http://hl7.org/fhir/concept-properties#status");
+            }
+            break;
           case "http://hl7.org/fhir/concept-properties#retirementDate" :
             ukp = KnownProperty.RetirementDate;
             break;
@@ -444,6 +527,9 @@ public class CodeSystemValidator extends BaseValidator {
             break;
           case "http://hl7.org/fhir/concept-properties#comment" :
             ukp = KnownProperty.Comment;
+            break;
+          case ALTERNATE_CODE_URI :
+            ukp = KnownProperty.AlternateCode;
             break;
           case "http://hl7.org/fhir/concept-properties#itemWeight" :
             ukp = KnownProperty.ItemWeight;
@@ -476,6 +562,9 @@ public class CodeSystemValidator extends BaseValidator {
       case "deprecationDate" :
         ckp = KnownProperty.DeprecationDate;
         break;
+      case "deprecated" :
+        ckp = KnownProperty.Deprecated;
+        break;
       case "retirementDate" :
         ckp = KnownProperty.RetirementDate;
         break;
@@ -497,6 +586,9 @@ public class CodeSystemValidator extends BaseValidator {
       case "comment" :
         ckp = KnownProperty.Comment;
         break;
+      case "alternateCode" :
+        ckp = KnownProperty.AlternateCode;
+        break;
       case "itemWeight" :
         ckp = KnownProperty.ItemWeight;
         break;
@@ -514,7 +606,10 @@ public class CodeSystemValidator extends BaseValidator {
       case Parent:
       case PartOf:
       case Synonym:
-        pd.setCodeValidationRules(CodeValidationRule.INTERNAL_CODE, null);
+      case AlternateCode:
+        // only a complete code system has all its codes: in a fragment (or an example), a code that isn't there may
+        // be a code of the code system all the same, so that is a warning
+        pd.setCodeValidationRules("complete".equals(cs.getNamedChildValue("content")) ? CodeValidationRule.INTERNAL_CODE : CodeValidationRule.INTERNAL_CODE_WARNING, null);
         break;
       case Status:
         pd.setCodeValidationRules(CodeValidationRule.VS_WARNING, findVS(frame, errors, cs, stack, VS_PROP_STATUS, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
@@ -523,9 +618,9 @@ public class CodeSystemValidator extends BaseValidator {
         break;
       }
     } else if ("code".equals(pd.getType())) { 
-      if (property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
+      if (propertyValueSet(property) != null) {
         pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, 
-            property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), 
+            propertyValueSet(property), 
             I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
       } else if (foundPropDefn && valuesetFromUri != null) {
         pd.setCodeValidationRules(ruleFromUri, findVS(frame, errors, cs, stack, valuesetFromUri, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
@@ -535,8 +630,8 @@ public class CodeSystemValidator extends BaseValidator {
         pd.setCodeValidationRules(ruleFromUri, null);
         hint(frame, errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_CODE_DEFAULT_WARNING, "code"); 
       }
-    } else if ("Coding".equals(pd.getType()) && property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
-      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
+    } else if ("Coding".equals(pd.getType()) && propertyValueSet(property) != null) {
+      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, propertyValueSet(property), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
     }
   
     if (uri == null) {
@@ -597,13 +692,21 @@ public class CodeSystemValidator extends BaseValidator {
     return (url != null) && uri.startsWith(url);
   }
 
-  private boolean checkConcept(List<ValidationMessage> errors, Element cs, NodeStack stack, boolean caseSensitive, String hierarchyMeaning, CodeSystem csB, Element concept, Set<String> codes, ValidationContext valContext) {
+  private boolean checkConcept(List<ValidationMessage> errors, Element cs, NodeStack stack, boolean caseSensitive, String hierarchyMeaning, CodeSystem csB, Element concept, Set<String> codes, Map<String, String> codesIgnoringCase, ValidationContext valContext) {
     boolean ok = true;
     String code = concept.getNamedChildValue("code");
     String display = concept.getNamedChildValue("display");
 
     if (codes.contains(code)) {
       ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE, code) && ok;             
+    } else if (codesIgnoringCase != null && code != null) {
+      // in a code system that is not case sensitive, a code that differs from another only by case is that code
+      String other = codesIgnoringCase.get(code.toLowerCase(Locale.ROOT));
+      if (other != null) {
+        ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE_CASE, code, other) && ok;
+      } else {
+        codesIgnoringCase.put(code.toLowerCase(Locale.ROOT), code);
+      }
     }
     codes.add(code);
 
@@ -622,7 +725,7 @@ public class CodeSystemValidator extends BaseValidator {
       }
     }
     
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_DESIGNATION_CHECKS, stack.getLiteralPath(), cs, concept) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
       if (csB != null && !Utilities.noString(display)) {
         ConceptDefinitionComponent b = CodeSystemUtilities.findCode(csB.getConceptList(), code);
@@ -647,7 +750,7 @@ public class CodeSystemValidator extends BaseValidator {
     List<Element> concepts = concept.getChildrenByName("concept");
     int i = 0;
     for (Element child : concepts) {
-      ok = checkConcept(errors, cs,  stack.push(concept, i, null, null), caseSensitive, hierarchyMeaning, csB, child, codes, valContext) && ok;
+      ok = checkConcept(errors, cs,  stack.push(concept, i, null, null), caseSensitive, hierarchyMeaning, csB, child, codes, codesIgnoringCase, valContext) && ok;
       i++;
     }
     return ok;
@@ -814,7 +917,7 @@ public class CodeSystemValidator extends BaseValidator {
   }
   
   private void metaChecks(List<ValidationMessage> errors, Element cs, NodeStack stack, String url,  String content, String caseSensitive, String hierarchyMeaning, boolean isSupplement, int count, String supp, ValidationContext valContext) {
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.CODESYSTEM_METADATA_CHECKS, stack.getLiteralPath(), cs, null) == IValidationPolicyAdvisor.SpecialValidationAction.IGNORE_RULE) {
       return;
     }
     
@@ -823,7 +926,8 @@ public class CodeSystemValidator extends BaseValidator {
     }
     if (isSupplement) {
       if (!"supplement".equals(content)) {
-        NodeStack s = stack.push(cs.getNamedChild("content", false), -1, null, null);
+        // no content at all: report on the code system itself
+        NodeStack s = cs.getNamedChild("content", false) == null ? stack : stack.push(cs.getNamedChild("content", false), -1, null, null);
         rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_WRONG);
       }
       // a supplement with the url of the code system it supplements claims to be a version of that
@@ -910,13 +1014,19 @@ public class CodeSystemValidator extends BaseValidator {
           break;
         case "not-present":
           if (cs.hasChildren("concept")) {
-            hint(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChild("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
+            hint(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChildSingle("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
           }
           break;
         case "supplement": 
           CodeSystem css = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
           if (css != null) {
-            rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack, count == css.getCount(), I18nConstants.CODESYSTEM_CS_COUNT_SUPPLEMENT_WRONG, css.getCount(), statedCount);
+            // the count a supplement states is the count of the code system it supplements. How many concepts the
+            // supplement itself has says nothing about that: it can have fewer, and it can have more if the code
+            // system has a grammar (codes that the code system doesn't list). More with no grammar is suspect
+            if (css.hasCount()) {
+              rule(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, nstack, statedCount == css.getCount(), I18nConstants.CODESYSTEM_CS_COUNT_SUPPLEMENT_WRONG, css.getCount(), statedCount);
+            }
+            warning(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, nstack, count <= statedCount || css.getCompositional(), I18nConstants.CODESYSTEM_CS_COUNT_SUPPLEMENT_MORE, count, statedCount);
           }
           break;
         default: 

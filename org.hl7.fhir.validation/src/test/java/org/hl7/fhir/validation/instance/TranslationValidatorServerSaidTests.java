@@ -3,7 +3,6 @@ package org.hl7.fhir.validation.instance;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -11,7 +10,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidationFrame;
-import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -67,7 +66,7 @@ class TranslationValidatorServerSaidTests {
       server.setMessageId("TRANSLATION_WARNING_NOMAP_one");
       errors.add(server);
     }
-    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), errors, stack, cc);
+    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSession(), errors), errors, stack, cc);
     errors.remove(server);
     return errors;
   }

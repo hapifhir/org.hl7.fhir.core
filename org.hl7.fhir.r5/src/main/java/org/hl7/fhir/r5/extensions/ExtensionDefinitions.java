@@ -42,6 +42,7 @@ public class ExtensionDefinitions {
   public static final String EXT_PROFILE_MAPPING_NEW = "http://hl7.org/fhir/StructureDefinition/profile-mapping";
   public static final String EXT_CS_ALTERNATE_USE = "http://hl7.org/fhir/StructureDefinition/alternate-code-use";
   public static final String EXT_CS_ALTERNATE_STATUS = "http://hl7.org/fhir/StructureDefinition/alternate-code-status";
+  public static final String EXT_OBLIGATION_PROFILE_FLAG = "http://hl7.org/fhir/StructureDefinition/obligation-profile-flag"; // the flag as it is published
   public static final String EXT_OBLIGATION_PROFILE_FLAG_OLD = "http://hl7.org/fhir/tools/StructureDefinition/obligation-profile";
   public static final String EXT_OBLIGATION_PROFILE_FLAG_NEW = "http://hl7.org/fhir/StructureDefinition/obligation-profile";
   public static final String EXT_OBLIGATION_INHERITS_OLD = "http://hl7.org/fhir/tools/StructureDefinition/inherit-obligations";

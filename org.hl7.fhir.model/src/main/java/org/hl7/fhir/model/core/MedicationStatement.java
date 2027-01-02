@@ -166,6 +166,8 @@ public class MedicationStatement extends DomainResource {
         throw new FHIRException("Unknown MedicationStatementStatusCodes code '"+codeString+"'");
         }
     public String toCode(MedicationStatementStatusCodes code) {
+      if (code == MedicationStatementStatusCodes.NULL)
+        return null;
       if (code == MedicationStatementStatusCodes.RECORDED)
         return "recorded";
       if (code == MedicationStatementStatusCodes.ENTEREDINERROR)

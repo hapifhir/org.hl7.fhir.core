@@ -187,7 +187,7 @@ public class Property {
   }
 
   private String lowFirst(String t) {
-    return t.substring(0, 1).toLowerCase() + t.substring(1);
+    return t.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + t.substring(1);
   }
 
   public boolean isResource() {

@@ -4,7 +4,6 @@ import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
@@ -12,6 +11,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
@@ -66,7 +66,7 @@ class ViewDefinitionValidatorTests {
 
   private static List<ValidationMessage> validate(String json) {
     List<ValidationMessage> messages = new ArrayList<>();
-    validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
+    validator.validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
         FhirFormat.JSON);
     return messages;
   }
@@ -108,6 +108,22 @@ class ViewDefinitionValidatorTests {
   private static String column(String name, String path, String type) {
     return "{ \"name\": \"" + name + "\", \"path\": \"" + path + "\""
         + (type == null ? "" : ", \"type\": \"" + type + "\"") + " }";
+  }
+
+  private static String viewForVersions(String resource, String versions, String selects) {
+    return view(resource, selects).replace("\"status\": \"active\",", "\"status\": \"active\",\n  \"fhirVersion\": [" + versions + "],");
+  }
+
+  // Encounter.subjectStatus is new in R5. A view that says it is for R4 is checked against the R4 definitions, however
+  // the version is written (4.0, 4.0.0 and 4.0.1 are all R4, and are checked once between them)
+  @Test
+  void aViewIsCheckedAgainstTheVersionsItNames() {
+    String select = "{ \"column\": [" + column("s", "subjectStatus.text", null) + "] }";
+    assertTrue(errors(validate(viewForVersions("Encounter", "\"5.0.0\"", select))).isEmpty(), "valid in R5");
+    List<ValidationMessage> r4 = errors(validate(viewForVersions("Encounter", "\"4.0\", \"4.0.1\"", select)));
+    assertEquals(1, r4.size(), "Expected one error for R4 but found: " + r4);
+    List<ValidationMessage> both = errors(validate(viewForVersions("Encounter", "\"4.0.0\", \"5.0\"", select)));
+    assertEquals(1, both.size(), "Expected one error (for R4 only) but found: " + both);
   }
 
   // repeat is 0..* on select. Reading it as a single child throws once a select lists more than one

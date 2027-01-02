@@ -643,7 +643,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   protected void tlog(String msg) {
     if (tlogging) {
-      log.makeLoggingEventBuilder(Level.DEBUG)
+      log.atLevel(Level.DEBUG)
         .addMarker(MarkerFactory.getMarker("tx"))
         .setMessage(msg)
         .log();

@@ -32,6 +32,13 @@ class BaseValidatorTests {
     "Patient?param=param+value                         , true",
     "Patient?param=param%20value                       , true",
     "Patient?family=&given=                            , true",
+    // an = or an & in a value is escaped, and is then part of the value
+    "Patient?identifier=http://example.com/ids|ab%3D%3D , true",
+    "Patient?name=a%26b                                , true",
+    "Patient?name=a%26b&given=c%3Dd                    , true",
+    // the name of a parameter is decoded: this is given:exact
+    "Patient?given%3Aexact=x                           , true",
+    "Patient?gi%26ven=x                                , false",
     // Bad URLs
     "?                                                 , false",
     "name=simpson                                      , false",

@@ -302,7 +302,7 @@ public class ConceptMapValidator extends BaseValidator {
         warning(valContext.getFrame(), errors, "2023-03-05", IssueType.NOTFOUND, grp.line(), grp.col(), stack.push(e, -1, null, null).getLiteralPath(), sourceScope != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_UNKNOWN, e.getValue());
       }
       if (fetcher != null && ctxt.source.version == null && ctxt.source.cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(ctxt.source.url) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(ctxt.source.src) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), ctxt.source.url);
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ctxt.source.url);
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
               ctxt.source.url,  ctxt.source.cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
       }
@@ -322,7 +322,7 @@ public class ConceptMapValidator extends BaseValidator {
         
       }
       if (fetcher != null && ctxt.target.version == null && ctxt.target.cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(ctxt.target.url) && ElementModelUtilities.getVersionResolutionRules(ctxt.target.src) != VersionResolutionRules.LATEST) {
-        Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), ctxt.target.url);
+        Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ctxt.target.url);
         warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, grp.line(), grp.col(), stack.getLiteralPath(), possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
             ctxt.target.url,  ctxt.target.cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
       }
@@ -335,8 +335,98 @@ public class ConceptMapValidator extends BaseValidator {
       ok = validateGroupElement(valContext.getFrame(), errors, stack, element, stack.push(element, ci, null, null), props, attribs, options, ctxt, relationships) && ok;
       ci++;
     }    
+    Element unmapped = grp.getNamedChild("unmapped", false);
+    if (unmapped != null) {
+      ok = validateGroupUnmapped(valContext.getFrame(), errors, stack, unmapped, stack.push(unmapped, -1, null, null), options, ctxt) && ok;
+    }
     groupInfos.add(buildGroupInfo(grp, stack, ctxt));
     return ok;
+  }
+
+  /**
+   * The definition of a code in a code system. In a code system that is not case sensitive, a code written in
+   * another case is that code; there is a note about the case, as there is when a coded value is validated
+   */
+  private ConceptDefinitionComponent findCode(ValidationFrame frame, List<ValidationMessage> errors, Element code, NodeStack cstack, CodeSystem cs, String c) {
+    ConceptDefinitionComponent cd = CodeSystemUtilities.getCode(cs, c);
+    if (cd == null && c != null && cs.hasCaseSensitive() && !cs.getCaseSensitive()) {
+      cd = findCodeIgnoringCase(cs.getConceptList(), c);
+      if (cd != null) {
+        hint(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, code.line(), code.col(), cstack.getLiteralPath(), false, I18nConstants.CODE_CASE_DIFFERENCE, c, cd.getCode(), cs.getVersionedUrl());
+      }
+    }
+    return cd;
+  }
+
+  private ConceptDefinitionComponent findCodeIgnoringCase(List<ConceptDefinitionComponent> list, String c) {
+    for (ConceptDefinitionComponent cd : list) {
+      if (c.equalsIgnoreCase(cd.getCode())) {
+        return cd;
+      }
+      ConceptDefinitionComponent child = findCodeIgnoringCase(cd.getConceptList(), c);
+      if (child != null) {
+        return child;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * group.unmapped.code is the target of every source code that has no mapping (mode = fixed), so it is checked as
+   * the code of a target is: it has to be a code of the target code system, and in the target scope
+   */
+  private boolean validateGroupUnmapped(ValidationFrame frame, List<ValidationMessage> errors, NodeStack baseStack, Element unmapped, NodeStack stack, ValidationOptions options, GroupContext ctxt) {
+    boolean ok = true;
+    Element code = unmapped.getNamedChild("code", false);
+    if (code == null || code.getValue() == null) {
+      return ok;
+    }
+    NodeStack cstack = stack.push(code, -1, null, null);
+    if (ctxt.hasTargetCS()) {
+      String c = code.getValue();
+      boolean complete = ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE;
+      ConceptDefinitionComponent cd = findCode(frame, errors, code, cstack, ctxt.target.cs, c);
+      if (warningOrError(frame, complete, errors, "2026-12-31", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID, c, ctxt.target.cs.getVersionedUrl())) {
+        Element display = unmapped.getNamedChild("display", false);
+        if (display != null) {
+          warning(frame, errors, "2026-12-31", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), CodeSystemUtilities.checkDisplay(ctxt.target.cs, cd, display.getValue()), I18nConstants.CONCEPTMAP_GROUP_TARGET_DISPLAY_INVALID, display.getValue(), CommaSeparatedStringBuilder.joinWrapped(", ", "'", "'", CodeSystemUtilities.getDisplays(ctxt.target.cs, cd)), ctxt.target.cs.getVersionedUrl()+"#"+c);
+        }
+        if (!frame.getSettings().isNoTerminologyChecks() && ctxt.hasTargetVS() && ctxt.target != null) {
+          ValidationResult vr = context.validateCode(options.withCheckValueSetOnly().withNoServer(), ctxt.target.url, ctxt.target.version, c, null, ctxt.targetScope.vs);
+          if (vr.getErrorClass() == TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS) {
+            warning(frame, errors, "2026-12-31", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_CANT_CHECK, c, ctxt.target.cs.getVersionedUrl());
+          } else if (!warningOrError(frame, complete, errors, "2026-12-31", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), vr.isOk(), I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID_VS, c, ctxt.targetScope.vs.getVersionedUrl())) {
+            ok = !complete && ok;
+          }
+        }
+      } else {
+        ok = !complete && ok;
+      }
+    } else {
+      addToBatch(frame, errors, baseStack, code, cstack, ctxt.target, ctxt.targetScope);
+    }
+    return ok;
+  }
+
+  /** the dependsOn and product of a target, as text: "" if it has neither */
+  private String conditionKey(Element tgt) {
+    StringBuilder b = new StringBuilder();
+    for (String name : new String[] {"dependsOn", "product"}) {
+      for (Element e : tgt.getChildrenByName(name)) {
+        b.append("|").append(name).append(":");
+        describeForKey(b, e);
+      }
+    }
+    return b.toString();
+  }
+
+  private void describeForKey(StringBuilder b, Element e) {
+    if (e.isPrimitive()) {
+      b.append(e.getName()).append("=").append(e.primitiveValue()).append(";");
+    }
+    for (Element c : e.getChildList()) {
+      describeForKey(b, c);
+    }
   }
 
   private boolean isServerSideOnly(CodeSystem cs) {
@@ -377,7 +467,7 @@ public class ConceptMapValidator extends BaseValidator {
       NodeStack cstack = stack.push(code, -1, null, null);
       if (ctxt.hasSourceCS()) {
         String c = code.getValue();
-        ConceptDefinitionComponent cd = CodeSystemUtilities.getCode(ctxt.source.cs, c);
+        ConceptDefinitionComponent cd = findCode(frame, errors, code, cstack, ctxt.source.cs, c);
         if (warningOrError(frame, ctxt.source.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_SOURCE_CODE_INVALID, c, ctxt.source.cs.getVersionedUrl())) {
           Element display = src.getNamedChild("display", false);
           if (display != null) {
@@ -430,7 +520,7 @@ public class ConceptMapValidator extends BaseValidator {
       NodeStack cstack = stack.push(code, -1, null, null);
       if (ctxt.hasTargetCS()) {
         String c = code.getValue();
-        ConceptDefinitionComponent cd = CodeSystemUtilities.getCode(ctxt.target.cs, c);
+        ConceptDefinitionComponent cd = findCode(frame, errors, code, cstack, ctxt.target.cs, c);
         if (warningOrError(frame, ctxt.target.cs.getContent() == CodeSystemContentMode.COMPLETE, errors, "2023-03-05", IssueType.REQUIRED, code.line(), code.col(), cstack.getLiteralPath(), cd != null, I18nConstants.CONCEPTMAP_GROUP_TARGET_CODE_INVALID, c, ctxt.target.cs.getVersionedUrl())) {
           Element display = tgt.getNamedChild("display", false);
           if (display != null) {          
@@ -469,14 +559,17 @@ public class ConceptMapValidator extends BaseValidator {
         if (relationships.has(source)) {
           warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, "--", relationships.get(source), reln);
         }
-        if (relationships.has(source, target)) {
-          if (relationships.get(source, target).equals(reln)) {
+        // a mapping that depends on something (dependsOn), or that produces something (product), is not the same
+        // mapping as one to the same target with other conditions: the conditions are part of what is remembered
+        String targetKey = target + conditionKey(tgt);
+        if (relationships.has(source, targetKey)) {
+          if (relationships.get(source, targetKey).equals(reln)) {
             warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION, source, tgtForMsg, reln);
           } else {
-            warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source, target), reln);
+            warning(frame, errors, "2023-03-05", IssueType.BUSINESSRULE, stack, false, I18nConstants.CONCEPTMAP_GROUP_TARGET_DUPLICATION_DIFFERENT, source, tgtForMsg, relationships.get(source, targetKey), reln);
           }
         } else {
-          relationships.see(source, target, reln);
+          relationships.see(source, targetKey, reln);
         }
       }
     }
@@ -965,7 +1058,7 @@ public class ConceptMapValidator extends BaseValidator {
           noMaps.add(e.getCode());
         }
         for (TargetElementComponent t : e.getTargetList()) {
-          if (t.hasCode() && t.hasRelationship() && t.getDependsOnList().isEmpty() && t.getProductList().isEmpty()) {
+          if (t.getCode() != null && t.getRelationship() != null && t.getDependsOnList().isEmpty() && t.getProductList().isEmpty()) {
             String[] entry = new String[] { e.getCode(), t.getCode(), t.getRelationship().toCode() };
             byTarget.computeIfAbsent(e.getCode(), k -> new ArrayList<>()).add(entry);
             bySource.computeIfAbsent(t.getCode(), k -> new ArrayList<>()).add(entry);

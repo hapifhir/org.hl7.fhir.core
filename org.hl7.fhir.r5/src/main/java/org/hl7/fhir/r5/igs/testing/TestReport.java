@@ -189,6 +189,8 @@ public class TestReport extends DomainResource {
         throw new FHIRException("Unknown TestReportActionResultValueSet code '"+codeString+"'");
         }
     public String toCode(TestReportActionResultValueSet code) {
+      if (code == TestReportActionResultValueSet.NULL)
+        return null;
       if (code == TestReportActionResultValueSet.PASS)
         return "pass";
       if (code == TestReportActionResultValueSet.SKIP)
@@ -305,6 +307,8 @@ public class TestReport extends DomainResource {
         throw new FHIRException("Unknown TestReportParticipantTypeValueSet code '"+codeString+"'");
         }
     public String toCode(TestReportParticipantTypeValueSet code) {
+      if (code == TestReportParticipantTypeValueSet.NULL)
+        return null;
       if (code == TestReportParticipantTypeValueSet.TESTENGINE)
         return "test-engine";
       if (code == TestReportParticipantTypeValueSet.CLIENT)
@@ -417,6 +421,8 @@ public class TestReport extends DomainResource {
         throw new FHIRException("Unknown TestReportResultValueSet code '"+codeString+"'");
         }
     public String toCode(TestReportResultValueSet code) {
+      if (code == TestReportResultValueSet.NULL)
+        return null;
       if (code == TestReportResultValueSet.PASS)
         return "pass";
       if (code == TestReportResultValueSet.FAIL)
@@ -557,6 +563,8 @@ public class TestReport extends DomainResource {
         throw new FHIRException("Unknown TestReportStatusValueSet code '"+codeString+"'");
         }
     public String toCode(TestReportStatusValueSet code) {
+      if (code == TestReportStatusValueSet.NULL)
+        return null;
       if (code == TestReportStatusValueSet.COMPLETED)
         return "completed";
       if (code == TestReportStatusValueSet.INPROGRESS)

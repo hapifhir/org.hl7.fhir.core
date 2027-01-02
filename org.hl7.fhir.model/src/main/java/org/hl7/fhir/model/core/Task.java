@@ -250,6 +250,8 @@ public class Task extends DomainResource {
         throw new FHIRException("Unknown TaskIntent code '"+codeString+"'");
         }
     public String toCode(TaskIntent code) {
+      if (code == TaskIntent.NULL)
+        return null;
       if (code == TaskIntent.UNKNOWN)
         return "unknown";
       if (code == TaskIntent.PROPOSAL)
@@ -521,6 +523,8 @@ public class Task extends DomainResource {
         throw new FHIRException("Unknown TaskStatus code '"+codeString+"'");
         }
     public String toCode(TaskStatus code) {
+      if (code == TaskStatus.NULL)
+        return null;
       if (code == TaskStatus.DRAFT)
         return "draft";
       if (code == TaskStatus.REQUESTED)

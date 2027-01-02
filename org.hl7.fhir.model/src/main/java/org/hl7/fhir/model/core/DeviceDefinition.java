@@ -166,6 +166,8 @@ public class DeviceDefinition extends CanonicalResource {
         throw new FHIRException("Unknown DeviceCorrectiveActionScope code '"+codeString+"'");
         }
     public String toCode(DeviceCorrectiveActionScope code) {
+      if (code == DeviceCorrectiveActionScope.NULL)
+        return null;
       if (code == DeviceCorrectiveActionScope.MODEL)
         return "model";
       if (code == DeviceCorrectiveActionScope.LOTNUMBERS)

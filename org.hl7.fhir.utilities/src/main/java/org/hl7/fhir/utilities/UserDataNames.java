@@ -24,6 +24,8 @@ public class UserDataNames {
   public static final String SNAPSHOT_ERRORS = "profileutils.snapshot.errors";
   public static final String SNAPSHOT_DETAILS = "profileutils.snapshot.details";
   public static final String SNAPSHOT_auto_added_slicing = "auto-added-slicing";
+  public static final String SOURCE_VERSION_VALUE = "source-version-value"; // on a value that was converted from another version of FHIR: a SourceVersionValue, the value as it was
+  public static final String SNAPSHOT_IMPLIED_SLICE = "snapshot.implied-slice"; // a slice element added to the working differential, for a rule on something in a slice that has no slice element before it
   public static final String SNAPSHOT_messages = "profileutils.snapshot.messages";
   public static final String SNAPSHOT_slice_name = "slice-name";
   public static final String SNAPSHOT_SORT_ed_index = "ed.index";
@@ -47,9 +49,7 @@ public class UserDataNames {
   public static final String render_src_package = "package"; // <--- this value is reused by HAPI and can't change without consultation
   public static final String renderer_is_generated = "renderer.generated";
 
-  public static final String keyview_elementSupported = "elementSupported";
-  public static final String keyview_hasFixed = "hasFixed";
-  public static final String keyview_usesMustSupport = "usesMustSupport";
+  public static final String validator_uses_must_support = "usesMustSupport"; // on a profile: whether any of its elements is must-support
   
   public static final String LAYOUT_SvgLeft = "SvgLeft";
   public static final String LAYOUT_SvgTop = "SvgTop";
@@ -83,16 +83,10 @@ public class UserDataNames {
   public static final String tx_implicit_vs_by_url = "tx.implicit.vs.by-url"; // an implicit value set that goes to a terminology server by its url, not as a resource (see ImplicitValueSets)
   public static final String tx_modifier_extensions = "tx.modifier-extensions"; // on a terminology resource: the first modifier extension in it, or that there's none (see ModifierExtensionFinder)
 
-  public static final String validator_bundle_resolution = "validator.bundle.resolution";
-  public static final String validator_bundle_resolved = "validator.bundle.resolved";
   public static final String validator_expression_cache = "validator.expression.cache";
   public static final String validator_slice_expression_cache = "slice.expression.cache";
-  public static final String validator_bundle_index = "validator.bundle.index";
-  public static final String validation_bundle_error = "bundle.error.noted";
   
   public static final String map_profile = "profile";
-  public static final String map_validated = "structuremap.validated";
-  public static final String map_parameters = "structuremap.parameters";
   public static final String map_source = "element.source";
   public static final String MAP_slice_name = "map-slice-name";
   
@@ -122,7 +116,6 @@ public class UserDataNames {
   
   public static final String validator_source_msg = "source.msg";
   public static final String validator_source_vm = "source.vm";
-  public static final String validator_contained_Id = "val.contained.id.session";
 
   
   public static final String PUB_CS_CONVERTED = "conv-vs";
@@ -146,7 +139,6 @@ public class UserDataNames {
   public static final String VS_EXPANSION_SOURCE = "VS_EXPANSION_SOURCE";
   public static final String auto_added_parameter = "auto_added_parameter";
   public static final String renderer_title = "renderer_title";
-  public static final String matchingParameter = "matchingParameter";
   public static final String SNAPSHOT_SOURCE = "SNAPSHOT_SOURCE";
   public static final String SvgLeft = "SvgLeft";
   public static final String SvgTop = "SvgTop";
@@ -174,10 +166,5 @@ public class UserDataNames {
   public static final String CACHED_UUID = "CACHED_UUID";
   public static final String EXPANSION = "expansion";
 
-  public static final String VALIDATION_FLAG_BASE64 = "VALIDATION_FLAG_BASE64";
-  public static final String VALIDATION_ATTACHMENT_CONTENT = "VALIDATION_ATTACHMENT_CONTENT";
-  public static final String VALIDATION_XHTML_OUTCOME = "VALIDATION_XHTML_OUTCOME";
-  public static final String VALIDATION_FRAGMENT_INDEX = "VALIDATION_FRAGMENT_INDEX";
-  public static final String VALIDATION_FRAGMENT_INDEX_ID = "VALIDATION_FRAGMENT_INDEX_ID";
   public static final String EXPANSION_PURPOSE = "EXPANSION_PURPOSE";
 }

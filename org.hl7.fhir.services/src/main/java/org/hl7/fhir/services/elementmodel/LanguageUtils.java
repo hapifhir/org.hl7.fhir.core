@@ -17,7 +17,6 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -153,7 +152,7 @@ public class LanguageUtils {
   private String pathForElement(String path, String type) {
     // special case support for metadata elements prior to R5:
     if (crlist == null) {
-      crlist = new ContextUtilities(context).getCanonicalResourceNames();
+      crlist = context.typeServices().getCanonicalResourceNames();
     }
     if (crlist.contains(type)) {
       String fp = path.replace(type+".", "CanonicalResource.");
@@ -458,7 +457,8 @@ public class LanguageUtils {
     } else if (srcLang == null) {
       return dstLang.equals("en") || dstLang.startsWith("en-");
     } else {
-      return dstLang.startsWith(srcLang) || "*".equals(srcLang);
+      // the language itself, or a more specific form of it (fi-FI is a form of fi; fil is another language)
+      return dstLang.equals(srcLang) || dstLang.startsWith(srcLang+"-") || "*".equals(srcLang);
     }
   }
 

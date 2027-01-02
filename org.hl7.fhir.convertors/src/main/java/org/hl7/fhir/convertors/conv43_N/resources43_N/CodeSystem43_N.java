@@ -324,6 +324,7 @@ public class CodeSystem43_N {
       tgt.setDescriptionElement(String43_N.convertString(src.getDescriptionElement()));
     tgt.setOperatorList(src.getOperator().stream()
       .map(CodeSystem43_N::convertFilterOperator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4b.model.Extension ex : src.getExtensionsByUrl(VersionConvertorConstants.EXT_CS_FILTER_OPERATOR_R5)) {
       // an operator introduced in R5, parked on this extension by the R6->R4 conversion
@@ -353,7 +354,8 @@ public class CodeSystem43_N {
       tgt.setDescriptionElement(String43_N.convertString(src.getDescriptionElement()));
     for (Enumeration<Enumerations.FilterOperator> t : src.getOperatorList()) {
       if (t.getValue() == null || isR4FilterOperator(t.getValue())) {
-        tgt.getOperator().add(convertFilterOperator(t));
+        if (!t.isEmpty())
+          tgt.getOperator().add(convertFilterOperator(t));
       } else if (t.getValue() == Enumerations.FilterOperator.CHILDOF || t.getValue() == Enumerations.FilterOperator.DESCENDENTLEAF) {
         // this operator doesn't exist in R4 but was introduced in R5: park it on the 5.0 
         // inter-version extension, and the resource-level converter marks the resource with 

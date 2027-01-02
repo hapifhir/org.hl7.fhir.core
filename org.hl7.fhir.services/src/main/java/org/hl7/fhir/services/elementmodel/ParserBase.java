@@ -42,6 +42,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -97,7 +98,6 @@ public abstract class ParserBase {
   protected StructureDefinition logical;
   protected IDigitalSignatureServices signatureServices;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities contextUtilities;
   protected Set<String> canonicalFilter = new HashSet<>();
   @Getter @Setter protected Set<Element> elementsToIgnore = new HashSet<>();
 
@@ -105,15 +105,12 @@ public abstract class ParserBase {
 		super();
 		this.context = context;
     this.profileUtilities = utilities;
-    contextUtilities = new ContextUtilities(context);
 		policy = ValidationPolicy.NONE;
 	}
 
 	public ParserBase(IWorkerContext context) {
 	  super();
     this.context = context;
-    this.profileUtilities = new ProfileUtilities(context, null, null, new FHIRPathEngine(context));
-    contextUtilities = new ContextUtilities(context);
     policy = ValidationPolicy.NONE;
   }
 
@@ -237,6 +234,18 @@ public abstract class ParserBase {
     return type == null || !type.contains("/") ? type : type.substring(type.lastIndexOf("/")+1);
   }
 
+  /**
+   * Makes sure that the definition has a snapshot, which is what the parsers work from. It can't be given one if it's
+   * frozen (it came from a sealed context, which had no snapshot for it and couldn't generate one), and then parsing
+   * can't go on
+   */
+  private void generateSnapshot(StructureDefinition sd) {
+    SnapshotGenerator.generate(context, sd);
+    if (!sd.hasSnapshot()) {
+      throw new DefinitionException("The definition " + sd.getVersionedUrl() + " has no snapshot, and one can't be generated for it");
+    }
+  }
+
   protected StructureDefinition getDefinition(List<ValidationMessage> errors, int line, int col, String name) throws FHIRFormatError {
     if (name == null) {
       logError(errors, ValidationMessage.NO_RULE_DATE, line, col, name, IssueType.STRUCTURE, context.formatMessage(I18nConstants.THIS_CANNOT_BE_PARSED_AS_A_FHIR_OBJECT_NO_NAME), IssueSeverity.FATAL);
@@ -249,18 +258,18 @@ public abstract class ParserBase {
     // and the override comes first, which is non-deterministic (see additional-resources-r5.md).
 	  StructureDefinition base = context.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/"+name);
 	  if (base != null) {
-	    contextUtilities.generateSnapshot(base); 
+	    generateSnapshot(base);
 	    return base;
 	  }
     for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getTypeName()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        contextUtilities.generateSnapshot(sd); 
+        generateSnapshot(sd);
         return sd;
       }
     }
     for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getUrl()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        contextUtilities.generateSnapshot(sd); 
+        generateSnapshot(sd);
         return sd;
       }
     }
@@ -372,13 +381,23 @@ public abstract class ParserBase {
     return policy;
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getContext()
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getContextUtilities() {
+    return new ContextUtilities(context);
+  }
+
+  /** the parsers don't use one themselves, so it's only made if it's asked for (unless the parser was given one) */
   public ProfileUtilities getProfileUtilities() {
+    if (profileUtilities == null) {
+      profileUtilities = new ProfileUtilities(context, null, null, new FHIRPathEngine(context));
+    }
     return profileUtilities;
   }
 
-  public ContextUtilities getContextUtilities() {
-    return contextUtilities;
-  }
 
   public void setCanonicalFilter(String... paths) {
     canonicalFilter.clear();

@@ -248,6 +248,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
         throw new FHIRException("Unknown RelatedArtifactType code '"+codeString+"'");
         }
     public String toCode(RelatedArtifactType code) {
+      if (code == RelatedArtifactType.NULL)
+        return null;
       if (code == RelatedArtifactType.DOCUMENTATION)
         return "documentation";
       if (code == RelatedArtifactType.JUSTIFICATION)

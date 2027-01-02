@@ -183,8 +183,10 @@ public class Questionnaire14_50 {
       if (src.hasAnsweredElement())
         tgt.setAnswer(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getAnsweredElement()));
     }
-    if (src.hasAnswer())
+    else if (src.hasAnswer()) {
+      tgt.setOperator(QuestionnaireItemOperator.EQUAL);
       tgt.setAnswer(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getAnswer()));
+    }
     return tgt;
   }
 

@@ -2172,6 +2172,10 @@
     "content" : "complete"
   },
   {
+    "uri" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags",
+    "content" : "complete"
+  },
+  {
     "uri" : "http://hl7.org/fhir/transaction-mode",
     "version" : [{
       "value" : "4.0.1",
@@ -3588,7 +3592,7 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/device-category",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "1.0.1",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -3722,13 +3726,21 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "1.1.1",
+      "value" : "1.2.0",
       "isDefault" : true
     }],
     "content" : "complete"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/diagnosistype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/diagnosticreport-relevant-information-types",
     "version" : [{
       "value" : "1.0.0",
       "isDefault" : true
@@ -3804,6 +3816,46 @@
     "content" : "complete"
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-emergency",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-inpatient",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-outpatient",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-reason-use",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/encounter-special-arrangements",
     "version" : [{
       "value" : "4.0.1"
@@ -3839,7 +3891,15 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "2.1.1",
+      "value" : "2.2.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/endpoint-environment",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -4470,6 +4530,14 @@
     "content" : "complete"
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/include-associated-data",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/insurance-coverage-type",
     "version" : [{
       "value" : "1.0.0",
@@ -4483,10 +4551,10 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "2.0.1",
+      "value" : "2.0.2",
       "isDefault" : true
     }],
-    "content" : "fragment"
+    "content" : "complete"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/insurance-product-type",
@@ -4518,7 +4586,7 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "1.0.1",
+      "value" : "2.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -4562,7 +4630,7 @@
       "value" : "4.0.1"
     },
     {
-      "value" : "2.0.1",
+      "value" : "3.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -4999,7 +5067,7 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/organization-affiliation-role",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -5191,6 +5259,14 @@
     },
     {
       "value" : "1.0.1",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/qualification-status",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -5473,7 +5549,7 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
     "version" : [{
-      "value" : "1.1.1",
+      "value" : "2.0.0",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -12613,6 +12689,22 @@
       "isDefault" : true
     }],
     "content" : "complete"
+  },
+  {
+    "uri" : "https://www.isbt128.org/uri",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "fragment"
+  },
+  {
+    "uri" : "https://www.isbt128.org/uri/productdescriptioncode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true
+    }],
+    "content" : "fragment"
   },
   {
     "uri" : "https://www.usps.com/",

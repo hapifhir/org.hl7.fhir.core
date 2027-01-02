@@ -177,6 +177,7 @@ public class BundleValidator extends BaseValidator {
       String url = getCanonicalURLForEntry(entry);
       String id = getIdForEntry(entry);
       String rtype = getTypeForEntry(entry);
+      ok = checkRequestMatchesResource(hostContext.getFrame(), errors, entry, estack, rtype, id) && ok;
 
       if (!Utilities.noString(fullUrl)) {
         if (Utilities.isAbsoluteUrl(fullUrl)) {
@@ -195,8 +196,15 @@ public class BundleValidator extends BaseValidator {
       }
       if (url != null) {
         boolean urlMatchesRegex = urlPattern.matcher(url).matches();
-        if (!(!url.equals(fullUrl) || (urlMatchesRegex && url.endsWith("/" + id))) && !isV3orV2Url(url))
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), false, I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id) && ok;
+        if (url.equals(fullUrl) && !isV3orV2Url(url)) {
+          // the fullUrl can be the canonical URL when that ends with the id. If it does, but is not [base]/[type]/[id],
+          // it's allowed, and the author is told that the two would line up better if it were
+          if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), url.endsWith("/" + id), I18nConstants.BUNDLE_BUNDLE_ENTRY_MISMATCHIDURL, url, fullUrl, id)) {
+            warning(hostContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), urlMatchesRegex, I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL_NOT_RESTFUL, url, rtype, id);
+          } else {
+            ok = false;
+          }
+        }
         ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, entry.line(), entry.col(), estack.getLiteralPath(), !url.equals(fullUrl) || serverBase == null || (url.equals(Utilities.pathURL(serverBase, entry.getNamedChild(RESOURCE, false).fhirType(), id))), I18nConstants.BUNDLE_BUNDLE_ENTRY_CANONICAL, url, fullUrl) && ok;
       }
 
@@ -213,10 +221,11 @@ public class BundleValidator extends BaseValidator {
           if (meetsRule(bvr, rtype, rcount, count)) {
             StructureDefinition defn = context.fetchResource(StructureDefinition.class, bvr.getProfile(), VersionResolutionRules.defaultRule());
             if (defn == null) {
-              throw new Error(context.formatMessage(I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()));
+              // an error on the entry, not an exception: an exception would lose the results of everything validated so far
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, res.line(), res.col(), rstack.getLiteralPath(), false, I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()) && ok;
             } else {
               if (hostContext.getFrame().getSettings().isCrumbTrails()) {
-                res.addMessage(signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl()));
+                signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl());
               }
               stack.resetIds();
               ok = validator().startInner(hostContext, errors, res, res, defn, rstack, false, pct, mode, false) && ok;
@@ -405,7 +414,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -453,7 +462,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -489,7 +498,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -503,7 +512,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -517,7 +526,7 @@ public class BundleValidator extends BaseValidator {
     if (relE != null) {
       NodeStack relStack = stack.push(relE, -1, null, null); 
       String rel = relE.getValue();
-      ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
+      warning(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), !Utilities.existsInList(rel, "first", "previous", "next", "last"), I18nConstants.BUNDLE_LINK_SEARCH_PROHIBITED, rel);
       if ("self".equals(rel)) {
         ok = rule(frame, errors, "2022-12-09", IssueType.INVALID, relE.line(), relE.col(), relStack.getLiteralPath(), relationshipUnique(rel, link, links), I18nConstants.BUNDLE_LINK_SEARCH_NO_DUPLICATES, rel) && ok;
       }
@@ -671,13 +680,60 @@ public class BundleValidator extends BaseValidator {
     } else if (tail != null) {
       for (String s : tail) {
         if (s.startsWith("_type=")) {
-          String[] typeTokens = s.substring(6).split("\\,");
+          // (the value may be escaped: %2C is a comma)
+          String[] typeTokens = Utilities.URLDecode(s.substring(6)).split("\\,");
           for (String t : typeTokens) {
             types.add(t);
           }
         }
       }      
     }
+  }
+
+  /**
+   * In a transaction or a batch, the request of an entry says what is to be done with its resource, so the two have
+   * to agree: a POST or a PUT is to the type of the resource, and a PUT to [type]/[id] is to the id that the
+   * resource has (a server has to refuse an update whose id is not the one in the URL). A request with a query
+   * (a conditional create or update) names no id, and only its type is compared
+   */
+  private boolean checkRequestMatchesResource(ValidationFrame frame, List<ValidationMessage> errors, Element entry, NodeStack estack, String rtype, String id) {
+    Element request = entry.getNamedChild("request", false);
+    if (request == null || rtype == null) {
+      return true;
+    }
+    String method = request.getNamedChildValue("method", false);
+    String url = request.getNamedChildValue("url", false);
+    if (url == null || !Utilities.existsInList(method, "POST", "PUT")) {
+      return true;
+    }
+    boolean ok = true;
+    NodeStack rstack = estack.push(request, -1, null, null);
+    String path = url.contains("?") ? url.substring(0, url.indexOf("?")) : url;
+    if (Utilities.isAbsoluteUrl(path)) {
+      return true; // not a request on this server's resources by type
+    }
+    while (path.startsWith("/")) {
+      path = path.substring(1);
+    }
+    String[] parts = Utilities.simpleSplit(path, "/");
+    if (parts.length == 0 || Utilities.noString(parts[0])) {
+      return true; // nothing to compare
+    }
+    for (String part : parts) {
+      if (part.startsWith("$")) {
+        // an operation, on the system, a type ([type]/$op) or an instance ([type]/[id]/$op): what is posted to it
+        // is whatever the operation takes (a Parameters resource, usually), not a resource of that type
+        return true;
+      }
+    }
+    ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), parts[0].equals(rtype), I18nConstants.BUNDLE_ENTRY_REQUEST_TYPE_MISMATCH, method, url, rtype) && ok;
+    if (ok && "PUT".equals(method) && parts.length == 1 && !url.contains("?")) {
+      ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), false, I18nConstants.BUNDLE_ENTRY_REQUEST_PUT_NO_ID, url) && ok;
+    }
+    if (ok && "PUT".equals(method) && parts.length == 2 && !url.contains("?")) {
+      ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), parts[1].equals(id), I18nConstants.BUNDLE_ENTRY_REQUEST_ID_MISMATCH, url, id == null ? "" : id) && ok;
+    }
+    return ok;
   }
 
   private Element getSelfLink(List<Element> links) {
@@ -695,7 +751,7 @@ public class BundleValidator extends BaseValidator {
     if (rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, composition.line(), composition.col(), stack.getLiteralPath(), composition.getType().equals("Composition"), I18nConstants.BUNDLE_BUNDLE_ENTRY_DOCUMENT)) {
 
       // the composition subject etc references must resolve in the bundle
-      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "subject", "Composition") && ok;
+      ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, VersionUtilities.isR5Plus(context.getFHIRVersion()), "subject", "Composition") && ok; // (it repeats from R5 on)
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, true, "author", "Composition") && ok;
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "encounter", "Composition") && ok;
       ok = validateDocumentReference(frame, errors, bundle, entries, composition, stack, fullUrl, id, false, "custodian", "Composition") && ok;
@@ -850,7 +906,7 @@ public class BundleValidator extends BaseValidator {
     if (entryList.size() > 0) {
       visitLinked(visited, entryList.get(0));
     }
-    visitBundleLinks(visited, summaryForEntry, bundle);
+    visitBundleLinks(frame, visited, summaryForEntry, bundle);
     boolean foundRevLinks;
     do {
       foundRevLinks = false;
@@ -923,14 +979,14 @@ public class BundleValidator extends BaseValidator {
 
 
 
-  private void visitBundleLinks(Set<EntrySummary> visited, Map<Element, EntrySummary> summaryForEntry, Element bundle) {
+  private void visitBundleLinks(ValidationFrame frame, Set<EntrySummary> visited, Map<Element, EntrySummary> summaryForEntry, Element bundle) {
     List<Element> links = bundle.getChildrenByName("link");
     for (Element link : links) {
       String rel = link.getNamedChildValue("relation", false);
       String url = link.getNamedChildValue("url", false);
       if (rel != null && url != null) {
         if (Utilities.existsInList(rel, "stylesheet")) {
-          List<Element> candidates = BundleIndex.forBundle(bundle).getByTypeAndId(url);
+          List<Element> candidates = BundleIndex.forBundle(frame.getSession(), bundle).getByTypeAndId(url);
           if (candidates != null) {
             for (Element entry : candidates) {
               EntrySummary e = summaryForEntry.get(entry);
@@ -1174,7 +1230,7 @@ public class BundleValidator extends BaseValidator {
   private Document parseXmlOrError(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
     Document dom = null;
     try { 
-      dom = XMLUtil.parseToDom(source);
+      dom = XMLUtil.parseToDom(source, true); // namespace aware: the comparison uses getLocalName()
     } catch (Exception e) {
       rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
     }
@@ -1467,7 +1523,10 @@ public class BundleValidator extends BaseValidator {
       for (Element type : types) {
         String p = null;
         String system = type.getNamedChildValue("system");
-        String code = type.getNamedChildValue("code"); 
+        String code = type.getNamedChildValue("code");
+        if (code == null) {
+          continue; // a type with no code (or a code with no value) can't state the purpose
+        }
         if (OIDUtilities.isValidOID(code)) {
           p = "urn:oid:"+code;
         } else {
@@ -1712,7 +1771,7 @@ public class BundleValidator extends BaseValidator {
       if (provenance == null) {
         ok = rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN) && ok;
       }
-    } else if (sigTime != null) {
+    } else if (sigTime != null && when.primitiveValue() != null) {
       ok = checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), mismatchMsgId) && ok;
     }
     if (sigTime != null) {
@@ -2037,6 +2096,23 @@ public class BundleValidator extends BaseValidator {
    * certificates and certificate folders the validator was given. No key (jwk null) and no error means nothing was
    * found for the kid, or the header names neither. The same for a signature and a counter-signature
    */
+  /** the certificate for a key id, from the certificates and folders in the settings: searched for once in the session */
+  private CertificateResult findCertificate(ValidationFrame frame, String kid) throws CertificateException {
+    if (kid == null) {
+      return null;
+    }
+    Map<String, Optional<CertificateResult>> known = frame.getSession().getCertificatesByKid();
+    Optional<CertificateResult> res = known.get(kid);
+    if (res == null) {
+      res = Optional.ofNullable(new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid));
+      Optional<CertificateResult> existing = known.putIfAbsent(kid, res);
+      if (existing != null) {
+        res = existing;
+      }
+    }
+    return res.orElse(null);
+  }
+
   private SigningKey resolveKey(ValidationFrame frame, JsonObject header) {
     SigningKey res = new SigningKey();
     try {
@@ -2045,7 +2121,7 @@ public class BundleValidator extends BaseValidator {
         res.cert = (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(der));
         res.jwk = parseX509c(res.cert);
       } else if (header.has("kid")) {
-        CertificateResult find = new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), header.asString("kid"));
+        CertificateResult find = findCertificate(frame, header.asString("kid"));
         if (find != null) {
           res.cert = find.getCertificate();
           res.jwk = find.getJwk() != null ? find.getJwk() : res.cert != null ? parseX509c(res.cert) : null;
@@ -2248,7 +2324,10 @@ public class BundleValidator extends BaseValidator {
       for (Element type : types) {
         String p = null;
         String system = type.getNamedChildValue("system");
-        String code = type.getNamedChildValue("code"); 
+        String code = type.getNamedChildValue("code");
+        if (code == null) {
+          continue; // a type with no code (or a code with no value) can't state the purpose
+        }
         if (OIDUtilities.isValidOID(code)) {
           p = "urn:oid:"+code;
         } else {
@@ -2378,16 +2457,16 @@ public class BundleValidator extends BaseValidator {
           if (cert != null) {
             if (idv == null) {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, cert.getSubjectX500Principal().getName());              
-            } else  if (whoMatches) {
+            } else  if (verified && whoMatches) {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, idv);
             } else {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, idv);
             }
           }
-          if ((when != null) || (instant != null && dsig.getXadesReference() != null)) {
+          if (verified && ((when != null) || (instant != null && dsig.getXadesReference() != null))) {
             hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when != null ? when.primitiveValue() : sigT); // (when is optional in a Provenance)
-          } else if (sigT != null) {
-            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);                
+          } else if (when != null || sigT != null) {
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, when != null ? when.primitiveValue() : sigT);
           }
           if (purpose != null) {
             if (verified && purposeOk) {

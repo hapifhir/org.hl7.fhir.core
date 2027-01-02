@@ -5,7 +5,6 @@ import lombok.Setter;
 import lombok.With;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.fhir.ucum.UcumEssenceService;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
@@ -69,6 +68,7 @@ import org.hl7.fhir.services.testfactory.TestDataFactory;
 import org.hl7.fhir.services.testfactory.TestDataHostServices;
 import org.hl7.fhir.services.testfactory.dataprovider.InlineTableDataProvider;
 import org.hl7.fhir.services.utilities.NamingSystemUtilities;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.*;
 import org.hl7.fhir.services.validation.constants.*;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -84,11 +84,11 @@ import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.npm.CommonPackages;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.utilities.npm.NpmPackageIndexBuilder;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -162,7 +162,22 @@ POSSIBILITY OF SUCH DAMAGE.
  * The following resource formats are supported: XML, JSON, Turtle
  * The following versions are supported: 1.0.2, 1.4.0, 3.0.2, 4.0.1, and current
  * <p>
- * Note: the validation engine is intended to be threadsafe
+ * <b>Threads.</b> One engine is for one thread at a time. That is how the validator CLI uses it, and it isn't safe
+ * for more:
+ * <ul>
+ *   <li>it remembers the urls it has resolved (resolvedUrls) in a plain map that validating adds to;</li>
+ *   <li>it is the validator's resource fetcher and policy advisor, and passes what it's asked on to the fetcher and
+ *       policy advisor it has been given, which can be changed at any time. The validator requires its fetcher and
+ *       advisor to be thread safe, and not to change their advice during a validation, if it is used from more
+ *       than one thread (see IValidatorResourceFetcher and IValidationPolicyAdvisor); the engine doesn't meet that;</li>
+ *   <li>a copy of an engine (the copy constructor) has the same fetcher, policy advisor and locator objects as the
+ *       engine it was copied from, not copies of them. So engines copied from one base engine, each on its own
+ *       thread, still call the same objects - and the usual one, StandAloneValidatorFetcher, isn't safe for that
+ *       either (see there).</li>
+ * </ul>
+ * To validate on more than one thread, use an InstanceValidator directly, sealed, on a sealed context, with a
+ * ValidatorSession and a ValidationFrame for each call (see those classes), and services that are thread safe.
+ * <p>
  * To Use:
  * <p>
  * 1/ Initialize
@@ -212,7 +227,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Getter @Setter private Map<String, ByteProvider> binaries = new HashMap<>();
   @Getter @Setter private boolean doNative;
   @Getter @Setter private boolean displayWarnings;
-  @Getter @Setter private boolean logValidationProgress;
+  /** whether progress is shown on the console as each resource is validated. On unless the application turns it off (the http server does) */
+  @Getter @Setter private boolean logValidationProgress = true;
   @Getter @Setter private boolean anyExtensionsAllowed = false;
   @Getter @Setter private String version;
   @Getter @Setter private String language;
@@ -227,6 +243,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Getter @Setter private IValidationPolicyAdvisor policyAdvisor;
   @Getter @Setter private IWorkerContextManager.ICanonicalResourceLocator locator;
   @Getter @Setter private boolean noExtensibleBindingMessages;
+  /** see ValidatorSettings.noLocalFileContent. The HTTP server sets this when it's not bound to loopback only */
+  @Getter @Setter private boolean noLocalFileContent;
   @Getter @Setter private String aiService;
   @Getter @Setter private Locale locale;
   /**
@@ -251,7 +269,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Nonnull
   private final InstanceValidatorParameters defaultInstanceValidatorParameters;
 
-  private ContextUtilities cu = null;
 
   /** the default for the most resources that fetch() keeps converted to the element model */
   public static final int DEFAULT_FETCH_CACHE_MAX_SIZE = 100;
@@ -311,6 +328,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     policyAdvisor = other.policyAdvisor;
     locator = other.locator;
     noExtensibleBindingMessages = other.noExtensibleBindingMessages;
+    noLocalFileContent = other.noLocalFileContent;
     aiService = other.aiService;
     locale = other.locale;
     igs.addAll(other.igs);
@@ -318,8 +336,21 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     certSources.addAll(other.certSources);
     matchetypes.addAll(other.matchetypes);
     showTimes = other.showTimes;
-    fhirPathEngine = other.fhirPathEngine;
-    igLoader = other.igLoader;
+    // Not the other engine's: they work on its context, and what this engine loads and evaluates is for its own
+    if (other.fhirPathEngine != null) {
+      fhirPathEngine = new FHIRPathEngine(context);
+      fhirPathEngine.setAllowDoubleQuotes(false);
+    }
+    if (other.igLoader != null) {
+      igLoader = new IgLoader(other.igLoader.getPackageCacheManager(), context, other.igLoader.getVersion(), other.igLoader.isDebug());
+      igLoader.setDirectProvider(other.igLoader.getDirectProvider());
+      if (context.getLoaderFactory() == other.igLoader) {
+        context.setLoaderFactory(igLoader); // the copy of the context has the other engine's loader as its factory
+      }
+    }
+    if (other.context.getPackageTracker() == other) {
+      context.setPackageTracker(this); // what this engine has resolved depends on what its own context loads
+    }
     displayWarnings = other.displayWarnings;
     registryAnswerCache = other.registryAnswerCache;
     defaultInstanceValidatorParameters = new InstanceValidatorParameters(other.defaultInstanceValidatorParameters);
@@ -430,7 +461,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
 
     public ValidationEngine fromNothing() throws IOException {
-      NpmPackageIndexBuilder.setExtensionFactory(new SQLiteINpmPackageIndexBuilderDBImpl.SQLiteINpmPackageIndexBuilderDBImplFactory());
       ValidationEngine engine = new ValidationEngine(defaultInstanceValidatorParameters);
       SimpleWorkerContext.SimpleWorkerContextBuilder contextBuilder = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).withLoggingService(loggingService);
       if (terminologyCachePath != null)
@@ -649,7 +679,18 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     try {
       byte[] source = ProfileLoader.loadProfileSource(src);
       FhirFormat fmt = FormatUtilities.determineFormat(source);
-      Resource r = FormatUtilities.makeParser(fmt).parse(source);
+      IParser parser;
+      try {
+        parser = FormatUtilities.makeParser(fmt);
+      } catch (Error e) {
+        // makeParser throws an Error when it can't make a parser. Say what the user can do about it. Only that: an
+        // Error from the parse (a StackOverflowError, say) is not about the profile being unknown
+        if (e instanceof VirtualMachineError) {
+          throw e;
+        }
+        throw new FHIRException("the profile is not known, and its definition can't be read from here. Use the canonical URL of the profile, and load the file or package that defines it with -ig", e);
+      }
+      Resource r = parser.parse(source);
       context.cacheResource(r);
     } catch (Exception e) {
       throw new FHIRException("Error loading profile "+src+": "+e.getMessage(), e);
@@ -659,7 +700,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   // testing entry point
   public OperationOutcome validate(FhirFormat format, InputStream stream, List<String> profiles) throws FHIRException, IOException, EOperationOutcome {
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
-    InstanceValidator validator = getValidator(format);
+    InstanceValidator validator = getSealedValidator(format);
     validator.validate(newFrame(getValidatorSettings(), messages), stream, format, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
@@ -707,9 +748,15 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     // Ignore if it fails.The purpose of this is to make dependencies 
     // available for other resources to depend on. if it fails to load, there'll be an error if there's
     // something that should've been loaded
+    Map<SourceFile, Exception> loadFailures = new HashMap<>();
     for (SourceFile ref : refs) {
       if ((ref.isProcess() || all) && !ref.isKnownToBeMissing()) {
-        ref.setCnt(igLoader.loadContent(ref.getRef(), "validate", false, first));
+        try {
+          ref.setCnt(igLoader.loadContent(ref.getRef(), "validate", false, first));
+        } catch (Exception e) {
+          // a source that can't be read (empty, format not recognised) is reported below as the result for that source; the others are still validated
+          loadFailures.put(ref, e);
+        }
         if (loader != null && ref.getCnt() != null) {
           try {
             loader.load(ref.getCnt());
@@ -721,13 +768,29 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
 
     for (SourceFile ref : refs) {
-      if ((ref.isProcess() || all) && ref.getCnt() != null) {
+      if (loadFailures.containsKey(ref)) {
+        Exception e = loadFailures.get(ref);
+        log.error("Unable to read " + ref.getRef() + ": " + e.getMessage());
+        List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", context.formatMessage(I18nConstants.VALIDATION_CONTENT_NOT_READ, e.getMessage()), IssueSeverity.FATAL).setMessageId(I18nConstants.VALIDATION_CONTENT_NOT_READ));
+        if (record != null) {
+          record.add(new ValidationRecord(ref.getRef(), messages));
+        }
+        try {
+          OperationOutcome outcome = ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
+          ExtensionUtilities.addStringExtension(outcome, ExtensionDefinitions.EXT_OO_FILE, ref.getRef());
+          results.addEntry().setResource(outcome);
+        } catch (EOperationOutcome eo) {
+          throw new FHIRException(eo);
+        }
+        ref.setProcess(false);
+      } else if ((ref.isProcess() || all) && ref.getCnt() != null) {
         TimeTracker.Session tts = context.clock().start("validation");
         context.clock().milestone();
         log.info("  Validate " + ref.getRef());
 
         try {
-          OperationOutcome outcome = validate(ref.getRef(), ref.getCnt().getFocus(), ref.getCnt().getCntType(), instanceValidatorParameters, record);
+          OperationOutcome outcome = validate(ref.getRef(), ref.getCnt().getFocus(), ref.getCnt().getCntType(), instanceValidatorParameters, record, true);
           ExtensionUtilities.addStringExtension(outcome, ExtensionDefinitions.EXT_OO_FILE, ref.getRef());
           log.info(" " + context.clock().milestone());
           results.addEntry().setResource(outcome);
@@ -747,7 +810,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public ValidatedFragments validateAsFragments(byte[] source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
     validator.validate(frame, new ByteArrayInputStream(source), cntType, asSdList(instanceValidatorParameters.getProfiles()));
@@ -766,24 +829,48 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    */
   @Deprecated(since="2026-02-20")
   public OperationOutcome validate(byte[] source, FhirFormat cntType, List<String> profiles, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     validator.validate(newFrame(getValidatorSettings(), messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
 
   public OperationOutcome validate(String location, ByteProvider source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationRecord> record) throws FHIRException, IOException, EOperationOutcome, SAXException {
+    return validate(location, source, cntType, instanceValidatorParameters, record, false);
+  }
+
+  /**
+   * @param reportFailure if true, an exception while the content is validated becomes a fatal message for this content
+   *   (along with whatever was found before it), instead of being thrown. This is what a run over a set of files wants:
+   *   one file that can't be validated doesn't cost the results of the others
+   */
+  private OperationOutcome validate(String location, ByteProvider source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationRecord> record, boolean reportFailure) throws FHIRException, IOException, EOperationOutcome, SAXException {
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
     if (doNative) {
       SchemaValidator.validateSchema(location, cntType, messages);
     }
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
-    Element res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, asSdList(instanceValidatorParameters.getProfiles()));
+    List<StructureDefinition> profiles = asSdList(instanceValidatorParameters.getProfiles());
+    Element res = null;
+    Throwable failure = null;
+    try {
+      res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, profiles);
+    } catch (Throwable e) {
+      // Throwable, not Exception: the element model and the validator throw java.lang.Error for some content
+      // (e.g. Element.getNamedChild for a repeated element), and a StackOverflowError is about this content too.
+      // Running out of memory (or any other VM failure) is not about this content, and is never swallowed
+      if (!reportFailure || (e instanceof VirtualMachineError && !(e instanceof StackOverflowError))) {
+        throw e;
+      }
+      failure = e;
+      log.error("Validation Infrastructure fail validating " + location + ": " + e, e);
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", context.formatMessage(I18nConstants.VALIDATION_ENDED_WITH_EXCEPTION, e.toString()), IssueSeverity.FATAL).setMessageId(I18nConstants.VALIDATION_ENDED_WITH_EXCEPTION));
+    }
     ValidationLevel.removeMessagesBelowLevel(messages, instanceValidatorParameters.getLevel());
     boolean first = true;
-    for (String fn : matchetypes) {
+    for (String fn : failure != null ? new ArrayList<String>() : matchetypes) {
       if (first) {
         messages.removeIf(msg -> msg.getLevel() != IssueSeverity.FATAL);
         first = false;
@@ -795,7 +882,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       ValidationMessage vm = new ValidationMessage(Source.MatchetypeValidator, IssueType.INFORMATIONAL, res.fhirType(), "Validate aginast Matchetype "+fn, IssueSeverity.INFORMATION);
       messages.add(vm);
       List<ValidationMessage> mtErrors = new ArrayList<ValidationMessage>();
-      mv.compare(mtErrors, res.fhirType(), exp, res);
+      mv.compare(frame, mtErrors, res.fhirType(), exp, res);
       if (mtErrors.isEmpty()) {
         vm.setMessage(vm.getMessage()+" - All OK");
       } else {
@@ -838,7 +925,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (doNative) {
       SchemaValidator.validateSchema(location, cntType, messages);
     }
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
     ValidatorSettings settings = getValidatorSettings();
     settings.setResourceIdRule(resourceIdRule);
     settings.setBpWarnings(bpWarnings);
@@ -903,7 +990,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         }
       }
     } else {
-      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), res));
+      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), res));
     }
   }
 
@@ -1009,13 +1096,13 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   public OperationOutcome compareMatchetype(byte[] resource, FhirFormat resourceFormat,
       byte[] matchetype, FhirFormat matchetypeFormat) throws FHIRException, IOException {
-    InstanceValidator validator = getValidator(resourceFormat);
+    InstanceValidator validator = getSealedValidator(resourceFormat);
     Element res = Manager.parseSingle(context, new ByteArrayInputStream(resource), resourceFormat);
     Element exp = Manager.parseSingle(context, new ByteArrayInputStream(matchetype), matchetypeFormat);
 
     MatchetypeValidator mv = new MatchetypeValidator(validator.getFHIRPathEngine());
     List<ValidationMessage> messages = new ArrayList<>();
-    mv.compare(messages, res.fhirType(), exp, res);
+    mv.compare(newFrame(getValidatorSettings(), messages), messages, res.fhirType(), exp, res);
 
     OperationOutcome oo = new OperationOutcome();
     if (messages.isEmpty()) {
@@ -1073,6 +1160,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         Element resource = factory.generate(profile);
         Element be = bundle.makeElement("entry");
         be.makeElement("fullUrl").setValue("urn:uuid:" + java.util.UUID.randomUUID().toString().toLowerCase());
+        // the children move to the entry (they're its children now, and say so); the resource they came from is not used again
         be.makeElement("resource").getChildList().addAll(resource.getChildList());
       }
       tbl.reset();
@@ -1098,8 +1186,17 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public byte[] generateSnapshot(byte[] resource, FhirFormat format) throws FHIRException, IOException {
-    Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
-    Resource res = new ObjectConverter(context).convert(e);
+    // XML and JSON are read and written in the FHIR version of the context, as the snapshot command does for a file.
+    // For a version of the context that there's no reader for (an interim version), it's read as the context reads it
+    String versionedName = format == FhirFormat.XML ? "snapshot.xml" : format == FhirFormat.JSON ? "snapshot.json" : null;
+    Resource res;
+    if (versionedName != null && igLoader != null && IgLoader.loadsResourcesOfVersion(context.getFHIRVersion())) {
+      res = igLoader.loadResourceByVersion(context.getFHIRVersion(), resource, versionedName);
+    } else {
+      versionedName = null;
+      Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
+      res = new ObjectConverter(context).convert(e);
+    }
     if (!(res instanceof StructureDefinition))
       throw new FHIRException("Require a StructureDefinition for generating a snapshot");
     StructureDefinition sd = (StructureDefinition) res;
@@ -1108,7 +1205,9 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       throw new FHIRException("Unable to find base definition: " + sd.getBaseDefinition());
     new ProfileUtilities(context, null, null).setAutoFixSliceNames(true).generateSnapshot(base, sd, sd.getUrl(), null, sd.getName());
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    if (format == FhirFormat.XML) {
+    if (versionedName != null) {
+      handleOutputToStream(sd, versionedName, baos, context.getFHIRVersion());
+    } else if (format == FhirFormat.XML) {
       new XmlParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(baos, sd);
     } else {
       new JsonParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(baos, sd);
@@ -1209,30 +1308,41 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   /**
    * A validator set up for this engine: its fetcher, policy advisor and locale. It carries no settings and no
-   * session - those go with each call, in the ValidationFrame. See getValidatorSettings
+   * session - those go with each call, in the ValidationFrame. See getValidatorSettings.
+   *
+   * It is not sealed, so the caller can finish setting it up (signature services, a profile usage tracker): seal it
+   * (InstanceValidator.seal()) once that's done, and before it's used from more than one thread
    */
   public InstanceValidator getValidator(FhirFormat format) throws FHIRException, IOException {
     return setUpValidator(new InstanceValidator(context, null, null), format);
   }
 
   /**
+   * A validator for the engine's own calls: as getValidator(format), and sealed, because the engine changes nothing
+   * more on it - if the engine's context is sealed (see prepare()). A validator can't be sealed on a context that
+   * isn't, and an engine whose context isn't sealed is not for use from more than one thread anyway
+   */
+  private InstanceValidator getSealedValidator(FhirFormat format) throws FHIRException, IOException {
+    InstanceValidator validator = getValidator(format);
+    if (context.isSealed()) {
+      validator.seal();
+    }
+    return validator;
+  }
+
+  /**
    * A validator created the old way: it holds settings made from the parameters (as getValidatorSettings(parameters)
    * makes them) and a session of its own, and is used through the deprecated methods - from one thread, one call at
-   * a time. Use getValidator(format), and pass the settings from getValidatorSettings(parameters) in a ValidationFrame
+   * a time. Use getValidator(format), and pass the settings from getValidatorSettings(parameters) in the ValidatorSession of a ValidationFrame
    */
   @Deprecated(forRemoval = true)
   public InstanceValidator getValidator(FhirFormat format, InstanceValidatorParameters instanceValidatorParameters) throws FHIRException, IOException {
-    return setUpValidator(new InstanceValidator(context, null, null, new ValidatorSession(), getValidatorSettings(instanceValidatorParameters)), format);
+    return setUpValidator(new InstanceValidator(context, null, null, null, getValidatorSettings(instanceValidatorParameters)), format);
   }
 
   private InstanceValidator setUpValidator(InstanceValidator validator, FhirFormat format) throws FHIRException, IOException {
     context.getTxClientManager().setUsage("validation");
-    if (language != null) {
-      if (locale == null) {
-        locale = Locale.forLanguageTag(language);
-      }
-    }
-    validator.getContext().getManager().setLocale(locale);
+    applyLocale(); // the context is usually sealed by now, and this checks that the locale hasn't been changed since
     validator.setFetcher(this);
     if (format == FhirFormat.SHC) {
       igLoader.loadIg(getIgs(), getBinaries(), SHCParser.CURRENT_PACKAGE, true);
@@ -1255,12 +1365,12 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * shared between them (see ValidatorSession)
    */
   private ValidationFrame newFrame(ValidatorSettings settings, List<ValidationMessage> messages) {
-    return new ValidationFrame(settings, new ValidatorSession(), messages);
+    return new ValidationFrame(new ValidatorSession(settings), messages);
   }
 
   /** the context for evaluating or checking a FHIRPath expression outside a validation (the engine's settings, no messages kept) */
   private ValidationContext fhirPathContext() throws IOException {
-    return new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>()));
+    return new ValidationContext(new ValidationFrame(new ValidatorSession(getValidatorSettings()), context, new ArrayList<>()));
   }
 
   public ValidatorSettings getValidatorSettings() throws IOException {
@@ -1281,7 +1391,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       if (f.isDirectory()) {
         settings.getCertificateFolders().add(s);
       } else {
-        // each call gets a map of its own (the validator adds to it), but a file is read once
+        // each call gets a map of its own, but a file is read once (the validator only reads the map)
         byte[] cnt = certificateFiles.get(s);
         if (cnt == null) {
           cnt = FileUtilities.fileToBytes(f);
@@ -1298,6 +1408,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     settings.setRegistryAnswerCache(registryAnswerCache);
     settings.setAssumeValidRestReferences(instanceValidatorParameters.isAssumeValidRestReferences());
     settings.setNoExtensibleWarnings(noExtensibleBindingMessages);
+    settings.setNoLocalFileContent(noLocalFileContent);
     settings.setAiService(aiService);
     settings.setCacheFolder(context.getTxCache().getFolder());
     settings.setLogProgress(logValidationProgress);
@@ -1322,24 +1433,28 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
   }
 
+  /**
+   * The end of setting the engine up: call it once everything that is to be validated against has been loaded. It seals
+   * the context (see SimpleWorkerContext.seal()): the snapshots that are missing are generated, and every resource is
+   * frozen, so the engine can be used from more than one thread. What's loaded after this has to arrive ready: a
+   * profile gets its snapshot as it's added, so what it's based on has to be loaded first
+   */
   public void prepare() {
-    for (StructureDefinition sd : new ContextUtilities(context).allStructures()) {
-      try {
-        makeSnapshot(sd);
-      } catch (Exception e) {
-        log.info("Process Note: Unable to generate snapshot for " + sd.present() + ": " + e.getMessage());
-        context.getLogger().logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
-      }
-    }
+    applyLocale(); // before it's sealed: the locale of a sealed context can't be changed
+    context.seal();
   }
 
-  private void makeSnapshot(StructureDefinition sd) throws DefinitionException, FHIRException {
-    if (sd.hasSnapshot())
-      return;
-    StructureDefinition sdb = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
-    if (sdb != null) {
-      makeSnapshot(sdb);
-      new ProfileUtilities(context, null, null).setAutoFixSliceNames(true).generateSnapshot(sdb, sd, sd.getUrl(), null, sd.getName());
+  /**
+   * Gives the context the locale of this engine (from the language, if no locale was set). The context refuses a
+   * different locale once it's sealed, so the locale of an engine has to be set before prepare() is called. If the
+   * engine has neither, the context keeps the locale it has
+   */
+  private void applyLocale() {
+    if (locale == null && language != null) {
+      locale = Locale.forLanguageTag(language);
+    }
+    if (locale != null) {
+      context.setLocale(locale);
     }
   }
 
@@ -1376,6 +1491,21 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         FileUtilities.stringToStream(org.hl7.fhir.r4.utils.StructureMapUtilities.render((org.hl7.fhir.r4.model.StructureMap) res), s);
       else
         throw new FHIRException("Unsupported format for " + fn);
+    } else if (VersionUtilities.isR4BVer(version)) {
+      org.hl7.fhir.r4b.model.Resource res = org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N.convertResource(r);
+      if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
+        new org.hl7.fhir.r4b.formats.XmlParser().setOutputStyle(org.hl7.fhir.r4b.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else if (fn.endsWith(".json") && !fn.endsWith("template.json"))
+        new org.hl7.fhir.r4b.formats.JsonParser().setOutputStyle(org.hl7.fhir.r4b.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else
+        throw new FHIRException("Unsupported format for " + fn);
+    } else if (VersionUtilities.isR5Ver(version) && ((fn.endsWith(".xml") && !fn.endsWith("template.xml")) || (fn.endsWith(".json") && !fn.endsWith("template.json")))) {
+      // the resource is in the R6 model: it's converted back to R5 (maps as text are left to the branch below)
+      org.hl7.fhir.r5.model.Resource res = org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N.convertResource(r);
+      if (fn.endsWith(".xml"))
+        new org.hl7.fhir.r5.formats.XmlParser().setOutputStyle(org.hl7.fhir.r5.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else
+        new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(org.hl7.fhir.r5.formats.IParser.OutputStyle.PRETTY).compose(s, res);
     } else if (VersionUtilities.isR2BVer(version)) {
       org.hl7.fhir.dstu2016may.model.Resource res = VersionConvertorFactory_14_N.convertResource(r);
       if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
@@ -1387,7 +1517,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     } else if (VersionUtilities.isR2Ver(version)) {
       org.hl7.fhir.dstu2.model.Resource res = VersionConvertorFactory_10_N.convertResource(r, new org.hl7.fhir.convertors.misc.IGR2ConvertorAdvisor5());
       if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
-        new org.hl7.fhir.dstu2.formats.JsonParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+        new org.hl7.fhir.dstu2.formats.XmlParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
       else if (fn.endsWith(".json") && !fn.endsWith("template.json"))
         new org.hl7.fhir.dstu2.formats.JsonParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
       else
@@ -1537,17 +1667,18 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * are kept (see setFetchCacheMaxSize()), and each call gets a copy, which the validator can decorate
    * (parents, slices, messages).
    *
-   * The kept element is never handed out, it is only copied, under its lock: the element model isn't
-   * thread-safe (e.g. NamedItemList builds its name map lazily), so concurrent validations must not
-   * navigate a shared element. The copies share no mutable state with it: Element.copyValues copies the
-   * narrative too, and shares only the parser's source object (nativeObject), which the validator doesn't
-   * change (the ViewDefinition check works on its own copy).
+   * The kept element is never handed out, it is only copied, under its lock. An element tree can be read by
+   * several threads at once (see Element and ValidatorSession), so this isn't needed for the validator's sake;
+   * each call gets a tree of its own so that what one call does with it (the validation information on it, or
+   * anything an application does to it) is nothing to do with the next. The copies share no mutable state with
+   * the kept element: Element.copyValues copies the narrative too, and shares only the parser's source object
+   * (nativeObject), which the validator doesn't change (the ViewDefinition check works on its own copy).
    *
    * This assumes that the content of a resource of the context doesn't change after fetchResource()
    * returned it. A resource that is replaced in the context is a new instance, and is converted again
    */
   @Override
-  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
+  public Element fetch(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws FHIRException, IOException {
     Resource resource = context.fetchResource(Resource.class, url);
     if (resource != null) {
       if (fetchCacheMaxSize <= 0) {
@@ -1577,9 +1708,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       return copy;
     }
     if (fetcher != null) {
-      return fetcher.fetch(validator, appContext, url);
+      return fetcher.fetch(validator, frame, appContext, url);
     }
     return null;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
+    // the form without the frame: for a caller that has none
+    return fetch(validator, null, appContext, url);
   }
 
   /**
@@ -1640,7 +1781,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
     Resource resource = context.fetchResource(StructureDefinition.class, url);
     if (resource != null) {
       return ReferenceValidationPolicy.CHECK_VALID;
@@ -1648,10 +1789,20 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (!isHl7OrFhirHost(url)) {
       return ReferenceValidationPolicy.IGNORE;
     } else if (policyAdvisor != null) {
-      return policyAdvisor.policyForReference(validator, appContext, path, url, destinationType);
+      return policyAdvisor.policyForReference(validator, frame, appContext, path, url, destinationType);
     } else {
       return ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE;
     }
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+    // the form without the frame: for a caller that has none
+    return policyForReference(validator, null, appContext, path, url, destinationType);
   }
 
   @Override
@@ -1679,7 +1830,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
+  public boolean resolveURL(IResourceValidator validator, IValidationFrame frame, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
     // some of this logic might take a while, and it's not going to change once loaded
     if (resolvedUrls .containsKey(type+"|"+url)) {
       return resolvedUrls.get(type+"|"+url);
@@ -1710,10 +1861,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       return false; // todo... how to access settings from here?
     }
     if (url.contains("*") && !url.contains("?")) {
-      if (cu == null) {
-        cu = new ContextUtilities(context);
-      }
-      List<StructureMap> maps = cu.listMaps(url);
+      List<StructureMap> maps = StructureMapTools.listMaps(context, url);
       if (!maps.isEmpty()) {
         return true;
       }
@@ -1721,7 +1869,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
     if (fetcher != null) {
       try {
-        boolean ok = fetcher.resolveURL(validator, appContext, path, url, rules, type, canonical, targets);
+        boolean ok = fetcher.resolveURL(validator, frame, appContext, path, url, rules, type, canonical, targets);
         resolvedUrls.put(type+"|"+url, ok);
         return ok;
       } catch (Exception e) {
@@ -1734,9 +1882,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     return false;
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
+    // the form without the frame: for a caller that has none
+    return resolveURL(validator, null, appContext, path, url, rules, type, canonical, targets);
+  }
+
 
   @Override
-  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws URISyntaxException {
     Resource res = context.fetchResource(Resource.class, url);
     if (res != null) {
       if (res instanceof CanonicalResource) {
@@ -1745,12 +1903,32 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         return null;
       }
     }
-    return fetcher != null ? fetcher.fetchCanonicalResource(validator, appContext, url) : null;
+    return fetcher != null ? fetcher.fetchCanonicalResource(validator, frame, appContext, url) : null;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+    // the form without the frame: for a caller that has none
+    return fetchCanonicalResource(validator, null, appContext, url);
   }
 
   @Override
-  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
-    return fetcher != null && fetcher.fetchesCanonicalResource(validator, url);
+  public boolean fetchesCanonicalResource(IResourceValidator validator, IValidationFrame frame, String url) {
+    return fetcher != null && fetcher.fetchesCanonicalResource(validator, frame, url);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
+    // the form without the frame: for a caller that has none
+    return fetchesCanonicalResource(validator, null, url);
   }
 
   @Override
@@ -1776,7 +1954,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) {
     Set<ResourceVersionInformation> res = new HashSet<>();
     for (Resource r : context.fetchResourceVersions(Resource.class, url)) {
       if (r instanceof CanonicalResource) {
@@ -1785,9 +1963,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
     }
     if (fetcher != null) {
-        res.addAll(fetcher.fetchCanonicalResourceVersions(validator, appContext, url));
+        res.addAll(fetcher.fetchCanonicalResourceVersions(validator, frame, appContext, url));
     }
     return res;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+    // the form without the frame: for a caller that has none
+    return fetchCanonicalResourceVersions(validator, null, appContext, url);
   }
 
   @Override

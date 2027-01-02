@@ -36,7 +36,8 @@ public class TimeTracker {
     globalStart = System.nanoTime();
   }
 
-  public Session start(String name) {
+  /** start() and Session.end() can be called from any thread; what's counted is then the time of all the threads added up */
+  public synchronized Session start(String name) {
     Counter c = null;
     for (Counter t : records) {
       if (t.name.equals(name)) {
@@ -52,7 +53,7 @@ public class TimeTracker {
     return session;
   }
 
-  private void endSession(Session session) {
+  private synchronized void endSession(Session session) {
     sessions.remove(session);
     Counter c = null;
     for (Counter t : records) {
@@ -64,7 +65,7 @@ public class TimeTracker {
     c.length = c.length + System.nanoTime() - session.start;
   }
   
-  public String report() {
+  public synchronized String report() {
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
     for (Counter c : records) {
       if (c.count == 1) {
@@ -87,13 +88,14 @@ public class TimeTracker {
     return DurationUtil.presentDuration(System.nanoTime() - globalStart);
   }
 
-  public String milestone() {
+  // the milestone is read and written under the same lock as the counters
+  public synchronized String milestone() {
     long start = milestone == 0 ? globalStart : milestone;
     milestone = System.nanoTime();
     return DurationUtil.presentDuration(milestone - start);
   }
 
-  public boolean longerThan(int i) {
+  public synchronized boolean longerThan(int i) {
     long start = milestone == 0 ? globalStart : milestone;
     long diff = (System.nanoTime() - start)/ 1000000;
     return diff > i * 1000;

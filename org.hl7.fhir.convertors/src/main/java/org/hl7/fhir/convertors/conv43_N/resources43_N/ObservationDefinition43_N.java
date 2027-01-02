@@ -56,6 +56,7 @@ public class ObservationDefinition43_N {
       tgt.addIdentifier(Identifier43_N.convertIdentifier(t));
     tgt.setPermittedDataTypeList(src.getPermittedDataType().stream()
       .map(ObservationDefinition43_N::convertObservationDataType)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasMultipleResultsAllowed())
       tgt.setMultipleResultsAllowedElement(Boolean43_N.convertBoolean(src.getMultipleResultsAllowedElement()));
@@ -94,6 +95,7 @@ public class ObservationDefinition43_N {
       tgt.addIdentifier(Identifier43_N.convertIdentifier(t));
     tgt.setPermittedDataType(src.getPermittedDataTypeList().stream()
       .map(ObservationDefinition43_N::convertObservationDataType)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasMultipleResultsAllowed())
       tgt.setMultipleResultsAllowedElement(Boolean43_N.convertBoolean(src.getMultipleResultsAllowedElement()));

@@ -208,6 +208,8 @@ public class GuidanceResponse extends DomainResource {
         throw new FHIRException("Unknown GuidanceResponseStatus code '"+codeString+"'");
         }
     public String toCode(GuidanceResponseStatus code) {
+      if (code == GuidanceResponseStatus.NULL)
+        return null;
       if (code == GuidanceResponseStatus.SUCCESS)
         return "success";
       if (code == GuidanceResponseStatus.DATAREQUESTED)

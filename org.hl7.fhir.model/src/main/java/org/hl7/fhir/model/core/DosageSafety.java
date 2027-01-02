@@ -178,6 +178,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown DoseLimitScopeVS code '"+codeString+"'");
         }
     public String toCode(DoseLimitScopeVS code) {
+      if (code == DoseLimitScopeVS.NULL)
+        return null;
       if (code == DoseLimitScopeVS.DOSAGE)
         return "dosage";
       if (code == DoseLimitScopeVS.PERIOD)

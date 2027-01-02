@@ -274,6 +274,9 @@ public class ManagedHTTPClient {
 
       URL url = uri.toURL();
       HttpUrl httpUrl = HttpUrl.get(uri);
+      if (httpUrl == null) { // e.g. a port above 65535, which java.net.URI accepts
+        throw new IOException("The URL '" + uri + "' is not a valid http(s) URL");
+      }
       boolean authCanHandle = authProvider != null && authProvider.canProvideHeaders(url);
       boolean privateNetworkAllowed = authProvider != null && authProvider.isPrivateNetworkAllowed(url);
       boolean skipNonPublicAddressCheck = !isSsrfProtectionEnabled() || privateNetworkAllowed;

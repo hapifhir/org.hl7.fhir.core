@@ -166,6 +166,8 @@ public class Observation extends DomainResource {
         throw new FHIRException("Unknown TriggeredBytype code '"+codeString+"'");
         }
     public String toCode(TriggeredBytype code) {
+      if (code == TriggeredBytype.NULL)
+        return null;
       if (code == TriggeredBytype.REFLEX)
         return "reflex";
       if (code == TriggeredBytype.REPEAT)

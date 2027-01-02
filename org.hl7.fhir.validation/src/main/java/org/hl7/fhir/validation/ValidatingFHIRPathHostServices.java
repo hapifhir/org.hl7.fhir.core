@@ -8,7 +8,6 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fml.FHIRPathHostServices;
 import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 
@@ -42,11 +41,11 @@ public class ValidatingFHIRPathHostServices extends FHIRPathHostServices {
     InstanceValidator val = new InstanceValidator(engine.getWorker(), null, null);
     List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
     if (item instanceof Resource) {
-      val.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), appContext, valerrors), (Resource) item, url);
+      val.validate(new ValidationFrame(new ValidatorSession(), appContext, valerrors), (Resource) item, url);
       return noErrorValidationMessages(valerrors);
     }
     if (item instanceof Element) {
-      val.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), appContext, valerrors), null, (Element) item, url);
+      val.validate(new ValidationFrame(new ValidatorSession(), appContext, valerrors), null, (Element) item, url);
       return noErrorValidationMessages(valerrors);
     }
     throw new NotImplementedException("Not done yet (ValidatingFHIRPathHostServices.conformsToProfile), when item is not element or not resource");

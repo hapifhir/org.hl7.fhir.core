@@ -7,6 +7,7 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.validation.IMessagingServices;
 import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -125,6 +126,18 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   protected void addSuppressMessageRule(@Nonnull String id, String path, boolean regex) {
     log.debug("SuppressingRule was added for: " + id + " at path " + path + " as regex?: " + regex);
+    // check the rule now: a rule that can't be evaluated would otherwise stop the validation at the first message with this id
+    if (path == null) {
+      throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': no path");
+    } else if (regex) {
+      String err = RegexTimeout.syntaxError(path);
+      if (err != null) {
+        throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': the regular expression '" + path + "' is not valid: " + err);
+      }
+    } else if (!path.isEmpty() && path.replace(".", "").isEmpty()) {
+      // a path of dots only has no segments to match
+      throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': the path '" + path + "' is not valid");
+    }
     suppressMessageRules.add(new SuppressMessageRule(id, path, regex));
   }
   
@@ -152,19 +165,32 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
     if (base != null) {
-      return base.policyForReference(validator, appContext, path, url, destinationType);      
+      return base.policyForReference(validator, frame, appContext, path, url, destinationType);      
     } else {
       return super.policyForReference(validator, appContext, path, url, destinationType);
     }
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+  public final ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
+                                                      String path,
+                                                      String url,
+                                                      ReferenceDestinationType destinationType) {
+    // the form without the frame: for a caller that has none
+    return policyForReference(validator, null, appContext, path, url, destinationType);
+  }
+
+  @Override
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                                StructureDefinition structure,
                                                                ElementDefinition element,
                                                                String containerType,
@@ -173,37 +199,79 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                                String path,
                                                                String url) {
     if (base != null) {
-      return base.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
+      return base.policyForContained(validator, frame, appContext, structure, element, containerType, containerId, containingResourceType, path, url);      
     } else {
       return super.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
     }
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public final ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+                                                               StructureDefinition structure,
+                                                               ElementDefinition element,
+                                                               String containerType,
+                                                               String containerId,
+                                                               Element.SpecialElement containingResourceType,
+                                                               String path,
+                                                               String url) {
+    // the form without the frame: for a caller that has none
+    return policyForContained(validator, null, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+  }
+
+  @Override
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
       StructureDefinition type,
       String path) {
     if (base != null) {
-      return base.policyForResource(validator, appContext, type, path);      
+      return base.policyForResource(validator, frame, appContext, type, path);      
     } else {
       return super.policyForResource(validator, appContext, type, path);
     }
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public final EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+      StructureDefinition type,
+      String path) {
+    // the form without the frame: for a caller that has none
+    return policyForResource(validator, null, appContext, type, path);
+  }
+
+  @Override
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                       StructureDefinition structure,
                                                       ElementDefinition element,
                                                       String path) {
     if (base != null) {
-      return base.policyForElement(validator, appContext, structure, element, path);      
+      return base.policyForElement(validator, frame, appContext, structure, element, path);      
     } else {
       return super.policyForElement(validator, appContext, structure, element, path);
     }
   }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+                                                      StructureDefinition structure,
+                                                      ElementDefinition element,
+                                                      String path) {
+    // the form without the frame: for a caller that has none
+    return policyForElement(validator, null, appContext, structure, element, path);
+  }
   
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -212,14 +280,31 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         ValueSet valueSet,
                                                         List<String> systems) {
     if (base != null) {
-      return base.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
+      return base.policyForCodedContent(validator, frame, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);      
     } else {
       return super.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
     }
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public final EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+                                                        String stackPath,
+                                                        ElementDefinition definition,
+                                                        StructureDefinition structure,
+                                                        BindingKind kind,
+                                                        AdditionalBindingPurpose purpose,
+                                                        ValueSet valueSet,
+                                                        List<String> systems) {
+    // the form without the frame: for a caller that has none
+    return policyForCodedContent(validator, null, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+  }
+
+  @Override
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                         String stackPath,
                                                         ElementDefinition definition,
                                                         StructureDefinition structure,
@@ -228,9 +313,62 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         IMessagingServices msgServices,
                                                         List<ValidationMessage> messages) {
     if (base != null) {
-      return base.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
+      return base.getImpliedProfilesForResource(validator, frame, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);      
     } else {
       return super.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+    }
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+                                                        String stackPath,
+                                                        ElementDefinition definition,
+                                                        StructureDefinition structure,
+                                                        Element resource,
+                                                        boolean valid,
+                                                        IMessagingServices msgServices,
+                                                        List<ValidationMessage> messages) {
+    // the form without the frame: for a caller that has none
+    return getImpliedProfilesForResource(validator, null, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+  }
+
+  @Override
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    if (base != null) {
+      return base.policyForSpecialValidation(validator, frame, appContext, rule, stackPath, resource, element);
+    } else {
+      // the form without the frame, which a subclass may have overridden
+      return policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    }
+  }
+
+  @Override
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    if (base != null) {
+      return base.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    } else {
+      return super.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    }
+  }
+
+  @Override
+  public String relativeDatePlaceHolder() {
+    if (base != null) {
+      return base.relativeDatePlaceHolder();
+    } else {
+      return super.relativeDatePlaceHolder();
     }
   }
 

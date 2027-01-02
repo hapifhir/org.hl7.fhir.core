@@ -145,9 +145,9 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       LiquidRendererContext ctxt = (LiquidRendererContext) appContext;
       ResourceWrapper r = null;
       if (base instanceof Element) {
-        r = ResourceWrapper.forType(context.getContextUtilities(), (Element) base);
+        r = ResourceWrapper.forType(context.getWorker(), (Element) base);
       } else if (base instanceof DataType) {
-        r = ResourceWrapper.forType(context.getContextUtilities(), (DataType) base);        
+        r = ResourceWrapper.forType(context.getWorker(), (DataType) base);        
       } else {
         return base.toString(); 
       }

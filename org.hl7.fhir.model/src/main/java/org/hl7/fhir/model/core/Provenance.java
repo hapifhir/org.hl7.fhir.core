@@ -208,6 +208,8 @@ public class Provenance extends DomainResource {
         throw new FHIRException("Unknown ProvenanceEntityRole code '"+codeString+"'");
         }
     public String toCode(ProvenanceEntityRole code) {
+      if (code == ProvenanceEntityRole.NULL)
+        return null;
       if (code == ProvenanceEntityRole.REVISION)
         return "revision";
       if (code == ProvenanceEntityRole.QUOTATION)

@@ -668,6 +668,24 @@ public class VersionUtilities {
   }
 
 
+  private static final Set<String> METADATA_RESOURCE_NAMES = Set.of("ActivityDefinition", "ChargeItemDefinition", "Citation", "CodeSystem", "ConceptMap",
+      "ConditionDefinition", "EventDefinition", "Evidence", "EvidenceReport", "EvidenceVariable", "Library", "Measure", "MedicationKnowledge", "NamingSystem",
+      "ObservationDefinition", "PlanDefinition", "Questionnaire", "SpecimenDefinition", "ValueSet");
+
+  /**
+   * The resources that are metadata resources (canonical resources that also have the content that the
+   * MetadataResource interface defines). From R5 on, the definition of a resource says that it implements
+   * MetadataResource, and this list is not needed. Before that nothing says so, and the resources that have these
+   * names are taken to be the metadata resources: the list is that of R5, whatever the version is (a resource that
+   * the version doesn't have is just not found)
+   *
+   * @param version FHIR version string. Not used for now: there is one list for all the versions before R5
+   * @return the names of the metadata resources (the same set each time: it can't be changed)
+   */
+  public static Set<String> getMetadataResourceNames(String version) {
+    return METADATA_RESOURCE_NAMES;
+  }
+
   /**
    * same as getCanonicalResourceNames but add R5 supported types that are canonical too
    */
@@ -723,6 +741,7 @@ public class VersionUtilities {
       res.add("ServiceDefinition");
       res.add("PlanDefinition");
       res.add("Measure");
+      res.add("Library");
       res.add("TestScript");
 
     }
@@ -1099,7 +1118,8 @@ public class VersionUtilities {
       }
     } else if (v2 == null) {
       return inverted ? -1 : 1;
-    } else if (asInteger || Utilities.isInteger(v2) && !Utilities.isInteger(v1)) {
+    } else if (asInteger) {
+      // (labels are compared as text. This also tested "v2 is an integer and v1 is not", which could only throw a NumberFormatException for v1)
       int r = Integer.compare(Integer.parseInt(v1), Integer.parseInt(v2));
       if (r == 0) {
         return 0;
@@ -1382,7 +1402,8 @@ public class VersionUtilities {
             return 0;
           }
         case "integer":
-          return Integer.compare(Integer.parseInt(version1), Integer.parseInt(version2));
+          // not Integer.parseInt: a version such as 20240101000000 is too large for an int
+          return new java.math.BigInteger(version1).compareTo(new java.math.BigInteger(version2));
         case "alpha":
         default:
           return version1.compareTo(version2);

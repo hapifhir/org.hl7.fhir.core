@@ -15,6 +15,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.*;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -220,11 +221,12 @@ public class ValueSetValidator extends BaseValidator {
         Element n = ext.getExtension("name");
         if (n != null && n.getNamedChildValue("value") != null) {
           Element d = ext.getExtension("documentation");
-          NodeStack estack = stack.push(ext, i, null, null);
+          int index = vs.getChildrenByName("extension").indexOf(ext); // where it is among all the extensions, for the path
+          NodeStack estack = stack.push(ext, index, null, null);
           String name = n.getNamedChildValue("value");
           if (d == null) {                     
-            warning(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
-            parameters.add(new ParameterDeclaration(ext, n.primitiveValue(), null));            
+            warning(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, false, I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
+            parameters.add(new ParameterDeclaration(ext, name, null));            
           } else {
             parameters.add(new ParameterDeclaration(ext, name, d == null ? null : d.getNamedChildValue("value")));
           }
@@ -241,11 +243,11 @@ public class ValueSetValidator extends BaseValidator {
       List<Element> composes = vs.getChildrenByName("compose");
       int cc = 0;     
       for (Element compose : composes) {
-        ok = validateValueSetCompose(valContext, errors, compose, stack.push(compose, composes.size() > 1 ? cc : -1, null, null), vs.getNamedChildValue("url", false), "retired".equals(vs.getNamedChildValue("url", false)), vs, parameters, vss) && ok;
+        ok = validateValueSetCompose(valContext, errors, compose, stack.push(compose, composes.size() > 1 ? cc : -1, null, null), vs.getNamedChildValue("url", false), "retired".equals(vs.getNamedChildValue("status", false)), vs, parameters, vss) && ok;
         cc++;
       }
       for (ParameterDeclaration p : parameters) {
-        warning(valContext.getFrame(), errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, i, null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
+        warning(valContext.getFrame(), errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, vs.getChildrenByName("extension").indexOf(p.ext), null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
       }
       List<Element> expansions = vs.getChildrenByName("expansion");
       cc = 0;
@@ -261,7 +263,7 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean checkShareableValueSet(ValidationContext valContext, List<ValidationMessage> errors, Element vs, NodeStack stack) {
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       if (valContext.getFrame().getSettings().isForPublication()) { 
         if (isHL7(vs)) {
           boolean ok = true;
@@ -412,7 +414,7 @@ public class ValueSetValidator extends BaseValidator {
       }
     }      
 
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       List<Element> valuesets = include.getChildrenByName("valueSet");
       int i = 0;
       for (Element ve : valuesets) {
@@ -477,7 +479,7 @@ public class ValueSetValidator extends BaseValidator {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), system);
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), system);
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
               system, cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
         }
@@ -531,7 +533,7 @@ public class ValueSetValidator extends BaseValidator {
         }
       } else {
         if (system.startsWith("urn:oid:")) {
-          List<CodeSystem> csl = cu.fetchByIdentifier(CodeSystem.class, system);
+          List<CodeSystem> csl = StructureDefinitionUtilities.fetchByIdentifier(context, CodeSystem.class, system);
           if (!csl.isEmpty()) {
             if (csl.size() == 1) {
               ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID, system, csl.get(0).getUrl()) && ok;
@@ -557,7 +559,7 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
       }
-      if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
         if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;
@@ -597,10 +599,14 @@ public class ValueSetValidator extends BaseValidator {
                   cc++;
                 }
                 executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
+              } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+                // the limit on the number of messages was reached: InstanceValidator.validate handles this
+                throw e;
               } catch (Exception e) {
                 ok = false;
-                VSCodingValidationRequest cv = batch.get(0);
-                rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
+                // the batch is empty if the exception came from the first concept
+                String path = batch.isEmpty() ? stack.getLiteralPath() : batch.get(0).getStack().getLiteralPath();
+                rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, path, false, e.getMessage());
               }
             }
           }
@@ -852,6 +858,7 @@ public class ValueSetValidator extends BaseValidator {
         pok = warning(frame, errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY, property, system, CommaSeparatedStringBuilder.join(",", knownNames));
       }
       if (pok) {
+        csChecker.checkFilterProperty(frame, stack, property);
         PropertyValidationRules rules = csChecker.rulesForFilter(property, EnumSet.noneOf(PropertyOperation.class));
         if (rules != null) {
           if (!rules.getOps().isEmpty()) {
@@ -1151,15 +1158,21 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   /**
-   * A url for the value set's compose, to expand it and check codes against it: made from the compose itself (a
-   * name-based UUID), so that the same compose has the same url every time. What the terminology cache keeps is
-   * keyed on the url (a code validated against the value set), and a new url every run would add entries that are
-   * never used again. Two value sets with the same compose share the answers, as they should: the compose (and the
-   * expansion parameters it declares) decides what's in them
+   * A url for the value set's compose, to expand it and check codes against it: made from what decides what's in
+   * the value set (a name-based UUID), so that the same definition has the same url every time. What the terminology
+   * cache keeps is keyed on the url (a code validated against the value set), and a new url every run would add
+   * entries that are never used again.
+   * <p>
+   * What decides what's in the value set is its compose, the extensions on the value set (the expansion parameters
+   * it declares, and the like), and the resources it contains (a contained code system that the compose includes
+   * from). All three go into the url: two value sets that differ in any of them are different value sets, and must
+   * not share answers - and two that are the same in all of them do share them, as they should
    */
   private String composeUrl(ValueSet vs) {
     ValueSet c = new ValueSet();
     c.setCompose(vs.getCompose());
+    c.getExtensionList().addAll(vs.getExtensionList());
+    c.getContainedList().addAll(vs.getContainedList());
     String json;
     try {
       json = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).composeString(c);
@@ -1527,7 +1540,7 @@ public class ValueSetValidator extends BaseValidator {
         codes.add(extractCode(s));
         c++;
         if (c == 5) {
-          more = true;
+          more = set.size() > 5;
           break;
         }
       }
@@ -1588,10 +1601,13 @@ public class ValueSetValidator extends BaseValidator {
                                                     Set<String> versionedSystems, Set<String> unversionedSystems, Map<String, Set<String>> properties, Set<String> keys, AtomicInteger count,
                                                     List<VSCodingValidationRequest> displayChecks) {
     boolean ok = true;
-    count.getAndAdd(1);
     String system = contains.getNamedChildValue("system");
     String version = contains.getNamedChildValue("version");
     String code = contains.getNamedChildValue("code");
+    if (code != null) {
+      // an entry with no code is a group, not a concept: expansion.total doesn't count it
+      count.getAndAdd(1);
+    }
     if (system != null) {
       if (version == null) {
         unversionedSystems.add(system);

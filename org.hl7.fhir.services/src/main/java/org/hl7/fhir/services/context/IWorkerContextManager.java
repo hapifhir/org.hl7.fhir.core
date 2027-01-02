@@ -4,6 +4,7 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.utilities.npm.BasePackageCacheManager;
 import org.hl7.fhir.utilities.npm.IPackageCacheManager;
@@ -14,6 +15,38 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * How content gets into a context, and how the context is configured.
+ *
+ * <h2>Changes in 7.0.12 (towards a worker context that threads can share)</h2>
+ *
+ * What an implementation has to change:
+ * <ul>
+ * <li>ISnapshotGenerator, getSnapshotGenerator() and setSnapshotGenerator() are new. The context doesn't know how to
+ *   generate a snapshot itself: the application gives it a generator (org.hl7.fhir.services has one,
+ *   SnapshotGenerator), and it is the context that decides when to use it</li>
+ * <li>cacheResources(Collection) is new: a set of resources that may depend on each other, in any order</li>
+ * </ul>
+ *
+ * What a user has to know, once the context is sealed (see IWorkerContext.isSealed()):
+ * <ul>
+ * <li>cacheResource() freezes the resource as it's added, so it has to be ready: a profile gets its snapshot first, from
+ *   what is already in the context. If what it's based on isn't there yet, it goes in without a snapshot, and stays
+ *   that way. Use cacheResources() for resources that depend on each other</li>
+ * <li>loadFromPackage() and the other package loaders get the whole package ready before any of it is added, so that
+ *   no one sees part of a package. A package counts as loaded when that has finished: a thread that asks for a
+ *   package that another thread is loading waits for it, and must not be holding a lock that the loading needs</li>
+ * <li>setLocale() throws if the locale is different to the one the context was sealed with, and setPackageManager()
+ *   throws: configure the context before it is sealed</li>
+ * </ul>
+ *
+ * And whether or not it is sealed:
+ * <ul>
+ * <li>getLoadedPackages() returns a copy that can't be changed (adding to it used to be how a package was marked as
+ *   loaded: SimpleWorkerContext has markPackageLoaded() for that). It doesn't list a package that another thread is
+ *   still loading</li>
+ * </ul>
+ */
 public interface IWorkerContextManager {
 
   interface IPackageLoadingTracker {
@@ -23,6 +56,21 @@ public interface IWorkerContextManager {
   interface ICanonicalResourceLocator {
     void findResource(Object caller, String url, VersionResolutionRules rules); // if it can be found, put it in the context
   }
+
+  /**
+   * Generating snapshots requires some infrastructure provided by the application.
+   *
+   * the host application can provide a factory that generates snapshots on request,
+   * for if profile snapshots are generated lazily.
+   *
+   * Note that only simplifier published projects come without snapshots
+   *
+   */
+  interface ISnapshotGenerator {
+    void generateSnapshot(IWorkerContext context, StructureDefinition profile);
+  }
+  ISnapshotGenerator getSnapshotGenerator();
+  void setSnapshotGenerator(ISnapshotGenerator generator);
 
   IPackageCacheManager packageManager();
 
@@ -58,6 +106,19 @@ public interface IWorkerContextManager {
    * @throws FHIRException
    */
   public void cacheResource(Resource res) throws FHIRException;
+
+  /**
+   * cache a set of resources that may depend on each other - a profile and the profile it is based on, say - in
+   * any order.
+   *
+   * In a context that isn't sealed (see IWorkerContext.isSealed()) this is the same as calling cacheResource for
+   * each. In a sealed context a resource is frozen as it's added, so a profile has to have its snapshot by then: the
+   * set is got ready together, so that a snapshot can be generated from a profile that comes later in the set
+   *
+   * @param resources
+   * @throws FHIRException
+   */
+  public void cacheResources(java.util.Collection<? extends Resource> resources) throws FHIRException;
 
 
   /**

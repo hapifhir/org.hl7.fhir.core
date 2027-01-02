@@ -28,7 +28,7 @@ public class CompactRenderer extends ValidationOutputRenderer {
   public void render(OperationOutcome op) throws IOException {
     if (split) {
       File file = ManagedFileAccess.file(Utilities.path(dir.getAbsolutePath(), FileUtilities.changeFileExt(tail(ExtensionUtilities.readStringExtension(op, ExtensionDefinitions.EXT_OO_FILE)), ".txt")));
-      if (op.isSuccess()) {
+      if (nothingToReport(op)) {
         if (file.exists()) {
           file.delete();
         }
@@ -42,6 +42,19 @@ public class CompactRenderer extends ValidationOutputRenderer {
     }
   }
 
+  /**
+   * true if all the issues are informational messages (such as 'All OK'). OperationOutcome.isSuccess()
+   * is not used here because it decides at the first issue, and so misses errors after an information message
+   */
+  private boolean nothingToReport(OperationOutcome op) {
+    for (OperationOutcome.OperationOutcomeIssueComponent issue : op.getIssueList()) {
+      if (!issue.hasSeverity() || issue.isWarningOrMore() || issue.getCode() != OperationOutcome.IssueType.INFORMATIONAL) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private void render(PrintStream d, OperationOutcome op) throws IOException {
     if (split) {
       d.println(ManagedFileAccess.file(ExtensionUtilities.readStringExtension(op, ExtensionDefinitions.EXT_OO_FILE)).getName()+" "+getRunDate()+":");
@@ -50,18 +63,20 @@ public class CompactRenderer extends ValidationOutputRenderer {
       d.println("----------------------------------------------------------------------------------");
       d.println(ExtensionUtilities.readStringExtension(op, ExtensionDefinitions.EXT_OO_FILE)+" "+getRunDate());
     }
-    List<String> lines = new ArrayList<>();
+    // each entry is the sort key and the text to print. They are kept apart because the path, which is in both, can contain any character
+    List<String[]> lines = new ArrayList<>();
     for (OperationOutcome.OperationOutcomeIssueComponent issue : op.getIssueList()) {
       String path = issue.hasExpression() ? issue.getExpressionList().get(0).asStringValue() : "n/a";
       int line = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_LINE, -1);
-      int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);      
-      lines.add(Utilities.padLeft(Integer.toString(line), '0', 8) + ":" + Utilities.padLeft(Integer.toString(col), '0', 8)+":"+
-      path+"|["+Integer.toString(line) + ", " + Integer.toString(col)+"] "+path+": "+issue.getSeverity().getDisplay()+" - "+issue.getDetails().getText()+
-      renderMessageId(issue));
+      int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);
+      String text = "["+Integer.toString(line) + ", " + Integer.toString(col)+"] "+path+": "+issue.getSeverity().getDisplay()+" - "+issue.getDetails().getText()+
+      renderMessageId(issue);
+      lines.add(new String[] { Utilities.padLeft(Integer.toString(line), '0', 8) + ":" + Utilities.padLeft(Integer.toString(col), '0', 8)+":"+
+      path+"|"+text, text });
     }
-    Collections.sort(lines);
-    for (String s : lines) {
-      d.println(s.substring(s.indexOf("|")+1));
+    Collections.sort(lines, (l1, l2) -> l1[0].compareTo(l2[0]));
+    for (String[] s : lines) {
+      d.println(s[1]);
     }
     if (split) {
     } else {

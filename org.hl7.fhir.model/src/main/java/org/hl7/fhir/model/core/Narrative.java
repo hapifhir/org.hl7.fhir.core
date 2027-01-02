@@ -181,6 +181,8 @@ public class Narrative extends BaseNarrative implements INarrative {
         throw new FHIRException("Unknown NarrativeStatus code '"+codeString+"'");
         }
     public String toCode(NarrativeStatus code) {
+      if (code == NarrativeStatus.NULL)
+        return null;
       if (code == NarrativeStatus.GENERATED)
         return "generated";
       if (code == NarrativeStatus.EXTENSIONS)

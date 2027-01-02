@@ -13,7 +13,12 @@ public class Base64UtilTest {
     "AAAA",
     "AAAABBBB",
     "AA AA BB BB ",
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 /+===="
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 /+",
+    "AA==",
+    "AAA=",
+    "AAAABB==",
+    "AAAA AA=\n=",
+    ""
   })
   public void testValidBase64(String base64) {
     assertTrue(Base64Util.isValidBase64(base64));
@@ -23,6 +28,15 @@ public class Base64UtilTest {
   @ValueSource(strings = {
     "A==", // Improperly padded
     "A(B=", // Invalid character in the default encoding
+    "AA=C", // padding in the middle
+    "A=AA",
+    "=AAA",
+    "AA==AA==", // two padded parts: padding is only at the end
+    "AAAA====", // more than two
+    "A===",
+    "AAA", // not a multiple of four
+    "AA-_", // the alphabet of base64url
+    "AAA\u00e9", // a letter that is not in the alphabet
   })
   public void testInvalidBase64(String base64) {
     assertFalse(Base64Util.isValidBase64(base64));

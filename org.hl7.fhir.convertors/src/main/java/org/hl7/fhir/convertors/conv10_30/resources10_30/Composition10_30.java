@@ -154,6 +154,7 @@ public class Composition10_30 {
     ConversionContext10_30.INSTANCE.getVersionConvertor_10_30().copyBackboneElement(src,tgt);
     tgt.setMode(src.getMode().stream()
       .map(Composition10_30::convertCompositionAttestationMode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasTimeElement())
       tgt.setTimeElement(DateTime10_30.convertDateTime(src.getTimeElement()));
@@ -169,6 +170,7 @@ public class Composition10_30 {
     ConversionContext10_30.INSTANCE.getVersionConvertor_10_30().copyBackboneElement(src,tgt);
     tgt.setMode(src.getMode().stream()
       .map(Composition10_30::convertCompositionAttestationMode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasTimeElement())
       tgt.setTimeElement(DateTime10_30.convertDateTime(src.getTimeElement()));

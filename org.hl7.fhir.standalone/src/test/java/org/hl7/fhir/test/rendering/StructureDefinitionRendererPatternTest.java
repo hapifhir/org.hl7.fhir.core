@@ -133,7 +133,7 @@ public class StructureDefinitionRendererPatternTest {
   }
 
   private String render(StructureDefinition sd, boolean diff, boolean attributeTable) throws Exception {
-    ResourceWrapper resource = ResourceWrapper.forResource(rc.getContextUtilities(), (Resource) sd);
+    ResourceWrapper resource = ResourceWrapper.forResource(rc.getWorker(), (Resource) sd);
     StructureDefinitionRenderer renderer = new StructureDefinitionRenderer(rc);
     RenderingStatus status = new RenderingStatus();
     XhtmlNode node = attributeTable

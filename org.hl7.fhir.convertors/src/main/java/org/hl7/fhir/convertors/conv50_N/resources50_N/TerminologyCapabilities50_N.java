@@ -262,7 +262,8 @@ public class TerminologyCapabilities50_N {
     if (src.hasCompositional())
       tgt.setCompositionalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getCompositionalElement()));
     for (Enumeration<Enumerations.CommonLanguages> t : src.getLanguage())
-      tgt.getLanguageList().add(convertLanguage(t));
+      if (!t.isEmpty())
+        tgt.getLanguageList().add(convertLanguage(t));
     for (org.hl7.fhir.r5.model.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent t : src.getFilter())
       tgt.getFilterList().add(convertTerminologyCapabilitiesCodeSystemVersionFilterComponent(t));
     for (org.hl7.fhir.r5.model.CodeType t : src.getProperty())
@@ -287,7 +288,8 @@ public class TerminologyCapabilities50_N {
     if (src.hasCompositional())
       tgt.setCompositionalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getCompositionalElement()));
     for (org.hl7.fhir.model.core.CodeType t : src.getLanguageList())
-      tgt.getLanguage().add(convertLanguage(t));
+      if (!t.isEmpty())
+        tgt.getLanguage().add(convertLanguage(t));
     for (org.hl7.fhir.model.core.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionFilterComponent t : src.getFilterList())
       tgt.getFilter().add(convertTerminologyCapabilitiesCodeSystemVersionFilterComponent(t));
     for (org.hl7.fhir.model.core.CodeType t : src.getPropertyList())

@@ -32,13 +32,20 @@ class NonPublicAddressRejectingDnsTests {
       "ff02::1",          // IPv6 multicast
       "0.1.2.3",          // 0.0.0.0/8 "this network", other than the unspecified address itself
       "64:ff9b::7f00:1",  // NAT64-synthesized address embedding 127.0.0.1
+      "2001:2::1",        // benchmarking, in 2001::/23 (IETF protocol assignments)
+      "2001:20::1",       // ORCHIDv2, in 2001::/23
+      "2001:1ff::1",      // the end of 2001::/23
+      "2001:db8::1",      // documentation
+      "3fff::1",          // documentation (3fff::/20)
+      "3fff:fff::1",      // the end of 3fff::/20
       "169.254.169.254",  // AWS/GCP/Azure IMDS (explicitly blocked, also link-local)
       "192.0.0.192"       // Oracle metadata (explicitly blocked)
     );
   }
 
   static Stream<String> publicLiteralIps() {
-    return Stream.of("8.8.8.8", "1.1.1.1", "2001:4860:4860::8888");
+    return Stream.of("8.8.8.8", "1.1.1.1", "2001:4860:4860::8888",
+      "2001:200::1"); // the first address after 2001::/23
   }
 
   @ParameterizedTest

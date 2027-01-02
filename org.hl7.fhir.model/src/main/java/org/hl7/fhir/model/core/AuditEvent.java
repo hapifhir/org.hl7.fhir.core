@@ -194,6 +194,8 @@ public class AuditEvent extends DomainResource {
         throw new FHIRException("Unknown AuditEventAction code '"+codeString+"'");
         }
     public String toCode(AuditEventAction code) {
+      if (code == AuditEventAction.NULL)
+        return null;
       if (code == AuditEventAction.C)
         return "C";
       if (code == AuditEventAction.R)
@@ -387,6 +389,8 @@ public class AuditEvent extends DomainResource {
         throw new FHIRException("Unknown AuditEventSeverity code '"+codeString+"'");
         }
     public String toCode(AuditEventSeverity code) {
+      if (code == AuditEventSeverity.NULL)
+        return null;
       if (code == AuditEventSeverity.EMERGENCY)
         return "emergency";
       if (code == AuditEventSeverity.ALERT)

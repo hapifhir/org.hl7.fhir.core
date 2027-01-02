@@ -180,7 +180,8 @@ public class CodeSystem50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.FilterOperator> t : src.getOperator())
-      tgt.getOperatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(t));
+      if (!t.isEmpty())
+        tgt.getOperatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(t));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     return tgt;
@@ -196,7 +197,8 @@ public class CodeSystem50_N {
     if (src.hasDescription())
       tgt.setDescriptionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getDescriptionElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.FilterOperator> t : src.getOperatorList())
-      tgt.getOperator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(t));
+      if (!t.isEmpty())
+        tgt.getOperator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFilterOperator(t));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     return tgt;

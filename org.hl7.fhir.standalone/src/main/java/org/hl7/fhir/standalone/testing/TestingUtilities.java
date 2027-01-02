@@ -42,6 +42,17 @@ public class TestingUtilities extends BaseTestingUtilities {
 
   }
 
+  /**
+   * The contexts that getSharedWorkerContext() hands out, by FHIR version (major.minor).
+   *
+   * Not thread safe, and neither is what's in it. The map is a plain HashMap that is filled on first use with no
+   * locking, and the contexts are not sealed: they are shared by every test class that asks for one, they load
+   * resources lazily and generate snapshots on first use, and some tests add to them. Building a context here also
+   * changes settings that apply to the whole JVM (TerminologyCache.setCacheErrors(), the package provider that
+   * injectCorePackageLoader() sets). So test classes that use TestingUtilities must not be run in parallel: one
+   * thread at a time. A test that needs a context for more than one thread makes its own and seals it
+   * (see BaseWorkerContext.seal())
+   */
   static public Map<String, SimpleWorkerContext> sharedContexts;
 
   final static public String DEFAULT_CONTEXT_VERSION = "6.0.0-snapshot1";
@@ -56,6 +67,8 @@ public class TestingUtilities extends BaseTestingUtilities {
 
   /**
    * Get an existing instantiation of a WorkerContext if available
+   *
+   * Not thread safe: see sharedContexts. Test classes that use this must not run in parallel
    *
    * @param fhirVersion FHIR Version to get context for
    * @return

@@ -19,7 +19,8 @@ public class NamedItemList<T extends org.hl7.fhir.utilities.NamedItemList.NamedI
   private static final int SIZE_CUTOFF_MAP = 10;
 
 
-  private List<T> list = new ArrayList<>();
+  // final, so that a list that another thread made (an element's child list is made when first asked for) is never seen half built
+  private final List<T> list = new ArrayList<>();
   // the by-name index, built lazily. Reading the list (getByName) from several threads at once is
   // safe: the index is built into a local map and only published once it's complete, through a
   // volatile field (two threads may both build it; that's harmless). Changing the list is not

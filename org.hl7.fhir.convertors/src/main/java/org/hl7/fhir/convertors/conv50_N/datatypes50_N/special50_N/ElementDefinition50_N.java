@@ -19,7 +19,8 @@ public class ElementDefinition50_N {
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ElementDefinition.PropertyRepresentation> t : src.getRepresentation())
-      tgt.getRepresentationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertPropertyRepresentation(t), src.fhirType(), "representation"));
+      if (!t.isEmpty())
+        tgt.getRepresentationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertPropertyRepresentation(t), src.fhirType(), "representation"));
     if (src.hasSliceName())
       tgt.setSliceNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
@@ -57,6 +58,9 @@ public class ElementDefinition50_N {
       tgt.setOrderMeaningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getOrderMeaningElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "fixed", tgt, tgt.getExtension());
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "pattern", tgt, tgt.getExtension());
+    // the validator compares these with content in the version they came from, so the values in that version are kept with them
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.getExampleList().add(convertElementDefinitionExampleComponent(t));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "minValue", tgt, tgt.getExtension());
@@ -94,7 +98,8 @@ public class ElementDefinition50_N {
     if (src.hasPath())
       tgt.setPathElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getPathElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ElementDefinition.PropertyRepresentation> t : src.getRepresentationList())
-      tgt.getRepresentation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertPropertyRepresentation(t), src.fhirType(), "representation"));
+      if (!t.isEmpty())
+        tgt.getRepresentation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertPropertyRepresentation(t), src.fhirType(), "representation"));
     if (src.hasSliceName())
       tgt.setSliceNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getSliceNameElement()));
     if (src.hasSliceIsConstraining())
@@ -257,7 +262,8 @@ public class ElementDefinition50_N {
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfileList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ElementDefinition.AggregationMode> t : src.getAggregation())
-      tgt.getAggregationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertAggregationMode(t), src.fhirType(), "aggregation"));
+      if (!t.isEmpty())
+        tgt.getAggregationList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertAggregationMode(t), src.fhirType(), "aggregation"));
     if (src.hasVersioning())
       tgt.setVersioningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getVersioningElement(), convertReferenceVersionRules(src.getVersioningElement()), src.fhirType(), "versioning"));
     return tgt;
@@ -275,7 +281,8 @@ public class ElementDefinition50_N {
     for (org.hl7.fhir.model.core.CanonicalType t : src.getTargetProfileList())
       tgt.getTargetProfile().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ElementDefinition.AggregationMode> t : src.getAggregationList())
-      tgt.getAggregation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertAggregationMode(t), src.fhirType(), "aggregation"));
+      if (!t.isEmpty())
+        tgt.getAggregation().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertAggregationMode(t), src.fhirType(), "aggregation"));
     if (src.hasVersioning())
       tgt.setVersioningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getVersioningElement(), convertReferenceVersionRules(src.getVersioningElement()), src.fhirType(), "versioning"));
     return tgt;

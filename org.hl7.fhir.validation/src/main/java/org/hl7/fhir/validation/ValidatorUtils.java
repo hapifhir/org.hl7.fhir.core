@@ -100,16 +100,16 @@ public class ValidatorUtils {
       return new R3ToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem"), loader);
     }
     if (VersionUtilities.isR4Ver(version)) {
-      return new R4ToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem"), loader, version);
+      return new R4ToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem", "CompartmentDefinition"), loader, version);
     }
     if (VersionUtilities.isR4BVer(version)) {
-      return new R4BToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem"), loader, version);
+      return new R4BToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem", "CompartmentDefinition"), loader, version);
     }
     if (VersionUtilities.isR5Ver(version)) {
-      return new R5ToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem"), loader);
+      return new R5ToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem", "CompartmentDefinition"), loader);
     }
     if (VersionUtilities.isR6Ver(version)) {
-      return new RNToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem"), loader);
+      return new RNToRNLoader(context, Utilities.stringSet("CapabilityStatement", "StructureDefinition", "ValueSet", "CodeSystem", "SearchParameter", "OperationDefinition", "Questionnaire", "ConceptMap", "StructureMap", "NamingSystem", "CompartmentDefinition"), loader);
     }
     return null;
   }
@@ -132,8 +132,9 @@ public class ValidatorUtils {
     List<ValidationMessage> uniqueMessages = new ArrayList<ValidationMessage>();
     Set<List<String>> knownMessageLocations = new HashSet<>();
     for (ValidationMessage e : messages) {
-      // same semantics as ValidationMessage.equals: null message/location is never a duplicate
-      if (e.getMessage() == null || e.getLocation() == null || knownMessageLocations.add(List.of(e.getMessage(), e.getLocation())))
+      // as ValidationMessage.equals: null message/location is never a duplicate. The line and column are compared too:
+      // the same text at the same path can be for different content (the lines of an NDJSON file, repeats in XML, where the path has no index)
+      if (e.getMessage() == null || e.getLocation() == null || knownMessageLocations.add(List.of(e.getMessage(), e.getLocation(), Integer.toString(e.getLine()), Integer.toString(e.getCol()))))
         uniqueMessages.add(e);
     }
     //filteredValidation.sort(null);
@@ -155,7 +156,7 @@ public class ValidatorUtils {
     }
     ExtensionUtilities.addStringExtension(op, ExtensionDefinitions.EXT_VALIDATOR_VERSION, getValidatorVersionDescription());
     RenderingContext rc = new RenderingContext(context, new RendererFactory(), null, null, "http://hl7.org/fhir", "", context.getLocale(), RenderingContext.ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
-    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), op));
+    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), op));
     return op;
   }
 

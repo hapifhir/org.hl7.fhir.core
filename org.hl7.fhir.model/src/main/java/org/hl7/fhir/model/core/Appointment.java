@@ -278,6 +278,8 @@ public class Appointment extends DomainResource {
         throw new FHIRException("Unknown AppointmentStatus code '"+codeString+"'");
         }
     public String toCode(AppointmentStatus code) {
+      if (code == AppointmentStatus.NULL)
+        return null;
       if (code == AppointmentStatus.PROPOSED)
         return "proposed";
       if (code == AppointmentStatus.PENDING)
@@ -427,6 +429,8 @@ public class Appointment extends DomainResource {
         throw new FHIRException("Unknown ParticipationStatus code '"+codeString+"'");
         }
     public String toCode(ParticipationStatus code) {
+      if (code == ParticipationStatus.NULL)
+        return null;
       if (code == ParticipationStatus.ACCEPTED)
         return "accepted";
       if (code == ParticipationStatus.DECLINED)
@@ -576,6 +580,8 @@ public class Appointment extends DomainResource {
         throw new FHIRException("Unknown WeekOfMonth code '"+codeString+"'");
         }
     public String toCode(WeekOfMonth code) {
+      if (code == WeekOfMonth.NULL)
+        return null;
       if (code == WeekOfMonth.FIRST)
         return "first";
       if (code == WeekOfMonth.SECOND)

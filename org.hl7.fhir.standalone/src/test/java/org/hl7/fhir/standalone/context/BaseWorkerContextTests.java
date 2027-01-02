@@ -245,6 +245,18 @@ public class BaseWorkerContextTests {
     }
   }
 
+  /** The context validates a copy of the CodeableConcept it's given, so it's matched by content */
+  public static class CodeableConceptMatcher implements ArgumentMatcher<CodeableConcept> {
+    private final CodeableConcept left;
+
+    CodeableConceptMatcher(CodeableConcept left) { this.left = left; }
+
+    @Override
+    public boolean matches(CodeableConcept right) {
+      return right != null && left.equalsDeep(right);
+    }
+  }
+
   public static class ParametersMatcher implements ArgumentMatcher<Parameters> {
     final private Parameters left;
 
@@ -649,13 +661,13 @@ public class BaseWorkerContextTests {
     CodeableConcept codeableConcept = new CodeableConcept();
     ValueSet valueSet = new ValueSet();
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(CacheTestUtils.validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(CacheTestUtils.validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
     Mockito.doReturn(cachedValidationResult).when(terminologyCache).getValidation(cacheToken);
 
     ValidationResult actualValidationResult = context.validateCode(CacheTestUtils.validationOptions, codeableConcept, valueSet);
     assertEquals(cachedValidationResult, actualValidationResult);
 
-    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode("CodeableConcept", codeableConcept);
+    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode(eq("CodeableConcept"), any(CodeableConcept.class));
     Mockito.verify(terminologyCache).getValidation(cacheToken);
     Mockito.verify(terminologyCache, times(0)).cacheValidation(any(), any(), anyBoolean());
   }
@@ -667,12 +679,13 @@ public class BaseWorkerContextTests {
 
     CodeableConcept codeableConcept = new CodeableConcept();
     ValueSet valueSet = new ValueSet();
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(CacheTestUtils.validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(CacheTestUtils.validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
 
     ValidationResult validationResultB = context.validateCode(CacheTestUtils.validationOptions, codeableConcept, valueSet);
     assertEquals(createdValidationResult, validationResultB);
 
-    Mockito.verify(valueSetCheckerSimple).validateCode("CodeableConcept", codeableConcept);
+    // the validator writes to what it's given, so it gets a copy, and not what the caller passed
+    Mockito.verify(valueSetCheckerSimple).validateCode(eq("CodeableConcept"), argThat((CodeableConcept c) -> c != codeableConcept && c.equalsDeep(codeableConcept)));
     Mockito.verify(terminologyCache).cacheValidation(eq(cacheToken), same(createdValidationResult), eq(false));
     Mockito.verify(context, times(0)).validateOnServer2(any(), any(), any(), any(), any());
   }
@@ -685,18 +698,18 @@ public class BaseWorkerContextTests {
     ValueSet valueSet = new ValueSet();
 
     ValidationOptions validationOptions = CacheTestUtils.validationOptions.withNoClient();
-    Mockito.doReturn(pIn).when(context).constructParameters(validationOptions, codeableConcept);
+    Mockito.doReturn(pIn).when(context).constructParameters(same(validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)));
 
     TerminologyClientContext terminologyClientContext = context.getTxClientManager().getMaster();
 
     Mockito.doReturn(createdValidationResult).when(context).validateOnServer2(same(terminologyClientContext), same(valueSet), same(pIn),same(validationOptions), eq(Collections.emptySet()));
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
 
     ValidationResult validationResultB = context.validateCode(validationOptions, codeableConcept, valueSet);
 
     assertSame(createdValidationResult, validationResultB);
 
-    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode("CodeableConcept", codeableConcept);
+    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode(eq("CodeableConcept"), any(CodeableConcept.class));
     Mockito.verify(terminologyCache).cacheValidation(eq(cacheToken), same(createdValidationResult), eq(true));
     Mockito.verify(context).validateOnServer2(same(terminologyClientContext), same(valueSet), same(pIn), same(validationOptions), eq(Collections.emptySet()));
   }
@@ -870,6 +883,27 @@ public class BaseWorkerContextTests {
 
     Mockito.verify(terminologyCache).getExpansion(cacheToken);
     Mockito.verify(terminologyCache).cacheExpansion(cacheToken, actualExpansionResult, true);
+  }
+
+  @Test
+  void unloadKeepsTheDefinitions() {
+    String url = "http://example.org/cs/unload";
+    CodeSystem cs = codeSystem(url, "1.0.0", "a");
+    String otherUrl = "http://example.org/ActivityDefinition/unload";
+    ActivityDefinition other = new ActivityDefinition(); // a resource of a type that no manager holds
+    other.setId("a1");
+    other.setUrl(otherUrl);
+    context.cacheResource(cs);
+    context.cacheResource(other);
+    assertEquals(1, context.fetchResourceVersions(Resource.class, url).size());
+    assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
+
+    context.unload();
+    // the definitions can still be fetched: from the managers, and from the index across them
+    assertEquals(1, context.fetchResourceVersions(Resource.class, url).size());
+    assertSame(cs, context.fetchResource(CodeSystem.class, url));
+    assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
+    assertFalse(context.fetchResourcesByType(CodeSystem.class).isEmpty());
   }
 
   private static CodeSystem codeSystem(String url, String display) {
@@ -1414,6 +1448,23 @@ public class BaseWorkerContextTests {
       }
     }
     return b.toString();
+  }
+
+  /** cacheOk = false leaves the cache alone altogether: the expansion isn't looked for in it, and isn't put in it either */
+  @Test
+  void testAnExpansionThatMayNotUseTheCacheLeavesItAlone() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ctxt.cacheResource(hierarchy(true));
+    ValueSet vs = usesCs();
+    ctxt.cacheResource(vs);
+    ValueSetExpansionOutcome first = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNotNull(first.getValueset(), first.getError());
+    ValueSetExpansionOutcome second = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNotSame(first, second, "worked out again");
+    ValueSetExpansionOutcome third = ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs);
+    assertNotSame(second, third, "the one that couldn't use the cache wasn't put in it");
+    assertSame(third, ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs), "from the cache");
+    assertNotSame(third, ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs), "and the cache isn't looked in");
   }
 
   @Test

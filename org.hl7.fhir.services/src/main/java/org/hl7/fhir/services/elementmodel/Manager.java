@@ -36,8 +36,6 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 
 import java.io.IOException;
@@ -80,11 +78,7 @@ public class Manager {
   }
   
   public static Element build(IWorkerContext context, StructureDefinition sd) {
-    return build(context, sd, new ProfileUtilities(context, null, null));
-  }
-  
-  public static Element build(IWorkerContext context, StructureDefinition sd, ProfileUtilities profileUtilities) {
-    Property p = new Property(context, sd.getSnapshot().getElementFirstRep(), sd, profileUtilities, new ContextUtilities(context));
+    Property p = new Property(context, sd.getSnapshot().getElementFirstRep(), sd);
     Element e = new Element(p.getName(), p);
     e.setPath(sd.getType());
     return e;

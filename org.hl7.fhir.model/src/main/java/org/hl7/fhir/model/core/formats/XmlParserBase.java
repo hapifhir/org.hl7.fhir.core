@@ -271,7 +271,7 @@ public abstract class XmlParserBase extends ParserBase implements IParser {
 		factory.setNamespaceAware(true);
 		factory.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false);
 		XmlPullParser xpp = factory.newPullParser();
-		xpp.setInput(input, "UTF-8");
+		xpp.setInput(new org.hl7.fhir.utilities.xml.EndOfInputGuardInputStream(input), "UTF-8"); // stops the parser looping on input that is cut off
 		next(xpp);
 		nextNoWhitespace(xpp);
 
