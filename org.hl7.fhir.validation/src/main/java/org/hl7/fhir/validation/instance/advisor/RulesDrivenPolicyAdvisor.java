@@ -2,6 +2,7 @@ package org.hl7.fhir.validation.instance.advisor;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
@@ -53,8 +54,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       super();
       this.id = id;
       this.path = path;
-      String[] pathSegments = path.split("\\.");
-      this.pathSegments = pathSegments;
+      this.pathSegments = splitPath(path);
       this.regex = regex;
     }
 
@@ -68,7 +68,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
         try {
           return stringMatches(id, mid) && regexMatches(this.path, path);
         } catch (TimeoutException e) {
-          throw new RuntimeException(e);
+          throw new FHIRException("The advisor rule that suppresses the message '" + id + "' could not be evaluated: the regular expression '" + this.path + "' took too long on the path '" + path + "'", e);
         }
       } else {
         return stringMatches(id, mid) && pathMatches(pathSegments, p);
@@ -147,6 +147,24 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
     suppressMessageRules.add(new SuppressMessageRule(id, path, regex));
   }
   
+  /**
+   * Add a rule that suppresses a message, as it is written in an advisor file: {id}, {id}@{path} or {id}@^{regex}
+   */
+  protected void addSuppression(@Nonnull String s) {
+    if (s.contains("@")) {
+      String id = s.substring(0, s.indexOf("@"));
+      String path = s.substring(s.indexOf("@")+1);
+      boolean regex = false;
+      if (path.startsWith("^")) {
+        regex = true;
+        path = path.substring(1);
+      }
+      addSuppressMessageRule(id, path, regex);
+    } else {
+      addSuppressMessageRule(s);
+    }
+  }
+
   protected void addSuppressMessageRule(@Nonnull String id) {
     log.debug("SuppressingRule was added for: " + id);
     suppressMessageRules.add(new SuppressMessageRule(id));
@@ -219,20 +237,16 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       this.pathSegments = !regex && "path".equals(name) ? splitPath(this.value) : null;
     }
 
-    private boolean matches(String path, String[] actualSegments, RuleFacts facts) {
-      try {
-        if ("path".equals(name)) {
-          return regex ? regexMatches(value, path) : pathMatches(pathSegments, actualSegments);
-        }
-        for (String v : facts.values(name)) {
-          if (v != null && (regex ? regexMatches(value, v) : wildcardMatches(value, v))) {
-            return true;
-          }
-        }
-        return false;
-      } catch (TimeoutException e) {
-        throw new RuntimeException(e);
+    private boolean matches(String path, String[] actualSegments, RuleFacts facts) throws TimeoutException {
+      if ("path".equals(name)) {
+        return regex ? regexMatches(value, path) : pathMatches(pathSegments, actualSegments);
       }
+      for (String v : facts.values(name)) {
+        if (v != null && (regex ? regexMatches(value, v) : wildcardMatches(value, v))) {
+          return true;
+        }
+      }
+      return false;
     }
   }
 
@@ -240,8 +254,10 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
     private final List<RuleFilter> filters;
     private final Object advice; // what the rule says to do, in the form that the method for the kind of rule returns
     private final boolean usesPathSegments;
+    private final String description; // the rule as it is named in an error
 
-    private AdvisorRule(List<RuleFilter> filters, Object advice) {
+    private AdvisorRule(String description, List<RuleFilter> filters, Object advice) {
+      this.description = description;
       this.filters = filters;
       this.advice = advice;
       boolean segs = false;
@@ -253,8 +269,12 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
     private boolean matches(String path, String[] actualSegments, RuleFacts facts) {
       for (RuleFilter f : filters) {
-        if (!f.matches(path, actualSegments, facts)) {
-          return false;
+        try {
+          if (!f.matches(path, actualSegments, facts)) {
+            return false;
+          }
+        } catch (TimeoutException e) {
+          throw new FHIRException("The advisor rule '" + description + "' could not be evaluated at " + path + ": the regular expression '" + f.value + "' for the filter '" + f.name + "' took too long", e);
         }
       }
       return true;
@@ -266,6 +286,78 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
   @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "split on a literal '.'; not a pattern that can backtrack")
   private static String[] splitPath(String path) {
     return path.split("\\.");
+  }
+
+  /**
+   * The path without the comments that the validator adds to it to say which resource a nested resource is
+   * (a slash-star comment with the type and id, after the name of the element that holds the resource)
+   */
+  static String stripComments(@Nonnull String path) {
+    int start = path.indexOf("/*");
+    if (start < 0) {
+      return path;
+    }
+    StringBuilder b = new StringBuilder();
+    int i = 0;
+    while (start >= 0) {
+      b.append(path, i, start);
+      int end = path.indexOf("*/", start + 2);
+      if (end < 0) {
+        return b.toString();
+      }
+      i = end + 2;
+      start = path.indexOf("/*", i);
+    }
+    b.append(path, i, path.length());
+    return b.toString();
+  }
+
+  /** the values that the filters with a fixed set of values can have, or null if the filter can have any value */
+  private static String[] knownValues(RuleKind kind, String filter) {
+    switch (kind) {
+    case CODED:
+      if ("binding".equals(filter)) {
+        return new String[] { "primary", "additional", "max", "none" };
+      } else if ("kind".equals(filter)) {
+        List<String> list = new ArrayList<>(List.of("required", "extensible", "preferred", "example"));
+        for (AdditionalBindingPurpose p : AdditionalBindingPurpose.values()) {
+          list.add(p.name().toLowerCase(Locale.ROOT));
+        }
+        return list.toArray(NO_VALUES);
+      }
+      return null;
+    case REFERENCE:
+      if ("destination".equals(filter)) {
+        List<String> list = new ArrayList<>();
+        for (ReferenceDestinationType t : ReferenceDestinationType.values()) {
+          list.add(t.toCode());
+        }
+        return list.toArray(NO_VALUES);
+      }
+      return null;
+    case CONTAINED:
+      if ("kind".equals(filter)) {
+        List<String> list = new ArrayList<>();
+        for (Element.SpecialElement s : Element.SpecialElement.values()) {
+          if (containedKind(s) != null) {
+            list.add(containedKind(s));
+          }
+        }
+        return list.toArray(NO_VALUES);
+      }
+      return null;
+    case SPECIAL:
+      if ("rule".equals(filter)) {
+        List<String> list = new ArrayList<>();
+        for (SpecialValidationRule r : SpecialValidationRule.values()) {
+          list.add(r.name());
+        }
+        return list.toArray(NO_VALUES);
+      }
+      return null;
+    default:
+      return null;
+    }
   }
 
   /** case insensitive match, where * in the specifier matches any run of characters (including none) */
@@ -333,6 +425,18 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       } else if ("path".equals(name) && value.replace(".", "").isEmpty()) {
         // a path of dots only has no segments to match
         throw new IllegalArgumentException("Invalid " + kind + " rule: the path '" + value + "' is not valid");
+      } else {
+        // a value that none of the values the filter can have matches would never apply
+        String[] known = knownValues(k, name);
+        if (known != null) {
+          boolean found = false;
+          for (String v : known) {
+            found = found || wildcardMatches(value, v);
+          }
+          if (!found) {
+            throw new IllegalArgumentException("Invalid " + kind + " rule: unknown value '" + value + "' for the filter '" + name + "' (expected one of " + String.join(", ", known) + ")");
+          }
+        }
       }
       list.add(new RuleFilter(name, value));
     }
@@ -344,7 +448,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
       opts.add(option);
     }
     log.debug("Rule was added: " + kind + " " + filters + ": " + opts);
-    rules.computeIfAbsent(k, x -> new ArrayList<>()).add(new AdvisorRule(list, adviceFor(k, opts)));
+    rules.computeIfAbsent(k, x -> new ArrayList<>()).add(new AdvisorRule(kind + " " + filters + ": " + String.join(" ", opts), list, adviceFor(k, opts)));
   }
 
   private Object adviceFor(RuleKind kind, Set<String> opts) {
@@ -417,9 +521,7 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   /** the advice of the first rule of the kind that applies, or null if there is none (then the base advisor decides) */
   private Object findAdvice(RuleKind kind, String path, RuleFacts facts) {
-    if (path == null) {
-      path = "";
-    }
+    path = path == null ? "" : stripComments(path);
     String[] segments = null;
     for (AdvisorRule rule : rules.get(kind)) {
       if (rule.usesPathSegments && segments == null) {
@@ -502,7 +604,8 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   @Override
   public boolean isSuppressMessageId(String path, String messageId, Object... theMessageArguments) {
-    String[] p = path.split("\\.");
+    // a path given in segments is matched without the comments that say which resource a nested resource is
+    String[] p = splitPath(stripComments(path));
     for (SuppressMessageRule rule : suppressMessageRules) {
       boolean isMatch = rule.matches(messageId, path, p, theMessageArguments);
       if (isMatch) {

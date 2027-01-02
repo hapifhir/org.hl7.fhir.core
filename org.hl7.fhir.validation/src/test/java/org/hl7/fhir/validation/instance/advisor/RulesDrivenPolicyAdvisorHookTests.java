@@ -43,6 +43,7 @@ import static org.mockito.Mockito.when;
 class RulesDrivenPolicyAdvisorHookTests {
 
   private static final String PROFILE = "http://example.org/StructureDefinition/my-patient";
+  private static final String PATIENT = "http://hl7.org/fhir/StructureDefinition/Patient";
   private static final String VS = "http://example.org/ValueSet/codes";
 
   private static final String TEXT = String.join("\n",
@@ -54,7 +55,7 @@ class RulesDrivenPolicyAdvisorHookTests {
       "# rules",
       "resource (type=Binary):",
       "resource (path=Bundle.entry.resource): base # not the profiles",
-      "resource (structure=" + PROFILE + "|1.0.0): base stated",
+      "resource (structure=" + PATIENT + "|5.0.0): base stated",
       "element (path=Patient.identifier.*): cardinality",
       "element (structure=" + PROFILE + ", id=Patient.name): invariants bindings",
       "element (id=\"Patient.extension:race, really\"): status",
@@ -87,12 +88,12 @@ class RulesDrivenPolicyAdvisorHookTests {
       "contained (containerType=List, structure=http://hl7.org/fhir/StructureDefinition/List): type");
 
   private static final String JSON = "{\n"
-      + "  \"comment\" : \"other properties are ignored\",\n"
+      + "  \"comment\" : \"a comment\",\n"
       + "  \"suppress\" : [\"MSG_DEPRECATED\", \"http://hl7.org/fhir/StructureDefinition/DomainResource#dom-6\", \"MSG_WITH_PATH@Patient.name\"],\n"
       + "  \"rules\" : [\n"
       + rule("resource", "", "type", "Binary") + ",\n"
       + rule("resource", "base", "path", "Bundle.entry.resource") + ",\n"
-      + rule("resource", "base stated", "structure", PROFILE + "|1.0.0") + ",\n"
+      + rule("resource", "base stated", "structure", PATIENT + "|5.0.0") + ",\n"
       + rule("element", "cardinality", "path", "Patient.identifier.*") + ",\n"
       + rule("element", "invariants bindings", "structure", PROFILE, "id", "Patient.name") + ",\n"
       + rule("element", "status", "id", "Patient.extension:race, really") + ",\n"
@@ -210,16 +211,43 @@ class RulesDrivenPolicyAdvisorHookTests {
   @ValueSource(strings = { "text", "json" })
   void resourceRules(String format) throws IOException {
     RulesDrivenPolicyAdvisor a = advisor(format);
+    // the paths are as the validator gives them: a nested resource has a comment that says which resource it is
     assertEquals(EnumSet.noneOf(ResourceValidationAction.class),
-        a.policyForResource(null, null, sd("http://hl7.org/fhir/StructureDefinition/Binary", "5.0.0", "Binary"), "Bundle.entry[0].resource"));
+        a.policyForResource(null, null, sd("http://hl7.org/fhir/StructureDefinition/Binary", "5.0.0", "Binary"), "Bundle.entry[0].resource/*Binary/b1*/"));
     assertEquals(EnumSet.of(ResourceValidationAction.BaseType),
-        a.policyForResource(null, null, sd("http://hl7.org/fhir/StructureDefinition/Patient", "5.0.0", "Patient"), "Bundle.entry[3].resource"));
-    // the versioned url of the profile
+        a.policyForResource(null, null, sd(PATIENT, "5.0.0", "Patient"), "Bundle.entry[3].resource/*Patient/p.1*/"));
+    // the validator asks with the definition of the type of the resource: its versioned url
     assertEquals(EnumSet.of(ResourceValidationAction.BaseType, ResourceValidationAction.StatedProfiles),
-        a.policyForResource(null, null, sd(PROFILE, "1.0.0", "Patient"), "Patient"));
-    // another version of the profile: no rule applies, so the base advisor decides
+        a.policyForResource(null, null, sd(PATIENT, "5.0.0", "Patient"), "Patient"));
+    // another version of the definition: no rule applies, so the base advisor decides
     assertEquals(EnumSet.allOf(ResourceValidationAction.class),
-        a.policyForResource(null, null, sd(PROFILE, "2.0.0", "Patient"), "Patient"));
+        a.policyForResource(null, null, sd(PATIENT, "4.0.1", "Patient"), "Patient"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "'Patient.name[0]', 'Patient.name[0]'",
+    "'Bundle.entry[0].resource/*Patient/p.1*/', 'Bundle.entry[0].resource'",
+    "'Bundle.entry[0].resource/*Patient/p.1*/.contained[0]/*Organization/o1*/.name', 'Bundle.entry[0].resource.contained[0].name'",
+    "'Bundle.entry[0].resource/*Patient', 'Bundle.entry[0].resource'",
+    "'', ''"
+  })
+  void commentsAreNotPartOfThePath(String path, String expected) {
+    assertEquals(expected, RulesDrivenPolicyAdvisor.stripComments(path));
+  }
+
+  @Test
+  void rulesApplyInsideNestedResources() throws IOException {
+    // the path of an element in a nested resource starts at the outermost resource
+    RulesDrivenPolicyAdvisor a = text("- MSG_WITH_PATH@Bundle.entry.resource.name",
+        "element (path=Bundle.entry.resource.identifier.*): cardinality",
+        "element (path=^Bundle\\.entry\\[[0-9]+\\]\\.resource\\.telecom.*):");
+    assertEquals(EnumSet.of(ElementValidationAction.Cardinality),
+        a.policyForElement(null, null, null, ed("Patient.identifier.system"), "Bundle.entry[0].resource/*Patient/p.1*/.identifier[0].system"));
+    assertEquals(EnumSet.noneOf(ElementValidationAction.class),
+        a.policyForElement(null, null, null, ed("Patient.telecom"), "Bundle.entry[0].resource/*Patient/p.1*/.telecom[0]"));
+    assertTrue(a.isSuppressMessageId("Bundle.entry[0].resource/*Patient/p.1*/.name[0]", "MSG_WITH_PATH", new Object[0]));
+    assertFalse(a.isSuppressMessageId("Bundle.entry[0].resource/*Patient/p.1*/.address[0]", "MSG_WITH_PATH", new Object[0]));
   }
 
   // -- element -------------------------------------------------------------------------------
@@ -433,44 +461,82 @@ class RulesDrivenPolicyAdvisorHookTests {
 
   @ParameterizedTest
   @ValueSource(strings = {
-    "slice (path=Patient.name): check",           // not a kind of rule
-    "element (path=Patient.name) cardinality",    // no ':'
-    "element (path=Patient.name: cardinality",    // filters not closed
-    "element (path): cardinality",                // filter with no value
-    "element (path=): cardinality",
-    "element (path=...): cardinality",            // a path with no segments
-    "element (path=Patient.name, path=Patient.address): cardinality", // a repeated filter
-    "element (url=http://example.org): cardinality", // a filter for another kind of rule
-    "element (id=\"Patient.name): cardinality",   // unterminated quote
-    "element (id=^[a-): cardinality",             // a regex that doesn't compile
-    "element (path=Patient.name): warning",       // not an option for an element
-    "resource: global",
-    "reference (key=dom-6): exists",
-    "contained (system=http://loinc.org): valid",
-    "invariant (key=dom-6): skip",
-    "special (rule=CODESYSTEM_*): ignore"
+    "slice (path=Patient.name): check ~ Unknown kind of rule 'slice'",
+    "element (path=Patient.name) cardinality ~ expected ':' before the options",
+    "element (path=Patient.name: cardinality ~ are not closed with ')'",
+    "element (path): cardinality ~ expected {name}={value}",
+    "element (path=): cardinality ~ the filter 'path' has no value",
+    "element (path=...): cardinality ~ the path '...' is not valid",
+    "element (path=Patient.name, path=Patient.address): cardinality ~ the filter 'path' is repeated",
+    "element (url=http://example.org): cardinality ~ unknown filter 'url'", // a filter for another kind of rule
+    "element (id=\"Patient.name): cardinality ~ unterminated quoted value",
+    "element (id=^[a-): cardinality ~ the regular expression '[a-' for the filter 'id' is not valid",
+    "element (path=Patient.name): warning ~ unknown option 'warning'", // an option for another kind of rule
+    "resource: global ~ unknown option 'global'",
+    "reference (key=dom-6): exists ~ unknown filter 'key'",
+    "contained (system=http://loinc.org): valid ~ unknown filter 'system'",
+    "invariant (key=dom-6): skip ~ unknown option 'skip'",
+    "special (rule=CODESYSTEM_*): ignore ~ unknown option 'ignore'",
+    // a value that a filter can never have
+    "contained (kind=bundle): type ~ unknown value 'bundle' for the filter 'kind'",
+    "reference (destination=extern): ~ unknown value 'extern' for the filter 'destination'",
+    "coded (binding=primry): ~ unknown value 'primry' for the filter 'binding'",
+    "coded (kind=strong): ~ unknown value 'strong' for the filter 'kind'",
+    "special (rule=CODESYSTEM_METADATA): ~ unknown value 'CODESYSTEM_METADATA' for the filter 'rule'"
   })
-  void aRuleThatCannotBeUsedIsRefused(String line) {
+  void aRuleThatCannotBeUsedIsRefused(String test) {
+    String line = test.substring(0, test.indexOf(" ~ "));
+    String reason = test.substring(test.indexOf(" ~ ") + 3);
     IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> text("# a comment", line));
     assertTrue(e.getMessage().startsWith("Error in advisor file test.txt at line 2: "), e.getMessage());
+    assertTrue(e.getMessage().contains(reason), e.getMessage());
   }
 
   @ParameterizedTest
   @ValueSource(strings = {
-    "{ \"rules\" : [ \"element\" ] }",
-    "{ \"rules\" : [ { \"options\" : [] } ] }",
-    "{ \"rules\" : [ { \"type\" : \"slice\" } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : { \"path\" : \"Patient\" } } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ \"path=Patient\" ] } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ { \"name\" : \"path\" } ] } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ { \"name\" : \"url\", \"value\" : \"x\" } ] } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : \"cardinality\" } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : [ \"warning\" ] } ] }",
-    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : [ 1 ] } ] }"
+    "{ \"rules\" : [ \"element\" ] } ~ a rule must be an object",
+    "{ \"rules\" : [ { \"options\" : [] } ] } ~ a rule must have a type",
+    "{ \"rules\" : [ { \"type\" : \"slice\" } ] } ~ Unknown kind of rule 'slice'",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : { \"path\" : \"Patient\" } } ] } ~ the filters of the element rule must be an array",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ \"path=Patient\" ] } ] } ~ must be an object with a name and a value",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ { \"name\" : \"path\" } ] } ] } ~ the filter 'path' has no value",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ { \"name\" : \"url\", \"value\" : \"x\" } ] } ] } ~ unknown filter 'url'",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filters\" : [ { \"name\" : \"path\", \"values\" : \"x\" } ] } ] } ~ unknown property 'values' in a filter",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : \"cardinality\" } ] } ~ the options of the element rule must be an array",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : [ \"warning\" ] } ] } ~ unknown option 'warning'",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"options\" : [ 1 ] } ] } ~ unknown option 'null'",
+    // a property that is misspelt would otherwise be ignored, and the rule would do something else
+    "{ \"rules\" : [ { \"type\" : \"element\", \"filter\" : [ { \"name\" : \"path\", \"value\" : \"Patient.name\" } ], \"options\" : [ \"cardinality\" ] } ] } ~ unknown property 'filter' in a rule",
+    "{ \"rules\" : [ { \"type\" : \"element\", \"option\" : [ \"cardinality\" ] } ] } ~ unknown property 'option' in a rule",
+    "{ \"rules\" : [ { \"type\" : \"contained\", \"filters\" : [ { \"name\" : \"kind\", \"value\" : \"bundle\" } ] } ] } ~ unknown value 'bundle' for the filter 'kind'"
   })
-  void aJsonRuleThatCannotBeUsedIsRefused(String json) {
+  void aJsonRuleThatCannotBeUsedIsRefused(String test) {
+    String json = test.substring(0, test.indexOf(" ~ "));
+    String reason = test.substring(test.indexOf(" ~ ") + 3);
     IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new JsonDrivenPolicyAdvisor(base(), "test.json", json));
-    assertTrue(e.getMessage().startsWith("Error in advisor file at rules[0]: "), e.getMessage());
+    assertTrue(e.getMessage().startsWith("Error in advisor file test.json at rules[0]: "), e.getMessage());
+    assertTrue(e.getMessage().contains(reason), e.getMessage());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "{ \"rules\" : { \"type\" : \"resource\", \"options\" : [ \"base\" ] } } ~ Error in advisor file test.json: 'rules' must be an array",
+    "{ \"suppress\" : \"MSG_DEPRECATED\" } ~ Error in advisor file test.json: 'suppress' must be an array",
+    "{ \"suppress\" : [ 1 ] } ~ Error in advisor file test.json at suppress[0]: a message to suppress must be a string",
+    "{ \"rule\" : [ { \"type\" : \"resource\" } ] } ~ Error in advisor file test.json: unknown property 'rule' in the advisor file"
+  })
+  void aJsonFileThatCannotBeUsedIsRefused(String test) {
+    String json = test.substring(0, test.indexOf(" ~ "));
+    String reason = test.substring(test.indexOf(" ~ ") + 3);
+    IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new JsonDrivenPolicyAdvisor(base(), "test.json", json));
+    assertTrue(e.getMessage().startsWith(reason), e.getMessage());
+  }
+
+  @Test
+  void aJsonFileCanHaveComments() throws IOException {
+    RulesDrivenPolicyAdvisor j = new JsonDrivenPolicyAdvisor(base(), "test.json",
+        "{\n  // why this file exists\n  \"comment\" : \"and a comment property\",\n  \"rules\" : [ { \"type\" : \"element\", \"comment\" : \"nothing is checked\" } ]\n}");
+    assertEquals(EnumSet.noneOf(ElementValidationAction.class), j.policyForElement(null, null, null, ed("Patient.active"), "Patient.active"));
   }
 
   @Test

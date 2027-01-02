@@ -8,14 +8,14 @@ The advisor functionality exists to assist implementers who use the validator in
 
 **Warning**: implementers use the advisor functionality to hide known issues with their resources.
 
-The advisor framework applies to the validator only. It is not used by the IG publisher or by the FHIR specification build.
+Advisor files are for the validator only. The IG publisher and the FHIR specification build don't read them (they implement the advisor in code, see below).
 
 ## Using an advisor file
 
-* On the command line, use the parameter `-advisor-file {filename}`. The file must be a `.json` file (json format) or a `.txt` file (text format).
+* On the command line, use the parameter `-advisor-file {filename}`. The file must be a `.json` file (json format) or a `.txt` file (text format), in UTF-8.
 * In code, create a `JsonDrivenPolicyAdvisor` or a `TextDrivenPolicyAdvisor` (package `org.hl7.fhir.validation.instance.advisor`) from a file, or from the content of one as a string, and give it to the validator (or the validation engine) with `setPolicyAdvisor()`. Both take the advisor that is already in place as their base: the base advisor decides whatever the file has no rule for.
 
-The file is checked when it is loaded. A rule that can't be used - an unknown kind of rule, filter or option, or a filter that can't be evaluated - is an error, and the validator does not start.
+The file is checked when it is loaded. A rule that can't be used - an unknown kind of rule, filter, option or property, a filter that can't be evaluated, or a value that the filter can never have (e.g. `destination=extern`) - is an error, and the validator does not start.
 
 There are two ways to turn off validation rules:
 
@@ -66,7 +66,7 @@ What to do when validating a resource. The validator asks when it validates a re
 
 Filters:
 
-* `path`: the path in/from the validated resource where this resource is found. For the validated resource itself, this is the type of the resource, but for contained/referenced resources etc. this can be a complex path
+* `path`: the path in/from the validated resource where this resource is found. For the validated resource itself, this is the type of the resource, but for contained/referenced resources etc. this can be a complex path, which starts at the validated resource: `Bundle.entry.resource` (see Filter matching)
 * `type`: the type of the resource, e.g. `Patient`
 * `structure`: the url, or url|version, of the definition of the type of the resource
 
@@ -77,6 +77,8 @@ Options:
 * `meta`: validate against the profiles stated in the meta element
 
 Profiles that apply because of where the resource is (e.g. a profile on Bundle.entry.resource in the profile the Bundle is validated against) always apply.
+
+If the caller asks for profiles and the rule has `base` but not `stated`, the resource is validated against the definition of its type instead.
 
 ### element
 
@@ -100,6 +102,7 @@ Options:
 Notes:
 
 * Slicing determination happens irrespective of these options, including the fixed values and patterns that discriminate slices, and the cardinality of slices as they are matched
+* The `element`, `invariant` and `coded` rules also apply when the validator tests content against a profile in order to decide something else: a slice that is discriminated by profile, the target of a reference, or `conformsTo()` in an invariant. Turning checks off can change the outcome of those tests
 * For `cardinality`, the validator asks with the path of the element without an index (e.g. `Observation.status`), since a missing element has no index. A rule that turns off `cardinality` should not have an index in its path
 * An element can be validated against more than one profile, and the validator asks for each of them
 
@@ -134,14 +137,14 @@ Filters:
 * `binding`: the part of the binding that is being checked: `primary`, `max`, `additional`, or `none` when the codes are checked without a binding
 * `kind`: the binding strength: `required`, `extensible`, `preferred` or `example`. For an additional binding, this is its purpose (`maximum`, `minimum`, `required`, `extensible`, `candidate`, `current`, `currentextensible`, `bestpractice`, `open`, `preferred`, `ui`, `starter`, `component`), and a max value set is `required`
 * `valueSet`: the url, or url|version, of the value set in the binding
-* `system`: a code system in the coded element, with or without its version (note: the system isn't known at the decision point for the `code` datatype)
+* `system`: a code system in the coded element, with or without its version (note: the system isn't known at the decision point for the `code` datatype). For a CodeableConcept, the filter matches if any of the codings has the system, and the rule then applies to the whole element: the other codings, and the check against the binding
 
 The validator always says which element it is asking about. In the few places where it doesn't know (some of the coded data types of CDA), it doesn't ask, and everything is checked.
 
 Options:
 
 * `vs-check`: check that the code is in the value set named by the binding
-* `vs-check-this-code`: check each coding on its own against the value set, rather than just asking whether any coding in the CodeableConcept is in it
+* `vs-check-this-code`: check each coding on its own against the value set, rather than just asking whether any coding in the CodeableConcept is in it. (This has no effect at present: the validator doesn't report these issues)
 * `not-found`: report when the code system (or the version that was asked for) can't be found or isn't supported
 * `invalid-code`: check that the code exists in its code system, whatever the value set says
 * `invalid-display`: check that the display is valid for the code, in any of the languages allowed
@@ -156,6 +159,7 @@ How the options work:
 * With one or more options, the terminology is consulted as usual, and what it reports for the options that are not listed is dropped. (So leaving an option out hides those issues, but doesn't make the validation any faster.) Note that a code that isn't valid is usually not in the value set either, and that is still reported if `vs-check` is listed
 * Without both `invalid-code` and `invalid-display`, a code with no system is only checked against the value set
 * A rule that is filtered by `valueSet` only applies to the checks against that value set. If the binding is not checked, the validator still checks that the codes are valid, and asks again with no value set (`binding=none`). To turn off all terminology checking for an element, use a `coded` rule with no `valueSet` filter, or an `element` rule without `bindings`
+* When a binding that is not required is not checked, its max value set is still checked if it has one, since it is not known whether the code is in the binding. Use a rule with `binding=max` to control that
 
 ### reference
 
@@ -180,6 +184,10 @@ Options:
 If no rule applies, references to contained resources and to other resources in what is being validated are fully validated, and what happens to references that point outside it depends on how the validator is set up (see the `-check-references` family of parameters).
 
 For a canonical reference to a contained resource, the `structure` and `id` filters can't be used.
+
+A canonical reference that doesn't resolve is still reported as a hint when the rule has no `exists`.
+
+When the validator is run with `-disable-default-resource-fetcher`, references that point outside what is being validated are never followed, and `reference` rules are not consulted for them.
 
 ### contained
 
@@ -265,7 +273,7 @@ A line that starts with `-` is a suppression statement:
 - This_element_does_not_match_any_known_slice_
 ```
 
-On a suppression statement, a comment starts at a `#` that follows a space. (Not at any `#`: message ids for invariants contain one.)
+On a suppression statement, a comment starts at a `#` that follows a space. (Not at any `#`: message ids for invariants contain one.) On a rule, a comment starts at the first `#` after the `:`.
 
 Any other line is a rule. The line starts with the kind of rule, then the filters in brackets as a list of name=value pairs separated by commas, followed by a `:`, and then zero or more options separated by spaces:
 
@@ -303,13 +311,19 @@ element (id="Patient.extension:race", path="^Patient\\.extension\\[(0|1)\\]"): i
 }
 ```
 
-`filters` and `options` can be left out if they are empty. Other properties are ignored, so comments etc. can be introduced with any other property name.
+`filters` and `options` can be left out if they are empty. The file and each rule can have a `comment` property, and the file is read as JSON5, so `//` and `/* */` comments are allowed too. Any other property is an error: a misspelt property (`filter` for `filters`) would otherwise change what the rule does.
 
 ## Filter matching
 
-Except for the path, filter matching is string based and not case sensitive, using `*` as the wild card for any run of characters. Where a filter is tested against a url|version, it matches if it is the same as the url or as the url|version.
+Except for the path, filter matching is string based and not case sensitive, using `*` as the wild card for any run of characters. Where a filter is tested against a url|version, it matches if it is the same as the url or as the url|version. Path matching and regexes are case sensitive.
 
 In the path, matching is based on segments, broken up by `.`. If a segment in the filter doesn't specify an index, it applies to all occurrences of the element; indexes can be specified as integer offsets, e.g. `Patient.name[0].given`. A segment that is `*` matches any element, and if the last segment is `*`, the filter matches everything below as well: `Patient.identifier.*` matches `Patient.identifier[0].system` and `Patient.identifier[1].period.start`, but not `Patient.identifier[0]` itself. No selection criteria such as FHIRPath can be used.
+
+The path always starts at the resource that the validator was given. An element of a Patient in a Bundle is `Bundle.entry.resource.name`, not `Patient.name`; to write a rule for an element wherever the resource is, use the `id` filter (the element id in the profile, `Patient.name`) instead of the path. The validator reports the path of a nested resource with a comment that says which resource it is (`Bundle.entry[0].resource/*Patient/example*/.name[0]`); the comment is not part of the path that filters are matched against, as segments or as a regex. (A path on a suppression statement that is a regex is matched against the path as reported, with the comment.)
+
+An element with a choice of types has the type in its path in this form: `Observation.value.ofType(Quantity)`, not `Observation.valueQuantity`. In the text format, a value with brackets in it is put in double quotes.
+
+Note that the `contained` rule names its filters differently from the other kinds: `id` is the id of the contained resource, and `elementId` is the element id in the profile.
 
 Any filter (including the path) that starts with `^` is treated as a regex that the whole of the value must match. For the path, the regex is matched against the path as the validator reports it, with indexes: `^Patient\.name\[[0-9]+\]\.given\[0\]`.
 
@@ -330,7 +344,7 @@ invariant (key=us-core-6, structure=http://hl7.org/fhir/us/core/StructureDefinit
 invariant (key=dom-6):
 ```
 
-Don't consult the terminology server about LOINC codes or about languages, and don't report displays that are wrong for SNOMED CT codes:
+Don't check elements that have a LOINC code (for a CodeableConcept, that is the whole element, whatever other codings it has), don't check codes against the languages value set (they are still checked for validity), and don't report displays that are wrong in elements that have a SNOMED CT code:
 
 ```
 coded (system=http://loinc.org):

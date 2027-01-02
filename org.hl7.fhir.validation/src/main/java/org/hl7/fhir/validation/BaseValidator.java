@@ -236,7 +236,7 @@ public class BaseValidator {
     return doingLevel(frame, IssueSeverity.ERROR);
   }
 
-  private boolean doingWarnings(ValidationFrame frame) {
+  protected boolean doingWarnings(ValidationFrame frame) {
     return doingLevel(frame, IssueSeverity.WARNING);
   }
 
@@ -248,6 +248,17 @@ public class BaseValidator {
   // urlRegex, compiled once: it's checked for every bundle entry and reference
   protected Pattern urlPattern;
 
+  /** the messages that say that a code is not in a value set, or that this couldn't be confirmed */
+  private static final Set<String> VS_CHECK_MESSAGES = Set.of(
+      I18nConstants.TERMINOLOGY_TX_CONFIRM_1_CC, I18nConstants.TERMINOLOGY_TX_CONFIRM_2_CC, I18nConstants.TERMINOLOGY_TX_CONFIRM_3_CC,
+      I18nConstants.TERMINOLOGY_TX_CONFIRM_4a, I18nConstants.TERMINOLOGY_TX_CONFIRM_5, I18nConstants.TERMINOLOGY_TX_CONFIRM_6,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_1_CC, I18nConstants.TERMINOLOGY_TX_NOVALID_2_CC, I18nConstants.TERMINOLOGY_TX_NOVALID_3_CC,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_4, I18nConstants.TERMINOLOGY_TX_NOVALID_5, I18nConstants.TERMINOLOGY_TX_NOVALID_6,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_7, I18nConstants.TERMINOLOGY_TX_NOVALID_8, I18nConstants.TERMINOLOGY_TX_NOVALID_9,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_10, I18nConstants.TERMINOLOGY_TX_NOVALID_11, I18nConstants.TERMINOLOGY_TX_NOVALID_12,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_13, I18nConstants.TERMINOLOGY_TX_NOVALID_14, I18nConstants.TERMINOLOGY_TX_NOVALID_15,
+      I18nConstants.TERMINOLOGY_TX_NOVALID_16, I18nConstants.TERMINOLOGY_TX_NOVALID_17, I18nConstants.TERMINOLOGY_TX_NOVALID_18);
+
   /**
    * Whether the policy advisor said not to make the check that this terminology message reports, for the coded
    * content that is being checked now (see IValidationPolicyAdvisor.policyForCodedContent). A check that isn't made
@@ -258,7 +269,7 @@ public class BaseValidator {
     if (policy == null || messageId == null) {
       return false;
     }
-    if (messageId.startsWith("TERMINOLOGY_TX_NOVALID_") || messageId.startsWith("TERMINOLOGY_TX_CONFIRM_")) {
+    if (VS_CHECK_MESSAGES.contains(messageId)) {
       // the code is not in the value set (or that couldn't be confirmed)
       return !policy.contains(IValidationPolicyAdvisor.CodedContentValidationAction.VSCheck);
     }

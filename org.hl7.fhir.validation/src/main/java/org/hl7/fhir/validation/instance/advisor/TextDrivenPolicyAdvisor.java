@@ -4,16 +4,17 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.json.JsonException;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nonnull;
 
 public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
 
@@ -40,7 +41,7 @@ public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
   }
 
   private void load(File source) throws JsonException, IOException {
-    try (BufferedReader reader = new BufferedReader(new FileReader(source))) {
+    try (BufferedReader reader = new BufferedReader(new InputStreamReader(ManagedFileAccess.inStream(source), StandardCharsets.UTF_8))) {
       int i = 0;
       String line = reader.readLine();
       while (line != null) {
@@ -58,7 +59,7 @@ public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
     }
     try {
       if (line.startsWith("-")) {
-        processSuppression(stripComment(line.substring(1)).trim());
+        addSuppression(stripComment(line.substring(1)).trim());
       } else {
         processRule(line);
       }
@@ -78,21 +79,6 @@ public class TextDrivenPolicyAdvisor extends RulesDrivenPolicyAdvisor {
       }
     }
     return s;
-  }
-
-  private void processSuppression(@Nonnull String s) {
-    if (s.contains("@")) {
-      String id = s.substring(0, s.indexOf("@"));
-      String path = s.substring(s.indexOf("@")+1);
-      boolean regex = false;
-      if (path.startsWith("^")) {
-        regex = true;
-        path = path.substring(1);
-      }
-      addSuppressMessageRule(id, path, regex);
-    } else {
-      addSuppressMessageRule(s);
-    }
   }
 
   /**

@@ -383,6 +383,14 @@ public class ValidationFrame implements IValidationFrame {
     return codedPolicy;
   }
 
+  // resources that were validated against their type because the profiles the caller asked for were not checked
+  private final Set<Object> validatedAgainstTypeOnly = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /** @return true the first time this is called for the resource */
+  public boolean noteValidatedAgainstTypeOnly(Object resource) {
+    return validatedAgainstTypeOnly.add(resource);
+  }
+
   // the definition of the element whose coded content is being checked now
   private org.hl7.fhir.model.core.ElementDefinition codedDefinition;
 
