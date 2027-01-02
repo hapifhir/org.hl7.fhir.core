@@ -2,6 +2,7 @@ steps:
 - ${{ each value in parameters.modules }}:
   - task: Cache@2
     displayName: Cache ${{ value }} target
+    retryCountOnTaskFailure: 5
     inputs:
       key: maven | $(Build.BuildId) | targets | "${{ value }}"
       path: $(System.DefaultWorkingDirectory)/${{ value }}/
