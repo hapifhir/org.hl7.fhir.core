@@ -18,6 +18,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.BaseValidator.TrackedLocationRelatedMessage;
 import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
+import org.hl7.fhir.validation.instance.utils.Base64Util;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
 
 import java.util.ArrayList;
@@ -489,11 +490,18 @@ public class ValidationFrame implements IValidationFrame {
   private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
 
   /**
-   * The base64Binary elements whose content has been checked in this call, and whether it was valid base64. The
-   * same element is validated once per profile, and the content can be very large, so it's checked once
+   * The base64Binary elements whose content has been checked in this call, and what is wrong with it (null if it is
+   * valid base64). The same element is validated once per profile, and the content can be very large, so it's checked
+   * once, but what was found is reported every time
    */
   @Getter
-  private final Map<Element, Boolean> base64Checks = new IdentityHashMap<>();
+  private final Map<Element, Base64Util.Base64Issue> base64Checks = new IdentityHashMap<>();
+
+  /**
+   * The elements in base64Checks that have white space in their content
+   */
+  @Getter
+  private final Set<Element> base64WithWhitespace = Collections.newSetFromMap(new IdentityHashMap<>());
 
   /**
    * The contained resources whose id has been checked for duplicates in this call. This one is not about cost: the

@@ -4257,37 +4257,35 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       if (type.equals("base64Binary")) {
         if (isNotBlank(elementValue)) {
-          Boolean checked = valContext.getFrame().getBase64Checks().get(e);
-          boolean bok;
-          if (checked != null) {
-            bok = checked;
+          // the content is read once, but what was found is reported every time: the messages of one pass can be dropped
+          if (!valContext.getFrame().getBase64Checks().containsKey(e)) {
+            valContext.getFrame().getBase64Checks().put(e, Base64Util.checkBase64(elementValue));
+            if (Base64Util.base64HasWhitespace(elementValue)) {
+              valContext.getFrame().getBase64WithWhitespace().add(e);
+            }
+          }
+          Base64Util.Base64Issue b64 = valContext.getFrame().getBase64Checks().get(e);
+          boolean bok = b64 == null;
+          if (!bok) {
+            String value = elementValue.length() < 100 ? elementValue : "(snip)";
+            String why;
+            switch (b64.getProblem()) {
+            case BAD_CHARACTER: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_BAD_CHAR, String.valueOf(b64.getCharacter()), b64.getPosition()); break;
+            case PADDING_NOT_AT_END: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_MIDDLE, b64.getPosition()); break;
+            case TOO_MUCH_PADDING: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_COUNT); break;
+            default: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_LENGTH, b64.getPosition()); break;
+            }
+            ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value, why) && ok;
+          }
+          // (white space is reported whether or not the rest is valid)
+          boolean wsok = !valContext.getFrame().getBase64WithWhitespace().contains(e);
+          // R5+ says base64Binary content "does not include any whitespace or line feeds, but reading applications
+          // should ignore whitespace characters". That is not SHALL NOT, so it's a warning in all versions, but
+          // the language is stronger from R5 on
+          if (VersionUtilities.isR5Plus(this.context.getFHIRVersion())) {
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_ERROR);
           } else {
-            Base64Util.Base64Issue b64 = Base64Util.checkBase64(elementValue);
-            bok = b64 == null;
-            if (!bok) {
-              String value = elementValue.length() < 100 ? elementValue : "(snip)";
-              String why;
-              switch (b64.getProblem()) {
-              case BAD_CHARACTER: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_BAD_CHAR, String.valueOf(b64.getCharacter()), b64.getPosition()); break;
-              case PADDING_NOT_AT_END: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_MIDDLE, b64.getPosition()); break;
-              case TOO_MUCH_PADDING: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_PADDING_COUNT); break;
-              default: why = this.context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_LENGTH, b64.getPosition()); break;
-              }
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_VALID, value, why) && ok;
-            }
-            {
-              // (white space is reported whether or not the rest is valid)
-              boolean wsok = !Base64Util.base64HasWhitespace(elementValue);
-              // R5+ says base64Binary content "does not include any whitespace or line feeds, but reading applications
-              // should ignore whitespace characters". That is not SHALL NOT, so it's a warning in all versions, but
-              // the language is stronger from R5 on
-              if (VersionUtilities.isR5Plus(this.context.getFHIRVersion())) {
-                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_ERROR);
-              } else {
-                warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_WARNING);
-              }
-            }
-            valContext.getFrame().getBase64Checks().put(e, bok);
+            warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_WARNING);
           }
           BigDecimal maxSize = bok ? readNumberExtension(context, ExtensionDefinitions.EXT_MAX_SIZE) : null; // maxSize is a decimal
           if (maxSize != null) {
