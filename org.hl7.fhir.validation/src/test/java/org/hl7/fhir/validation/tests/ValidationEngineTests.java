@@ -243,7 +243,8 @@ public class ValidationEngineTests {
     for (OperationOutcomeIssueComponent iss : op.getIssueList()) {
       lines.append(iss.toString());
     }
-    String outcome = lines.toString();
+    // a failed lookup's message depends on the platform, and on whether it came from the JVM's cache
+    String outcome = lines.toString().replaceAll("UnknownHostException: .*?hl7x\\.org.*? \\(context", "UnknownHostException: hl7x.org (context");
     if (outcome.equals(text)) {
       return true;
     } else {
